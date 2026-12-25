@@ -2,8 +2,10 @@ package com.personal.calendar;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.util.Log;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
@@ -12,15 +14,19 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 
 public class HolidayStore {
     private static final String PREFS_NAME = "calendar_holiday_prefs";
     private static final String KEY_MY_HOLIDAYS_JSON = "my_holidays_json";
     private static final String KEY_HOLIDAY_URL = "holiday_json_url";
+    private static final String KEY_THEME_MODE = "theme_mode";     // "auto" | "dark" | "light"
+    private static final String KEY_REGION = "holiday_region";     // "both" | "my" | "cn"
+    private static final String KEY_WEEK_START = "week_start";     // 1=周一, 0=周日
     private static final String TAG = "HolidayStore";
 
-    // 默认内置的 2026-2027 马来西亚（柔佛）假期作为离线保底
+    // 默认内置 2026-2027 马来西亚假期作为离线保底
     public static Map<String, String> getDefaultMyHolidays() {
         Map<String, String> map = new HashMap<>();
         map.put("2026-02-01", "大宝森节");
@@ -63,6 +69,96 @@ public class HolidayStore {
         return map;
     }
 
+    private static void putRange(Map<String, String[]> map, int y, int m, int dStart, int dEnd, String type, String label) {
+        for (int d = dStart; d <= dEnd; d++) {
+            map.put(String.format(Locale.US, "%04d-%02d-%02d", y, m, d), new String[]{type, label});
+        }
+    }
+
+    // 默认内置 2026-2027 中国官方放假调休安排
+    public static Map<String, String[]> getDefaultCnHolidays() {
+        Map<String, String[]> map = new HashMap<>();
+        // 2026
+        putRange(map, 2026, 1, 1, 3, "rest", "元旦");
+        map.put("2026-01-04", new String[]{"work", "班"});
+        putRange(map, 2026, 2, 15, 23, "rest", "春节");
+        map.put("2026-02-14", new String[]{"work", "班"});
+        map.put("2026-02-28", new String[]{"work", "班"});
+        putRange(map, 2026, 4, 4, 6, "rest", "清明");
+        putRange(map, 2026, 5, 1, 5, "rest", "劳动节");
+        map.put("2026-05-09", new String[]{"work", "班"});
+        putRange(map, 2026, 6, 19, 21, "rest", "端午");
+        putRange(map, 2026, 9, 25, 27, "rest", "中秋");
+        putRange(map, 2026, 10, 1, 7, "rest", "国庆");
+        map.put("2026-09-20", new String[]{"work", "班"});
+        map.put("2026-10-10", new String[]{"work", "班"});
+
+        // 2027
+        putRange(map, 2027, 1, 1, 3, "rest", "元旦");
+        putRange(map, 2027, 2, 5, 13, "rest", "春节");
+        map.put("2027-01-31", new String[]{"work", "班"});
+        map.put("2027-02-14", new String[]{"work", "班"});
+        putRange(map, 2027, 4, 3, 5, "rest", "清明");
+        putRange(map, 2027, 5, 1, 5, "rest", "劳动节");
+        map.put("2027-05-08", new String[]{"work", "班"});
+        putRange(map, 2027, 6, 9, 9, "rest", "端午");
+        putRange(map, 2027, 9, 15, 15, "rest", "中秋");
+        putRange(map, 2027, 10, 1, 7, "rest", "国庆");
+        map.put("2027-09-26", new String[]{"work", "班"});
+        map.put("2027-10-09", new String[]{"work", "班"});
+        return map;
+    }
+
+    public static String getThemeMode(Context context) {
+        String v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_THEME_MODE, "auto");
+        if ("dark".equals(v) || "light".equals(v)) return v;
+        return "auto";
+    }
+
+    public static void setThemeMode(Context context, String mode) {
+        String safe = ("dark".equals(mode) || "light".equals(mode)) ? mode : "auto";
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_THEME_MODE, safe)
+                .apply();
+    }
+
+    public static boolean isEffectiveDarkMode(Context context) {
+        String mode = getThemeMode(context);
+        if ("dark".equals(mode)) return true;
+        if ("light".equals(mode)) return false;
+        int mask = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return mask == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    public static String getRegion(Context context) {
+        String v = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_REGION, "both");
+        if ("my".equals(v) || "cn".equals(v) || "both".equals(v)) return v;
+        return "both";
+    }
+
+    public static void setRegion(Context context, String region) {
+        String safe = ("my".equals(region) || "cn".equals(region) || "both".equals(region)) ? region : "both";
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_REGION, safe)
+                .apply();
+    }
+
+    public static int getWeekStart(Context context) {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getInt(KEY_WEEK_START, 1) == 0 ? 0 : 1;
+    }
+
+    public static void setWeekStart(Context context, int weekStart) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putInt(KEY_WEEK_START, weekStart == 0 ? 0 : 1)
+                .apply();
+    }
+
     public static Map<String, String> getMyHolidays(Context context) {
         Map<String, String> map = getDefaultMyHolidays();
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -71,7 +167,7 @@ public class HolidayStore {
             try {
                 JSONObject obj = new JSONObject(raw);
                 if (obj.has("data") && obj.optJSONArray("data") != null) {
-                    org.json.JSONArray arr = obj.getJSONArray("data");
+                    JSONArray arr = obj.getJSONArray("data");
                     for (int i = 0; i < arr.length(); i++) {
                         JSONObject item = arr.optJSONObject(i);
                         if (item != null) {
@@ -148,19 +244,24 @@ public class HolidayStore {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = br.readLine()) != null) {
-            sb.append(line).append('\n');
+                sb.append(line).append('\n');
             }
             br.close();
             String body = sb.toString();
-            // Validate JSON
             JSONObject obj = new JSONObject(body);
-            JSONObject myObj = obj.has("my") ? obj.getJSONObject("my") : obj;
-            if (myObj.length() == 0) {
+            int count;
+            if (obj.has("data") && obj.optJSONArray("data") != null) {
+                count = obj.getJSONArray("data").length();
+            } else {
+                JSONObject myObj = obj.has("my") ? obj.getJSONObject("my") : obj;
+                count = myObj.length();
+            }
+            if (count == 0) {
                 return "ERROR:JSON中没有找到假期数据";
             }
             saveMyHolidaysJson(context, body);
             setHolidayUrl(context, urlString);
-            return "OK:" + myObj.length();
+            return "OK:" + count;
         } catch (Exception e) {
             return "ERROR:" + e.getMessage();
         } finally {
