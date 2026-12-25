@@ -25,6 +25,11 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
     private static final String KEY_OFFSET_YEAR = "view_year";
     private static final String KEY_OFFSET_MONTH = "view_month";
 
+    private static final int[] WD_IDS = {
+        R.id.wd0, R.id.wd1, R.id.wd2, R.id.wd3, R.id.wd4, R.id.wd5, R.id.wd6
+    };
+    private static final String[] WEEK_LABELS = {"日", "一", "二", "三", "四", "五", "六"};
+
     private static final int[] CELL_IDS = {
         R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5, R.id.c6,
         R.id.c7, R.id.c8, R.id.c9, R.id.c10, R.id.c11, R.id.c12, R.id.c13,
@@ -108,6 +113,25 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         );
     }
 
+    private String shortenHolidayName(String raw) {
+        String shortHol = raw.replace("(次日)", "").replace("(预估)", "").trim();
+        boolean isAscii = true;
+        for (int k = 0; k < shortHol.length(); k++) {
+            if (shortHol.charAt(k) > 127) {
+                isAscii = false;
+                break;
+            }
+        }
+        if (isAscii) {
+            int sp = shortHol.indexOf(' ');
+            if (sp > 0 && sp <= 6) {
+                return shortHol.substring(0, sp);
+            }
+            return shortHol.length() > 6 ? shortHol.substring(0, 6) : shortHol;
+        }
+        return shortHol.length() > 3 ? shortHol.substring(0, 3) : shortHol;
+    }
+
     private void updateWidget(Context context, AppWidgetManager manager, int widgetId) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_month_calendar);
 
@@ -120,14 +144,61 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         int viewYear = prefs.getInt(KEY_OFFSET_YEAR, tY);
         int viewMonth = prefs.getInt(KEY_OFFSET_MONTH, tM);
 
-        views.setTextViewText(R.id.widgetTitle, String.format(Locale.CHINA, "%d年%d月", viewYear, viewMonth + 1));
+        // 主题配色：auto 使用 @color/@drawable 原生跟随系统深浅色；dark/light 强制切换纯黑/纯白
+        String themeMode = HolidayStore.getThemeMode(context);
+        int bgRes;
+        int todayBgRes;
+        int colorPrimaryText;
+        int colorSub;
+        int colorMutedText;
+        int colorWeekend;
+        int colorHoliday;
+        int colorWork;
+        int colorPrimary;
 
-        // 按钮事件
+        if ("dark".equals(themeMode)) {
+            bgRes = R.drawable.widget_bg_dark;
+            todayBgRes = R.drawable.widget_today_bg_dark;
+            colorPrimaryText = Color.parseColor("#F3F4F6");
+            colorSub = Color.parseColor("#8E95A2");
+            colorMutedText = Color.parseColor("#42464F");
+            colorWeekend = Color.parseColor("#4E92F8");
+            colorHoliday = Color.parseColor("#4E92F8");
+            colorWork = Color.parseColor("#F87171");
+            colorPrimary = Color.parseColor("#3B82F6");
+        } else if ("light".equals(themeMode)) {
+            bgRes = R.drawable.widget_bg_light;
+            todayBgRes = R.drawable.widget_today_bg_light;
+            colorPrimaryText = Color.parseColor("#141517");
+            colorSub = Color.parseColor("#6B7280");
+            colorMutedText = Color.parseColor("#C0C5CE");
+            colorWeekend = Color.parseColor("#2563EB");
+            colorHoliday = Color.parseColor("#2563EB");
+            colorWork = Color.parseColor("#DC2626");
+            colorPrimary = Color.parseColor("#2563EB");
+        } else {
+            bgRes = R.drawable.widget_bg;
+            todayBgRes = R.drawable.widget_today_bg;
+            colorPrimaryText = context.getColor(R.color.widget_text);
+            colorSub = context.getColor(R.color.widget_sub);
+            colorMutedText = context.getColor(R.color.widget_muted);
+            colorWeekend = context.getColor(R.color.widget_weekend);
+            colorHoliday = context.getColor(R.color.widget_holiday);
+            colorWork = context.getColor(R.color.widget_work);
+            colorPrimary = context.getColor(R.color.widget_primary);
+        }
+
+        views.setInt(R.id.widgetRoot, "setBackgroundResource", bgRes);
+        views.setTextViewText(R.id.widgetTitle, String.format(Locale.CHINA, "%d年%d月", viewYear, viewMonth + 1));
+        views.setTextColor(R.id.widgetTitle, colorPrimaryText);
+        views.setTextColor(R.id.widgetPrev, colorSub);
+        views.setTextColor(R.id.widgetNext, colorSub);
+        views.setTextColor(R.id.widgetToday, colorPrimary);
+
         views.setOnClickPendingIntent(R.id.widgetPrev, makeBroadcast(context, ACTION_PREV_MONTH, 101));
         views.setOnClickPendingIntent(R.id.widgetNext, makeBroadcast(context, ACTION_NEXT_MONTH, 102));
         views.setOnClickPendingIntent(R.id.widgetToday, makeBroadcast(context, ACTION_TODAY, 103));
 
-        // 点击标题或空白区域打开 App
         Intent openIntent = new Intent(context, MainActivity.class);
         openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(
@@ -136,21 +207,28 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         );
         views.setOnClickPendingIntent(R.id.widgetTitle, openPi);
 
-        // 读取马来西亚（柔佛）假期
-        Map<String, String> myHolidays = HolidayStore.getMyHolidays(context);
+        int weekStart = HolidayStore.getWeekStart(context); // 1=周一, 0=周日
+        for (int i = 0; i < 7; i++) {
+            int dowIdx = (weekStart + i) % 7; // 0=日..6=六
+            views.setTextViewText(WD_IDS[i], WEEK_LABELS[dowIdx]);
+            boolean isWk = (dowIdx == 0 || dowIdx == 6);
+            views.setTextColor(WD_IDS[i], isWk ? colorWeekend : colorSub);
+        }
+
+        String region = HolidayStore.getRegion(context);
+        boolean useMy = "my".equals(region) || "both".equals(region);
+        boolean useCn = "cn".equals(region) || "both".equals(region);
+        Map<String, String> myHolidays = useMy ? HolidayStore.getMyHolidays(context) : null;
+        Map<String, String[]> cnHolidays = useCn ? HolidayStore.getDefaultCnHolidays() : null;
 
         Calendar first = Calendar.getInstance();
         first.set(viewYear, viewMonth, 1);
-        int dow = first.get(Calendar.DAY_OF_WEEK); // Sun=1, Mon=2 ... Sat=7
-        int offset = (dow == Calendar.SUNDAY) ? 6 : (dow - Calendar.MONDAY); // 周一开头
+        int jsDow = first.get(Calendar.DAY_OF_WEEK) - 1; // Sun=0..Sat=6
+        int offset = (jsDow - weekStart + 7) % 7;
 
         Calendar cursor = (Calendar) first.clone();
         cursor.add(Calendar.DAY_OF_MONTH, -offset);
 
-        int colorPrimaryText = context.getColor(R.color.widget_text);
-        int colorMutedText = context.getColor(R.color.widget_muted);
-        int colorWeekend = context.getColor(R.color.widget_weekend);
-        int colorHoliday = context.getColor(R.color.widget_holiday);
         int colorTodayText = Color.WHITE;
 
         for (int i = 0; i < 42; i++) {
@@ -164,14 +242,32 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
             boolean isWeekend = (curDow == Calendar.SATURDAY || curDow == Calendar.SUNDAY);
 
             String key = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
-            String hol = myHolidays.get(key);
+            String myHol = (myHolidays != null) ? myHolidays.get(key) : null;
+            String[] cnHol = (cnHolidays != null) ? cnHolidays.get(key) : null;
+
+            String subLabel = "";
+            int subColor = colorMutedText;
+            if (myHol != null) {
+                subLabel = shortenHolidayName(myHol);
+                subColor = colorHoliday;
+            } else if (cnHol != null) {
+                if ("work".equals(cnHol[0])) {
+                    subLabel = "班";
+                    subColor = colorWork;
+                } else {
+                    subLabel = shortenHolidayName(cnHol[1]);
+                    subColor = colorHoliday;
+                }
+            }
 
             views.setTextViewText(NUM_IDS[i], String.valueOf(d));
 
             if (isToday) {
-                views.setInt(CELL_IDS[i], "setBackgroundResource", R.drawable.widget_today_bg);
+                views.setInt(CELL_IDS[i], "setBackgroundResource", todayBgRes);
                 views.setTextColor(NUM_IDS[i], colorTodayText);
                 views.setTextColor(SUB_IDS[i], Color.parseColor("#E6F2FF"));
+                views.setTextViewText(SUB_IDS[i], subLabel.isEmpty() ? "今天" : subLabel);
+                views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
             } else {
                 views.setInt(CELL_IDS[i], "setBackgroundResource", 0);
                 if (!isCurrentMonth) {
@@ -181,36 +277,15 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
                 } else {
                     views.setTextColor(NUM_IDS[i], colorPrimaryText);
                 }
-                views.setTextColor(SUB_IDS[i], hol != null ? colorHoliday : colorMutedText);
-            }
 
-            if (hol != null) {
-                String shortHol = hol.replace("(次日)", "").replace("(预估)", "").trim();
-                boolean isAscii = true;
-                for (int k = 0; k < shortHol.length(); k++) {
-                    if (shortHol.charAt(k) > 127) {
-                        isAscii = false;
-                        break;
-                    }
+                if (!subLabel.isEmpty()) {
+                    views.setTextColor(SUB_IDS[i], subColor);
+                    views.setTextViewText(SUB_IDS[i], subLabel);
+                    views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
+                } else {
+                    views.setTextViewText(SUB_IDS[i], "");
+                    views.setViewVisibility(SUB_IDS[i], View.INVISIBLE);
                 }
-                if (isAscii) {
-                    int sp = shortHol.indexOf(' ');
-                    if (sp > 0 && sp <= 6) {
-                        shortHol = shortHol.substring(0, sp);
-                    } else if (shortHol.length() > 6) {
-                        shortHol = shortHol.substring(0, 6);
-                    }
-                } else if (shortHol.length() > 3) {
-                    shortHol = shortHol.substring(0, 3);
-                }
-                views.setTextViewText(SUB_IDS[i], shortHol);
-                views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
-            } else if (isToday) {
-                views.setTextViewText(SUB_IDS[i], "今天");
-                views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
-            } else {
-                views.setTextViewText(SUB_IDS[i], "");
-                views.setViewVisibility(SUB_IDS[i], View.INVISIBLE);
             }
 
             views.setOnClickPendingIntent(CELL_IDS[i], openPi);
