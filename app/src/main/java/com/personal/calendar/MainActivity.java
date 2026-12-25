@@ -32,6 +32,9 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new CalendarBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient());
         webView.loadUrl("file:///android_asset/mi_calendar_lite.html");
+
+        // 每次启动刷新一次桌面卡片，确保升级后旧缓存立刻按新中文名重绘
+        notifyWidgetRefresh();
     }
 
     private boolean isEffectiveDark(String mode) {
@@ -145,12 +148,27 @@ public class MainActivity extends Activity {
         }
     }
 
+    @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "(function(){return window.__closeTopModal ? window.__closeTopModal() : false;})()",
+                value -> {
+                    if ("true".equals(value)) {
+                        return;
+                    }
+                    runOnUiThread(() -> {
+                        if (webView.canGoBack()) {
+                            webView.goBack();
+                        } else if (!isFinishing()) {
+                            MainActivity.super.onBackPressed();
+                        }
+                    });
+                }
+            );
+            return;
         }
+        super.onBackPressed();
     }
 }

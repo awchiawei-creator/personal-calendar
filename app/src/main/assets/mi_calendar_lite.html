@@ -12,6 +12,7 @@
   :root, :root[data-theme="light"] {
     --bg: #f5f6f8;
     --card: #ffffff;
+    --inset: #f2f3f5;
     --text: #141517;
     --sub: #6b7280;
     --primary: #0d84ff;
@@ -28,12 +29,15 @@
     --yi-text: #059669;
     --ji-bg: rgba(239, 68, 68, 0.12);
     --ji-text: #dc2626;
+    --amber-bg: rgba(217, 119, 6, 0.14);
+    --amber-text: #b45309;
     --border: rgba(0, 0, 0, 0.06);
     --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
   }
   :root[data-theme="dark"] {
     --bg: #000000;
     --card: #16171a;
+    --inset: #0e0f12;
     --text: #f5f5f7;
     --sub: #9ca3af;
     --primary: #3b9eff;
@@ -50,6 +54,8 @@
     --yi-text: #34d399;
     --ji-bg: rgba(239, 68, 68, 0.2);
     --ji-text: #f87171;
+    --amber-bg: rgba(251, 191, 36, 0.18);
+    --amber-text: #fbbf24;
     --border: rgba(255, 255, 255, 0.1);
     --shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
   }
@@ -57,6 +63,7 @@
     :root:not([data-theme="light"]) {
       --bg: #000000;
       --card: #16171a;
+      --inset: #0e0f12;
       --text: #f5f5f7;
       --sub: #9ca3af;
       --primary: #3b9eff;
@@ -73,6 +80,8 @@
       --yi-text: #34d399;
       --ji-bg: rgba(239, 68, 68, 0.2);
       --ji-text: #f87171;
+      --amber-bg: rgba(251, 191, 36, 0.18);
+      --amber-text: #fbbf24;
       --border: rgba(255, 255, 255, 0.1);
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
     }
@@ -230,10 +239,21 @@
 
   .almanac {
     margin-top: 14px;
-    padding-top: 12px;
+    padding: 12px 10px 10px;
+    margin-inline: -10px;
     border-top: 1px solid var(--border);
+    border-radius: 14px;
     display: flex;
     flex-direction: column;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .almanac:active { background: var(--inset); }
+  .almanac-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 8px;
   }
   .almanac-meta {
@@ -242,6 +262,15 @@
     gap: 6px 12px;
     font-size: 12px;
     color: var(--sub);
+  }
+  .almanac-more {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 2px;
   }
   .almanac-row {
     display: flex;
@@ -264,7 +293,7 @@
   .pill.ji { background: var(--ji-bg); color: var(--ji-text); }
 
   .notes {
-    margin-top: 14px;
+    margin-top: 8px;
     padding-top: 12px;
     border-top: 1px solid var(--border);
   }
@@ -360,12 +389,12 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.45);
+    background: rgba(0,0,0,0.52);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 20;
-    padding: 20px;
+    padding: 18px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
@@ -374,7 +403,8 @@
     background: var(--card);
     border-radius: 20px;
     padding: 18px;
-    box-shadow: 0 12px 36px rgba(0,0,0,0.25);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
   }
   .modal h3 { margin: 0 0 12px; font-size: 16px; }
   .picker-row { display: flex; gap: 10px; margin-bottom: 14px; }
@@ -398,6 +428,230 @@
   }
   .btn-cancel { background: var(--bg); color: var(--text); }
   .btn-ok { background: var(--primary); color: #fff; }
+
+  /* 详细黄历弹层 */
+  .sheet-backdrop {
+    align-items: flex-end;
+    padding: 0;
+    z-index: 30;
+  }
+  .almanac-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    background: var(--card);
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.4);
+  }
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sheet-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sheet-title { font-size: 17px; font-weight: 700; }
+  .sheet-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sheet-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--inset);
+    color: var(--text);
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .sheet-icon-btn:active { transform: scale(0.92); }
+  .sheet-body {
+    padding: 14px 16px max(22px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hl-hero {
+    background: var(--inset);
+    border-radius: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .hl-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .hl-lunar-big { font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+  .hl-day-badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hl-day-badge.good { background: var(--yi-bg); color: var(--yi-text); }
+  .hl-day-badge.bad { background: var(--amber-bg); color: var(--amber-text); }
+  .hl-greg { font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.45; }
+  .hl-term { font-size: 12px; color: var(--solar-term); margin-top: 4px; font-weight: 600; }
+
+  .hl-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hl-box {
+    background: var(--inset);
+    border-radius: 14px;
+    padding: 10px 8px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .hl-box .k { font-size: 11px; color: var(--sub); margin-bottom: 3px; }
+  .hl-box .v { font-size: 16px; font-weight: 700; line-height: 1.25; }
+  .hl-box .s { font-size: 11px; color: var(--sub); margin-top: 3px; }
+
+  .hl-section {
+    background: var(--inset);
+    border-radius: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .hl-sec-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--sub);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .hl-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+  .hl-chip {
+    font-size: 12.5px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  .hl-chip.yi { background: var(--yi-bg); color: var(--yi-text); }
+  .hl-chip.ji { background: var(--ji-bg); color: var(--ji-text); }
+  .hl-meaning {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--sub);
+    line-height: 1.5;
+  }
+  .hl-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .hl-kv {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+  }
+  .hl-kv .k { font-size: 11px; color: var(--sub); margin-bottom: 2px; }
+  .hl-kv .v { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+  .hl-kv .s { font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+  .hl-gods {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hl-god {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .hl-god .k { font-size: 11.5px; color: var(--sub); }
+  .hl-god .v { font-size: 16px; font-weight: 700; color: var(--primary); margin-top: 3px; }
+  .hl-note-small { font-size: 11px; color: var(--sub); margin-top: 8px; line-height: 1.4; }
+
+  .hl-pengzu {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .hl-pengzu-item {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+  }
+  .hl-pengzu-item b { color: var(--text); }
+
+  .hl-hours-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .hl-hour {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .hl-hour.now {
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+  .hl-hour-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .hl-hour-name { font-size: 13px; font-weight: 700; }
+  .hl-hour-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .hl-hour-tag.good { background: var(--yi-bg); color: var(--yi-text); }
+  .hl-hour-tag.bad { background: var(--ji-bg); color: var(--ji-text); }
+  .hl-hour-sub { font-size: 11px; color: var(--sub); line-height: 1.3; }
+  .hl-now-pill {
+    font-size: 9.5px;
+    color: var(--primary);
+    font-weight: 700;
+    margin-left: 3px;
+  }
 </style>
 </head>
 <body>
@@ -427,8 +681,11 @@
     <div class="tag-stack" id="detailBadges"></div>
   </div>
 
-  <div class="almanac">
-    <div class="almanac-meta" id="almanacMeta"></div>
+  <div class="almanac" id="almanacCard" role="button" tabindex="0" aria-label="查看详细黄历">
+    <div class="almanac-head">
+      <div class="almanac-meta" id="almanacMeta"></div>
+      <span class="almanac-more">详情 ›</span>
+    </div>
     <div class="almanac-row">
       <span class="pill yi">宜</span>
       <span id="almanacYi">-</span>
@@ -461,6 +718,7 @@
 
 <button class="fab-today" id="todayBtn" title="回到今天">今</button>
 
+<!-- 年月选择弹窗 -->
 <div class="modal-backdrop" id="pickerModal">
   <div class="modal">
     <h3>跳转年月</h3>
@@ -475,11 +733,12 @@
   </div>
 </div>
 
+<!-- 假期源弹窗 -->
 <div class="modal-backdrop" id="syncModal">
   <div class="modal">
     <h3>自动更新马来西亚假期</h3>
     <p style="font-size:12px;color:var(--sub);margin:0 0 10px;line-height:1.5;">
-      默认自动联网拉取 <b>Malaysia Holiday API</b>（官方宪报假期，英文/马来文原名），无需填写任何链接，并自动同步至桌面月历卡片。中国法定节假日与调休已内置 2026–2027 国务院办公厅官方数据。
+      默认自动联网拉取 <b>Malaysia Holiday API</b>（官方宪报假期，自动转换为中文名称），无需填写任何链接，并同步至桌面月历卡片。中国法定节假日与调休已内置 2026–2027 国务院办公厅官方数据。
     </p>
     <div id="syncStatus" style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.45;">等待同步...</div>
     <p style="font-size:11px;color:var(--sub);margin:8px 0 6px;">可选：自定义补充 JSON 链接（会覆盖同日期名称）</p>
@@ -491,6 +750,23 @@
   </div>
 </div>
 
+<!-- 详细黄历弹层 -->
+<div class="modal-backdrop sheet-backdrop" id="almanacModal">
+  <div class="almanac-sheet">
+    <div class="sheet-header">
+      <div class="sheet-title-row">
+        <span class="sheet-title">详细黄历</span>
+      </div>
+      <div class="sheet-nav">
+        <button class="sheet-icon-btn" id="hlPrevDay" aria-label="前一天">‹</button>
+        <button class="sheet-icon-btn" id="hlNextDay" aria-label="后一天">›</button>
+        <button class="sheet-icon-btn" id="closeAlmanac" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="almanacDetailBody"></div>
+  </div>
+</div>
+
 <script>
 (() => {
   function fmtKey(d) {
@@ -498,6 +774,152 @@
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
+  }
+
+  // 马来文/英文官方假期名转中文（与 HolidayStore.java 保持一致）
+  function localizeMyHoliday(raw) {
+    if (!raw) return '';
+    const s = String(raw).trim();
+    if (!s) return '';
+    if (/[^\x00-\x7F]/.test(s)) return s;
+
+    const lower = s.toLowerCase();
+    const isReplacement = lower.includes('cuti ganti') || lower.includes('replacement')
+      || lower.includes('in lieu') || lower.includes('observed');
+    const isExtra = lower.includes('cuti tambahan') || lower.includes('additional holiday');
+
+    let daySuffix = '';
+    if (lower.includes('hari kedua') || lower.includes('second day')
+        || lower.includes('day 2') || lower.includes('2nd day') || lower.includes('kedua')) {
+      daySuffix = '(次日)';
+    } else if (lower.includes('hari ketiga') || lower.includes('third day')
+        || lower.includes('day 3') || lower.includes('3rd day') || lower.includes('ketiga')) {
+      daySuffix = '(第三日)';
+    }
+
+    let base = null;
+    if (lower.includes('tahun baru cina') || lower.includes('tahun baharu cina')
+        || lower.includes('chinese new year') || /\bcny\b/.test(lower)) {
+      base = '农历新年';
+    } else if (lower.includes('awal ramadan') || lower.includes('awal ramadhan')
+        || lower.includes('first day of ramadan') || lower.includes('ramadan starts')) {
+      base = '斋戒月首日';
+    } else if (lower.includes('malam krismas') || lower.includes('christmas eve')
+        || lower.includes('cuti hari natal')) {
+      base = '平安夜';
+    } else if (lower.includes('krismas') || lower.includes('christmas') || lower.includes('hari natal')) {
+      base = '圣诞节';
+    } else if (lower.includes('thaipusam')) {
+      base = '大宝森节';
+    } else if (lower.includes('aidilfitri') || lower.includes('hari raya puasa')
+        || lower.includes('eid al-fitr') || lower.includes('eid-ul-fitr')) {
+      base = '开斋节';
+    } else if (lower.includes('aidiladha') || lower.includes('hari raya haji')
+        || lower.includes('hari raya korban') || lower.includes('eid al-adha') || lower.includes('eid-ul-adha')) {
+      base = '哈芝节';
+    } else if (lower.includes('wesak') || lower.includes('vesak')) {
+      base = '卫塞节';
+    } else if (lower.includes('deepavali') || lower.includes('dipavali') || lower.includes('diwali')) {
+      base = '屠妖节';
+    } else if (lower.includes('awal muharram') || lower.includes('maal hijrah')
+        || lower.includes('islamic new year') || lower.includes('tahun baru islam')
+        || lower.includes('tahun baharu islam')) {
+      base = '回历新年';
+    } else if (lower.includes('maulidur rasul') || lower.includes('prophet muhammad')
+        || lower.includes("prophet's birthday") || lower.includes('mawlid')) {
+      base = '先知诞辰';
+    } else if (lower.includes('pekerja') || lower.includes('labour day')
+        || lower.includes('labor day') || lower.includes("workers' day") || lower.includes('workers day')) {
+      base = '劳动节';
+    } else if (lower.includes('pengisytiharan')) {
+      base = '独立宣布日';
+    } else if (lower.includes('george town') || lower.includes('georgetown')
+        || lower.includes('tapak warisan dunia')) {
+      base = '乔治市世遗日';
+    } else if (lower.includes('sarawak')) {
+      base = '砂拉越日';
+    } else if (lower.includes('kebangsaan') || lower.includes('merdeka')
+        || lower.includes('national day') || lower.includes('independence day')) {
+      base = '国庆日';
+    } else if (lower.includes('hari malaysia') || lower.includes('malaysia day')) {
+      base = '马来西亚日';
+    } else if (lower.includes('almarhum sultan iskandar') || lower.includes('hari hol johor')
+        || lower.includes('hari hol of johor')) {
+      base = '已故柔佛苏丹忌日';
+    } else if (lower.includes('almarhum sultan ahmad shah') || lower.includes('hari hol pahang')) {
+      base = '彭亨苏丹忌日';
+    } else if (lower.includes('hari hol')) {
+      base = '苏丹忌日';
+    } else if (lower.includes('yang di-pertuan agong') || lower.includes('ydp agong')
+        || lower.includes('agong')) {
+      base = '国家元首诞辰';
+    } else if (lower.includes('sultan johor') || lower.includes('sultan of johor')) {
+      base = '柔佛苏丹诞辰';
+    } else if (lower.includes('yang di-pertuan besar') || lower.includes('ydpb')) {
+      base = '森州统治者诞辰';
+    } else if (lower.includes('raja perlis') || lower.includes('raja of perlis')) {
+      base = '玻璃市拉惹诞辰';
+    } else if (lower.includes('pertabalan sultan terengganu')) {
+      base = '登州苏丹登基日';
+    } else if (lower.includes('sultan terengganu') || lower.includes('sultan of terengganu')) {
+      base = '登嘉楼苏丹诞辰';
+    } else if (lower.includes('sultan kedah') || lower.includes('sultan of kedah')) {
+      base = '吉打苏丹诞辰';
+    } else if (lower.includes('sultan kelantan') || lower.includes('sultan of kelantan')) {
+      base = '吉兰丹苏丹诞辰';
+    } else if (lower.includes('sultan pahang') || lower.includes('sultan of pahang')) {
+      base = '彭亨苏丹诞辰';
+    } else if (lower.includes('sultan perak') || lower.includes('sultan of perak')) {
+      base = '霹雳苏丹诞辰';
+    } else if (lower.includes('sultan selangor') || lower.includes('sultan of selangor')) {
+      base = '雪兰莪苏丹诞辰';
+    } else if (lower.includes('keputeraan sultan') || lower.includes("sultan's birthday")) {
+      base = '苏丹诞辰';
+    } else if (lower.includes('yang di-pertua negeri')) {
+      base = '州元首诞辰';
+    } else if (lower.includes('wilayah persekutuan') || lower.includes('federal territory')) {
+      base = '联邦直辖区日';
+    } else if (lower.includes('nuzul al-quran') || lower.includes('nuzul quran')) {
+      base = '古兰经降世日';
+    } else if (lower.includes('israk dan mikraj') || lower.includes('isra')) {
+      base = '夜行登霄节';
+    } else if (lower.includes('good friday') || lower.includes('jumaat agung')) {
+      base = '耶稣受难日';
+    } else if (lower.includes('kaamatan') || lower.includes('menuai') || lower.includes('harvest festival')) {
+      base = '丰收节';
+    } else if (lower.includes('gawai')) {
+      base = '达雅丰收节';
+    } else if (lower.includes('arafah')) {
+      base = '阿拉法日';
+    } else if (lower.includes('tahun baru') || lower.includes('tahun baharu') || lower.includes('new year')) {
+      base = '元旦';
+    }
+
+    if (base) {
+      let out = base + daySuffix;
+      if (isReplacement) out += '(补假)';
+      else if (isExtra) out += '(额外假)';
+      return out;
+    }
+
+    let cleaned = s;
+    const prefixes = [
+      'cuti ganti ', 'cuti tambahan ', 'cuti umum ', 'cuti ',
+      'perayaan ', 'hari ulang tahun ', 'hari ', 'ulang tahun ', 'rasmi ', 'the '
+    ];
+    let changed = true;
+    while (changed) {
+      changed = false;
+      const cl = cleaned.toLowerCase();
+      for (const p of prefixes) {
+        if (cl.startsWith(p) && cleaned.length > p.length) {
+          cleaned = cleaned.slice(p.length).trim();
+          changed = true;
+          break;
+        }
+      }
+    }
+    return cleaned || s;
   }
 
   // 1. 中国法定节假日及调休 (2026–2027)
@@ -597,9 +1019,11 @@
     8.318,23.438,7.438,22.36,7.18,21.94
   ];
   const termCache = {};
+  const termListCache = {};
   function getSolarTermsForYear(year) {
     if (termCache[year]) return termCache[year];
     const map = {};
+    const list = [];
     const cArr = year >= 2000 ? ST_C_21 : ST_C_20;
     const y = year % 100;
     for (let i = 0; i < 24; i++) {
@@ -614,50 +1038,258 @@
       }
       const key = `${year}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       map[key] = SOLAR_TERMS[i];
+      list.push({ date: new Date(year, m, day), key, name: SOLAR_TERMS[i], idx: i });
     }
     termCache[year] = map;
+    termListCache[year] = list;
     return map;
   }
 
-  // 4. 老黄历
+  function getSolarTermContext(date) {
+    const yr = date.getFullYear();
+    getSolarTermsForYear(yr - 1);
+    getSolarTermsForYear(yr);
+    getSolarTermsForYear(yr + 1);
+    const all = [].concat(termListCache[yr - 1], termListCache[yr], termListCache[yr + 1]);
+    const currTs = Date.UTC(yr, date.getMonth(), date.getDate());
+    let prev = null;
+    let next = null;
+    let curJie = null;
+    for (const t of all) {
+      const tTs = Date.UTC(t.date.getFullYear(), t.date.getMonth(), t.date.getDate());
+      if (tTs <= currTs) {
+        prev = { ...t, diff: Math.round((currTs - tTs) / 86400000) };
+        if (t.idx % 2 === 0) curJie = t;
+      } else if (!next) {
+        next = { ...t, diff: Math.round((tTs - currTs) / 86400000) };
+      }
+    }
+    const liChun = termListCache[yr][2]; // 立春
+    const liChunTs = Date.UTC(liChun.date.getFullYear(), liChun.date.getMonth(), liChun.date.getDate());
+    const ganZhiYear = currTs >= liChunTs ? yr : yr - 1;
+    // 节气月支索引（子=0, 丑=1, 寅=2, ..., 亥=11）：
+    // 小寒(0)->丑(1), 立春(2)->寅(2), ..., 大雪(22)->子(0)
+    const monthBranchIdx = curJie ? ((curJie.idx / 2) + 1) % 12 : 2;
+    return { prev, next, ganZhiYear, monthBranchIdx };
+  }
+
+  // 4. 老黄历（传统干支、纳音、建除十二神、黄黑道值神、吉神方位、彭祖百忌、十二时辰）
   const STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
   const BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
   const ZODIAC = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  const STEM_ELEM = ['木','木','火','火','土','土','金','金','水','水'];
+  const BRANCH_ELEM = ['水','土','木','木','土','火','火','土','金','金','土','水'];
   const JIANCHU = ['建','除','满','平','定','执','破','危','成','收','开','闭'];
   const SHA_DIR = ['南','东','北','西','南','东','北','西','南','东','北','西'];
+
+  // 六十甲子纳音（每两柱同纳音，共30组）
+  const NAYIN_30 = [
+    '海中金','炉中火','大林木','路旁土','剑锋金','山头火',
+    '涧下水','城头土','白蜡金','杨柳木','泉中水','屋上土',
+    '霹雳火','松柏木','长流水','沙中金','山下火','平地木',
+    '壁上土','金箔金','覆灯火','天河水','大驿土','钗钏金',
+    '桑柘木','大溪水','沙中土','天上火','石榴木','大海水'
+  ];
+
+  // 建除十二神宜忌及释义
   const ALMANAC_MAP = {
-    '建': { yi: '出行 纳财 祈福 求嗣 祭祀', ji: '动土 开仓 破土 嫁娶' },
-    '除': { yi: '除服 沐浴 清洁 治病 祈福 扫舍', ji: '嫁娶 远行 搬家 赴任' },
-    '满': { yi: '祭祀 祈福 开市 交易 纳财 签约', ji: '动土 服药 栽种 造葬' },
-    '平': { yi: '修造 涂泥 修饰垣墙 平治道涂', ji: '祈福 求嗣 开市 嫁娶' },
-    '定': { yi: '嫁娶 订盟 纳采 祈福 签约 置产', ji: '诉讼 出行 词讼 动土' },
-    '执': { yi: '祭祀 祈福 捕捉 结网 取鱼 签约', ji: '开市 搬家 出行 纳财' },
-    '破': { yi: '破屋 坏垣 求医 治病 除残', ji: '嫁娶 开市 签约 搬家 出行' },
-    '危': { yi: '安床 祭祀 祈福 纳采 交易', ji: '登高 乘船 远行 破土' },
-    '成': { yi: '开市 交易 签约 嫁娶 入宅 纳财 祈福', ji: '诉讼 争执 破屋' },
-    '收': { yi: '纳财 进人口 捕捉 祭祀 签约 收债', ji: '开市 动土 安葬 破土' },
-    '开': { yi: '开市 签约 嫁娶 出行 入宅 修造 求学', ji: '安葬 破土 动土' },
-    '闭': { yi: '筑堤 补垣 埋穴 修造 祭祀 静养', ji: '开市 出行 嫁娶 搬家' }
+    '建': {
+      yi: '出行 纳财 祈福 求嗣 祭祀',
+      ji: '动土 开仓 破土 嫁娶',
+      desc: '建日为一月之始，气势初起，适合出行、寻机与祈福，不宜开张营业或破土动工。'
+    },
+    '除': {
+      yi: '除服 沐浴 清洁 治病 祈福 扫舍',
+      ji: '嫁娶 远行 搬家 赴任',
+      desc: '除日主「除旧布新」，适合大扫除、求医调养与整理旧物，不宜远行或举办婚嫁。'
+    },
+    '满': {
+      yi: '祭祀 祈福 开市 交易 纳财 签约',
+      ji: '动土 服药 栽种 造葬',
+      desc: '满日主充盈圆满，利开业交易、签约纳财与祭祀祈福，传统忌服药与破土动葬。'
+    },
+    '平': {
+      yi: '修造 涂泥 修饰垣墙 平治道涂',
+      ji: '祈福 求嗣 开市 嫁娶',
+      desc: '平日主平稳安定，适合日常修整、维护与例行事务，不宜操办开张、婚嫁等大事。'
+    },
+    '定': {
+      yi: '嫁娶 订盟 纳采 祈福 签约 置产',
+      ji: '诉讼 出行 词讼 动土',
+      desc: '定日主安定稳固，适合婚约、签约、置业与储蓄规划，不宜争讼或长途奔波。'
+    },
+    '执': {
+      yi: '祭祀 祈福 捕捉 结网 取鱼 签约',
+      ji: '开市 搬家 出行 纳财',
+      desc: '执日主守成稳固，适合延续现有事务与收尾整理，不宜贸然开市、迁居或远行。'
+    },
+    '破': {
+      yi: '破屋 坏垣 求医 治病 除残',
+      ji: '嫁娶 开市 签约 搬家 出行',
+      desc: '破日与月令相冲，旧破而新立，适合拆旧、求医调理，重大喜事与开张宜避开。'
+    },
+    '危': {
+      yi: '安床 祭祀 祈福 纳采 交易',
+      ji: '登高 乘船 远行 破土',
+      desc: '危日提醒居安思危，日常事务尚可，但传统忌登高、涉水行船及高风险出行。'
+    },
+    '成': {
+      yi: '开市 交易 签约 嫁娶 入宅 纳财 祈福',
+      ji: '诉讼 争执 破屋',
+      desc: '成日主成就顺遂，是开业、签约、入宅、婚嫁等吉事的常用优选，忌争执诉讼。'
+    },
+    '收': {
+      yi: '纳财 进人口 捕捉 祭祀 签约 收债',
+      ji: '开市 动土 安葬 破土',
+      desc: '收日主收获收敛，适合收账、纳财、盘点与签约，不宜动土、安葬或新开张。'
+    },
+    '开': {
+      yi: '开市 签约 嫁娶 出行 入宅 修造 求学',
+      ji: '安葬 破土 动土',
+      desc: '开日主通达开启，适合开张营业、出行、求学与迁居，忌安葬与破土。'
+    },
+    '闭': {
+      yi: '筑堤 补垣 埋穴 修造 祭祀 静养',
+      ji: '开市 出行 嫁娶 搬家',
+      desc: '闭日主闭藏休养，适合修补、整理归档与静心休息，不宜开市、远行或乔迁。'
+    }
   };
 
-  function getAlmanac(date, lunarMonthNum) {
+  // 十二黄黑道值神（青龙诀）
+  const STAR_GODS = [
+    { name: '青龙', good: true },  // 0
+    { name: '明堂', good: true },  // 1
+    { name: '天刑', good: false }, // 2
+    { name: '朱雀', good: false }, // 3
+    { name: '金匮', good: true },  // 4
+    { name: '天德', good: true },  // 5
+    { name: '白虎', good: false }, // 6
+    { name: '玉堂', good: true },  // 7
+    { name: '天牢', good: false }, // 8
+    { name: '玄武', good: false }, // 9
+    { name: '司命', good: true },  // 10
+    { name: '勾陈', good: false }  // 11
+  ];
+  // 子午起申(8)、丑未起戌(10)、寅申起子(0)、卯酉起寅(2)、辰戌起辰(4)、巳亥起午(6)
+  const QINGLONG_START = [8, 10, 0, 2, 4, 6, 8, 10, 0, 2, 4, 6];
+
+  // 财神 / 喜神 / 福神方位（传统《玉匣记》日干口诀）
+  const CAI_SHEN = ['东北','东北','西南','西南','正北','正北','正东','正东','正南','正南'];
+  const XI_SHEN  = ['东北','西北','西南','正南','东南','东北','西北','西南','正南','东南'];
+  const FU_SHEN  = ['正北','西南','西北','东南','东北','正北','西南','西北','东南','东北'];
+
+  // 彭祖百忌
+  const PENGZU_STEM = [
+    '甲不开仓，财物耗散',
+    '乙不栽植，千株不长',
+    '丙不修灶，必见灾殃',
+    '丁不剃头，头必生疮',
+    '戊不受田，田主不祥',
+    '己不破券，二比并亡',
+    '庚不经络，织机虚张',
+    '辛不合酱，主人不尝',
+    '壬不汲水，更难提防',
+    '癸不词讼，理弱敌强'
+  ];
+  const PENGZU_BRANCH = [
+    '子不问卜，自惹祸殃',
+    '丑不冠带，主不还乡',
+    '寅不祭祀，神鬼不尝',
+    '卯不穿井，水泉不香',
+    '辰不哭泣，必主重丧',
+    '巳不远行，财物伏藏',
+    '午不苫盖，屋主更张',
+    '未不服药，毒气入肠',
+    '申不安床，鬼祟入房',
+    '酉不宴客，醉坐颠狂',
+    '戌不吃犬，作怪上床',
+    '亥不嫁娶，不利新郎'
+  ];
+
+  // 五虎遁：年干起正月(寅月)天干索引
+  const WUHU_START = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0];
+  // 五鼠遁：日干起子时天干索引
+  const WUSHU_START = [0, 2, 4, 6, 8, 0, 2, 4, 6, 8];
+  const HOUR_RANGES = [
+    '23:00-00:59','01:00-02:59','03:00-04:59','05:00-06:59',
+    '07:00-08:59','09:00-10:59','11:00-12:59','13:00-14:59',
+    '15:00-16:59','17:00-18:59','19:00-20:59','21:00-22:59'
+  ];
+
+  function getAlmanac(date) {
+    const termCtx = getSolarTermContext(date);
+    const yIdx = ((termCtx.ganZhiYear - 4) % 60 + 60) % 60;
+    const yStemIdx = yIdx % 10;
+    const yBranchIdx = yIdx % 12;
+    const yearGZ = `${STEMS[yStemIdx]}${BRANCHES[yBranchIdx]}`;
+    const yearZodiac = ZODIAC[yBranchIdx];
+    const yearNayin = NAYIN_30[Math.floor(yIdx / 2)];
+
+    const mBranchIdx = termCtx.monthBranchIdx;
+    const mOffsetFromYin = (mBranchIdx - 2 + 12) % 12;
+    const mStemIdx = (WUHU_START[yStemIdx] + mOffsetFromYin) % 10;
+    const monthGZ = `${STEMS[mStemIdx]}${BRANCHES[mBranchIdx]}`;
+
     const base = Date.UTC(1900, 0, 31);
     const curr = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
     const diffDays = Math.round((curr - base) / 86400000);
-    const idx = ((40 + diffDays) % 60 + 60) % 60;
-    const stem = STEMS[idx % 10];
-    const branchIdx = idx % 12;
-    const branch = BRANCHES[branchIdx];
-    const clashIdx = (branchIdx + 6) % 12;
-    const mStartBranch = ((lunarMonthNum || 1) + 1) % 12;
-    const jcName = JIANCHU[(branchIdx - mStartBranch + 12) % 12];
-    const detail = ALMANAC_MAP[jcName];
+    const dIdx = ((40 + diffDays) % 60 + 60) % 60;
+    const dStemIdx = dIdx % 10;
+    const dBranchIdx = dIdx % 12;
+    const dayGZ = `${STEMS[dStemIdx]}${BRANCHES[dBranchIdx]}日`;
+    const dayNayin = NAYIN_30[Math.floor(dIdx / 2)];
+    const clashIdx = (dBranchIdx + 6) % 12;
+
+    const jcNameKey = JIANCHU[(dBranchIdx - mBranchIdx + 12) % 12];
+    const detail = ALMANAC_MAP[jcNameKey];
+
+    // 当日黄黑道值神（按月建起青龙）
+    const dayStar = STAR_GODS[(dBranchIdx - QINGLONG_START[mBranchIdx] + 12) % 12];
+
+    // 十二时辰吉凶（按日干五鼠遁 + 日支起青龙）
+    const hourZiStem = WUSHU_START[dStemIdx];
+    const hourQlStart = QINGLONG_START[dBranchIdx];
+    const hours = [];
+    for (let h = 0; h < 12; h++) {
+      const hs = STEMS[(hourZiStem + h) % 10];
+      const hb = BRANCHES[h];
+      const star = STAR_GODS[(h - hourQlStart + 12) % 12];
+      const hc = (h + 6) % 12;
+      hours.push({
+        idx: h,
+        branch: hb,
+        name: `${hb}时`,
+        range: HOUR_RANGES[h],
+        gz: `${hs}${hb}`,
+        starName: star.name,
+        good: star.good,
+        clash: `冲${ZODIAC[hc]} 煞${SHA_DIR[h]}`
+      });
+    }
+
     return {
-      dayGZ: `${stem}${branch}日`,
-      jcName: `${jcName}日`,
-      clash: `冲${ZODIAC[clashIdx]}(${BRANCHES[clashIdx]}) 煞${SHA_DIR[branchIdx]}`,
+      yearGZ, yearZodiac, yearNayin,
+      monthGZ,
+      dayGZ, dayNayin,
+      dayStem: STEMS[dStemIdx],
+      dayStemElem: STEM_ELEM[dStemIdx],
+      dayBranch: BRANCHES[dBranchIdx],
+      dayBranchElem: BRANCH_ELEM[dBranchIdx],
+      jcKey: jcNameKey,
+      jcName: `${jcNameKey}日`,
+      jcDesc: detail.desc,
+      dayStar,
+      clash: `冲${ZODIAC[clashIdx]}(${BRANCHES[clashIdx]}) 煞${SHA_DIR[dBranchIdx]}`,
+      clashZodiac: ZODIAC[clashIdx],
       yi: detail.yi,
-      ji: detail.ji
+      ji: detail.ji,
+      caiShen: CAI_SHEN[dStemIdx],
+      xiShen: XI_SHEN[dStemIdx],
+      fuShen: FU_SHEN[dStemIdx],
+      pengzuStem: PENGZU_STEM[dStemIdx],
+      pengzuBranch: PENGZU_BRANCH[dBranchIdx],
+      hours,
+      termCtx
     };
   }
 
@@ -844,7 +1476,7 @@
   function renderDetail() {
     const key = fmtKey(selectedDate);
     const info = getLunarInfo(selectedDate);
-    const almanac = getAlmanac(selectedDate, info.mNum);
+    const almanac = getAlmanac(selectedDate);
     const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
     const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
     const diff = Math.round((selectedDate - today) / 86400000);
@@ -852,13 +1484,13 @@
 
     $('detailLunar').textContent = `${info.monthText}${info.dayText}`;
     const extras = [info.solarTerm, info.festival].filter(Boolean).join(' · ');
-    const zodiacPart = info.zodiac ? `${info.yearName}${info.zodiac}年` : info.yearName;
+    const zodiacPart = `${almanac.yearGZ}${almanac.yearZodiac}年`;
     $('detailSub').textContent =
       `${selectedDate.getFullYear()}年${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日 周${WEEK_NAMES[selectedDate.getDay()]} · ${zodiacPart}${extras ? ' · ' + extras : ''}`;
 
     const tags = [];
-    if (myH) tags.push(`<span class="tag my">马·${myH}</span>`);
-    if (cnH) tags.push(`<span class="tag ${cnH.type}">${cnH.label}</span>`);
+    if (myH) tags.push(`<span class="tag my">马·${escapeHtml(myH)}</span>`);
+    if (cnH) tags.push(`<span class="tag ${cnH.type}">${escapeHtml(cnH.label)}</span>`);
     if (tags.length === 0) tags.push(`<span class="tag">${diffText}</span>`);
     $('detailBadges').innerHTML = tags.join('');
 
@@ -883,8 +1515,185 @@
     });
   }
 
+  function renderAlmanacModal() {
+    const key = fmtKey(selectedDate);
+    const info = getLunarInfo(selectedDate);
+    const al = getAlmanac(selectedDate);
+    const myH = MY_HOLIDAYS[key];
+    const extras = Array.from(new Set([info.solarTerm, info.festival, myH].filter(Boolean))).join(' · ');
+
+    let termLine = '';
+    if (al.termCtx.prev && al.termCtx.prev.diff === 0) {
+      termLine = `今日节气：${al.termCtx.prev.name}` + (al.termCtx.next ? ` · 距${al.termCtx.next.name}还有 ${al.termCtx.next.diff} 天` : '');
+    } else if (al.termCtx.prev && al.termCtx.next) {
+      termLine = `当前节气：${al.termCtx.prev.name}（第${al.termCtx.prev.diff + 1}天） · 距${al.termCtx.next.name}还有 ${al.termCtx.next.diff} 天`;
+    }
+
+    const yiChips = al.yi.split(/\s+/).map(x => `<span class="hl-chip yi">${x}</span>`).join('');
+    const jiChips = al.ji.split(/\s+/).map(x => `<span class="hl-chip ji">${x}</span>`).join('');
+
+    const isTodaySelected = key === fmtKey(today);
+    const curHour = new Date().getHours();
+    const curHourIdx = Math.floor(((curHour + 1) % 24) / 2);
+
+    const hoursHtml = al.hours.map(h => {
+      const isNow = isTodaySelected && h.idx === curHourIdx;
+      return `<div class="hl-hour${isNow ? ' now' : ''}">
+        <div class="hl-hour-top">
+          <span class="hl-hour-name">${h.name}${isNow ? '<span class="hl-now-pill">当前</span>' : ''}</span>
+          <span class="hl-hour-tag ${h.good ? 'good' : 'bad'}">${h.good ? '吉' : '凶'}</span>
+        </div>
+        <div class="hl-hour-sub">${h.range} · ${h.gz}时</div>
+        <div class="hl-hour-sub">${h.starName} · ${h.clash}</div>
+      </div>`;
+    }).join('');
+
+    const goodCount = al.hours.filter(h => h.good).length;
+
+    $('almanacDetailBody').innerHTML = `
+      <div class="hl-hero">
+        <div class="hl-hero-top">
+          <div class="hl-lunar-big">农历${info.monthText}${info.dayText}</div>
+          <span class="hl-day-badge ${al.dayStar.good ? 'good' : 'bad'}">${al.dayStar.good ? '黄道吉日' : '黑道日'} · ${al.dayStar.name}</span>
+        </div>
+        <div class="hl-greg">${selectedDate.getFullYear()}年${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日 星期${WEEK_NAMES[selectedDate.getDay()]}${extras ? ' · ' + escapeHtml(extras) : ''}</div>
+        ${termLine ? `<div class="hl-term">${termLine}</div>` : ''}
+      </div>
+
+      <div class="hl-pillars">
+        <div class="hl-box">
+          <div class="k">年柱</div>
+          <div class="v">${al.yearGZ}年</div>
+          <div class="s">属${al.yearZodiac} · ${al.yearNayin}</div>
+        </div>
+        <div class="hl-box">
+          <div class="k">月柱</div>
+          <div class="v">${al.monthGZ}月</div>
+          <div class="s">按节气定月令</div>
+        </div>
+        <div class="hl-box">
+          <div class="k">日柱</div>
+          <div class="v">${al.dayGZ}</div>
+          <div class="s">${al.dayNayin}</div>
+        </div>
+      </div>
+
+      <div class="hl-section">
+        <div class="hl-sec-title"><span>每日宜忌</span><span>建除：${al.jcName}</span></div>
+        <div class="almanac-row" style="margin-bottom:8px;">
+          <span class="pill yi">宜</span>
+          <div class="hl-chip-group">${yiChips}</div>
+        </div>
+        <div class="almanac-row">
+          <span class="pill ji">忌</span>
+          <div class="hl-chip-group">${jiChips}</div>
+        </div>
+        <div class="hl-meaning">${al.jcDesc}</div>
+      </div>
+
+      <div class="hl-section">
+        <div class="hl-sec-title"><span>择日概要</span></div>
+        <div class="hl-kv-grid">
+          <div class="hl-kv">
+            <div class="k">建除十二神</div>
+            <div class="v">${al.jcName}（${al.jcKey}执位）</div>
+            <div class="s">值神：${al.dayStar.name}（${al.dayStar.good ? '黄道' : '黑道'}）</div>
+          </div>
+          <div class="hl-kv">
+            <div class="k">生肖冲煞</div>
+            <div class="v">${al.clash}</div>
+            <div class="s">属${al.clashZodiac}今日宜留意</div>
+          </div>
+          <div class="hl-kv">
+            <div class="k">日干支五行</div>
+            <div class="v">天干${al.dayStem}${al.dayStemElem} · 地支${al.dayBranch}${al.dayBranchElem}</div>
+            <div class="s">纳音：${al.dayNayin}</div>
+          </div>
+          <div class="hl-kv">
+            <div class="k">今日吉时</div>
+            <div class="v">${goodCount} 个吉时</div>
+            <div class="s">见下方十二时辰明细</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hl-section">
+        <div class="hl-sec-title"><span>吉神方位</span></div>
+        <div class="hl-gods">
+          <div class="hl-god"><div class="k">财神</div><div class="v">${al.caiShen}</div></div>
+          <div class="hl-god"><div class="k">喜神</div><div class="v">${al.xiShen}</div></div>
+          <div class="hl-god"><div class="k">福神</div><div class="v">${al.fuShen}</div></div>
+        </div>
+        <div class="hl-note-small">按传统《玉匣记》日干口诀推算，供民俗参考。</div>
+      </div>
+
+      <div class="hl-section">
+        <div class="hl-sec-title"><span>彭祖百忌</span></div>
+        <div class="hl-pengzu">
+          <div class="hl-pengzu-item"><b>${al.dayStem}日：</b>${al.pengzuStem}</div>
+          <div class="hl-pengzu-item"><b>${al.dayBranch}日：</b>${al.pengzuBranch}</div>
+        </div>
+      </div>
+
+      <div class="hl-section">
+        <div class="hl-sec-title"><span>十二时辰吉凶</span><span>黄道吉 · 黑道凶</span></div>
+        <div class="hl-hours-grid">${hoursHtml}</div>
+      </div>
+    `;
+  }
+
+  function openAlmanacModal() {
+    renderAlmanacModal();
+    $('almanacModal').classList.add('open');
+  }
+
+  function closeAlmanacModal() {
+    $('almanacModal').classList.remove('open');
+  }
+
+  function shiftSelectedDay(delta) {
+    const next = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + delta);
+    selectedDate = next;
+    viewYear = next.getFullYear();
+    viewMonth = next.getMonth();
+    renderAll();
+    renderAlmanacModal();
+    if (typeof ensureYearSynced === 'function') ensureYearSynced(viewYear);
+  }
+
+  $('almanacCard').addEventListener('click', openAlmanacModal);
+  $('almanacCard').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openAlmanacModal();
+    }
+  });
+  $('closeAlmanac').addEventListener('click', closeAlmanacModal);
+  $('hlPrevDay').addEventListener('click', () => shiftSelectedDay(-1));
+  $('hlNextDay').addEventListener('click', () => shiftSelectedDay(1));
+  $('almanacModal').addEventListener('click', e => {
+    if (e.target === $('almanacModal')) closeAlmanacModal();
+  });
+
+  // 供 Android 返回键优先关闭弹窗
+  window.__closeTopModal = function() {
+    if ($('almanacModal').classList.contains('open')) {
+      closeAlmanacModal();
+      return true;
+    }
+    if ($('syncModal').classList.contains('open')) {
+      $('syncModal').classList.remove('open');
+      return true;
+    }
+    if ($('pickerModal').classList.contains('open')) {
+      $('pickerModal').classList.remove('open');
+      return true;
+    }
+    return false;
+  };
+
   function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
   function renderAll() {
@@ -984,10 +1793,10 @@
     if (typeof ensureYearSynced === 'function') ensureYearSynced(viewYear);
   });
 
-  // 自动同步马来西亚假期（默认直连 Malaysia Holiday API，保留离线保底与可选自定义 JSON 覆盖）
+  // 自动同步马来西亚假期（默认直连 Malaysia Holiday API，统一转中文后缓存并刷新桌面卡片）
   const HOLIDAY_API_BASE = 'https://malaysia-holiday.dydxsoft.my/api/v1/holidays';
   const HOLIDAY_STATE_CODE = 'JHR';
-  const HOLIDAY_CACHE_KEY = 'mi_cal_lite_my_holidays_v3';
+  const HOLIDAY_CACHE_KEY = 'mi_cal_lite_my_holidays_v4';
   const HOLIDAY_URL_KEY = 'mi_cal_lite_my_holidays_url';
   const HOLIDAY_META_KEY = 'mi_cal_lite_my_holidays_meta';
   const syncedYearsSession = new Set();
@@ -1001,7 +1810,7 @@
           const d = item.date.trim();
           const n = item.name.trim();
           if (/^\d{4}-\d{2}-\d{2}$/.test(d) && n) {
-            MY_HOLIDAYS[d] = n;
+            MY_HOLIDAYS[d] = localizeMyHoliday(n);
             count++;
           }
         }
@@ -1011,7 +1820,7 @@
     const src = (obj.my && typeof obj.my === 'object') ? obj.my : obj;
     for (const [k, v] of Object.entries(src)) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'string' && v.trim()) {
-        MY_HOLIDAYS[k] = v.trim();
+        MY_HOLIDAYS[k] = localizeMyHoliday(v.trim());
         count++;
       }
     }
@@ -1028,7 +1837,7 @@
     } catch (e) {}
   }
 
-  // 启动时加载本地缓存的假期（保留内置 2026-2027 作为离线保底）
+  // 启动时加载本地缓存的假期（自动经 localizeMyHoliday 转换为中文）
   try {
     if (window.AndroidBridge && window.AndroidBridge.getCachedHolidays) {
       const bridgeJson = window.AndroidBridge.getCachedHolidays();
@@ -1045,7 +1854,6 @@
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${year})`);
     const data = await res.json();
-    // 清除旧的同年份内置中文/缓存条目，使 API 官方列表更准确
     const prefix = `${year}-`;
     if (Array.isArray(data.data) && data.data.length > 0) {
       for (const k of Object.keys(MY_HOLIDAYS)) {
@@ -1129,7 +1937,7 @@
 
     if (manual && statusEl) {
       if (errors.length === 0) {
-        statusEl.textContent = `已同步 ${years.join('/')} 年马来西亚假期（共 ${totalCount} 条${customCount ? `，自定义覆盖 ${customCount} 条` : ''}），桌面卡片已刷新。`;
+        statusEl.textContent = `已同步 ${years.join('/')} 年马来西亚假期（共 ${totalCount} 条${customCount ? `，自定义覆盖 ${customCount} 条` : ''}），已转中文并刷新桌面卡片。`;
       } else {
         statusEl.textContent = `部分更新失败（${errors.join('；')}），已保留本地数据。`;
       }

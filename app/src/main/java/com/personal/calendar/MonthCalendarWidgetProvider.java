@@ -124,13 +124,36 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
     }
 
     private String shortenMyHoliday(String hol) {
-        String shortHol = hol.replace("(次日)", "").replace("(预估)", "").trim();
-        if ("农历新年".equals(shortHol)) return "新年";
-        if ("柔佛苏丹诞辰".equals(shortHol)) return "苏丹诞";
-        if ("已故柔佛苏丹忌日".equals(shortHol)) return "苏丹忌";
-        if ("国家元首诞辰".equals(shortHol)) return "元首诞";
-        if ("斋戒月首日".equals(shortHol)) return "斋戒月";
-        if ("马来西亚日".equals(shortHol)) return "大马日";
+        String localized = HolidayStore.localizeMyHoliday(hol);
+        boolean isComp = localized.contains("(补假)");
+        String shortHol = localized
+                .replace("(次日)", "")
+                .replace("(第三日)", "")
+                .replace("(预估)", "")
+                .replace("(补假)", "")
+                .replace("(额外假)", "")
+                .trim();
+
+        if ("农历新年".equals(shortHol)) shortHol = "新年";
+        else if ("大宝森节".equals(shortHol)) shortHol = "大宝森";
+        else if ("柔佛苏丹诞辰".equals(shortHol)) shortHol = "苏丹诞";
+        else if ("已故柔佛苏丹忌日".equals(shortHol)) shortHol = "苏丹忌";
+        else if ("国家元首诞辰".equals(shortHol)) shortHol = "元首诞";
+        else if ("斋戒月首日".equals(shortHol)) shortHol = "斋戒月";
+        else if ("马来西亚日".equals(shortHol)) shortHol = "大马日";
+        else if ("回历新年".equals(shortHol)) shortHol = "回历年";
+        else if ("先知诞辰".equals(shortHol)) shortHol = "先知诞";
+        else if ("古兰经降世日".equals(shortHol)) shortHol = "降世日";
+        else if ("夜行登霄节".equals(shortHol)) shortHol = "登霄节";
+        else if ("耶稣受难日".equals(shortHol)) shortHol = "受难日";
+        else if ("达雅丰收节".equals(shortHol)) shortHol = "达雅节";
+        else if ("联邦直辖区日".equals(shortHol)) shortHol = "直辖区";
+        else if ("乔治市世遗日".equals(shortHol)) shortHol = "世遗日";
+        else if ("独立宣布日".equals(shortHol)) shortHol = "宣布日";
+        else if ("森州统治者诞辰".equals(shortHol)) shortHol = "森诞辰";
+        else if ("玻璃市拉惹诞辰".equals(shortHol)) shortHol = "玻诞辰";
+        else if ("登州苏丹登基日".equals(shortHol)) shortHol = "登基日";
+        else if ("彭亨苏丹忌日".equals(shortHol)) shortHol = "彭忌日";
 
         boolean isAscii = true;
         for (int k = 0; k < shortHol.length(); k++) {
@@ -140,14 +163,21 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
             }
         }
         if (isAscii) {
-            int sp = shortHol.indexOf(' ');
-            if (sp > 0 && sp <= 6) {
-                shortHol = shortHol.substring(0, sp);
-            } else if (shortHol.length() > 6) {
-                shortHol = shortHol.substring(0, 6);
+            // 未知外文假期：绝不截断成 "Hari"，压缩空白后取最多 6 个有意义字符
+            String compact = shortHol.replaceAll("\\s+", "");
+            if (compact.length() > 6) {
+                compact = compact.substring(0, 6);
             }
-        } else if (shortHol.length() > 3) {
-            shortHol = shortHol.substring(0, 3);
+            return compact;
+        }
+        if (isComp) {
+            if (shortHol.length() >= 3) {
+                return shortHol.substring(0, 2) + "补";
+            }
+            return shortHol + "补";
+        }
+        if (shortHol.length() > 3) {
+            return shortHol.substring(0, 3);
         }
         return shortHol;
     }

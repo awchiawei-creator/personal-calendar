@@ -13,6 +13,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Map;
 
 public class HolidayStore {
@@ -36,9 +37,165 @@ public class HolidayStore {
 
     private static void putCnRange(Map<String, CnHoliday> map, int year, int month, int startDay, int endDay, String type, String label) {
         for (int d = startDay; d <= endDay; d++) {
-            String key = String.format(java.util.Locale.US, "%04d-%02d-%02d", year, month, d);
+            String key = String.format(Locale.US, "%04d-%02d-%02d", year, month, d);
             map.put(key, new CnHoliday(type, label));
         }
+    }
+
+    // 将马来西亚官方 API 返回的马来文/英文假期名统一转为中文
+    public static String localizeMyHoliday(String raw) {
+        if (raw == null) return "";
+        String s = raw.trim();
+        if (s.isEmpty()) return "";
+
+        // 如果本身已经包含中文字符，直接返回
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) > 127) {
+                return s;
+            }
+        }
+
+        String lower = s.toLowerCase(Locale.US);
+        boolean isReplacement = lower.contains("cuti ganti")
+                || lower.contains("replacement")
+                || lower.contains("in lieu")
+                || lower.contains("observed");
+        boolean isExtra = lower.contains("cuti tambahan")
+                || lower.contains("additional holiday");
+
+        String daySuffix = "";
+        if (lower.contains("hari kedua") || lower.contains("second day")
+                || lower.contains("day 2") || lower.contains("2nd day") || lower.contains("kedua")) {
+            daySuffix = "(次日)";
+        } else if (lower.contains("hari ketiga") || lower.contains("third day")
+                || lower.contains("day 3") || lower.contains("3rd day") || lower.contains("ketiga")) {
+            daySuffix = "(第三日)";
+        }
+
+        String base = null;
+        if (lower.contains("tahun baru cina") || lower.contains("tahun baharu cina")
+                || lower.contains("chinese new year") || lower.matches(".*\\bcny\\b.*")) {
+            base = "农历新年";
+        } else if (lower.contains("awal ramadan") || lower.contains("awal ramadhan")
+                || lower.contains("first day of ramadan") || lower.contains("ramadan starts")) {
+            base = "斋戒月首日";
+        } else if (lower.contains("malam krismas") || lower.contains("christmas eve")
+                || lower.contains("cuti hari natal")) {
+            base = "平安夜";
+        } else if (lower.contains("krismas") || lower.contains("christmas") || lower.contains("hari natal")) {
+            base = "圣诞节";
+        } else if (lower.contains("thaipusam")) {
+            base = "大宝森节";
+        } else if (lower.contains("aidilfitri") || lower.contains("hari raya puasa")
+                || lower.contains("eid al-fitr") || lower.contains("eid-ul-fitr")) {
+            base = "开斋节";
+        } else if (lower.contains("aidiladha") || lower.contains("hari raya haji")
+                || lower.contains("hari raya korban") || lower.contains("eid al-adha") || lower.contains("eid-ul-adha")) {
+            base = "哈芝节";
+        } else if (lower.contains("wesak") || lower.contains("vesak")) {
+            base = "卫塞节";
+        } else if (lower.contains("deepavali") || lower.contains("dipavali") || lower.contains("diwali")) {
+            base = "屠妖节";
+        } else if (lower.contains("awal muharram") || lower.contains("maal hijrah")
+                || lower.contains("islamic new year") || lower.contains("tahun baru islam")
+                || lower.contains("tahun baharu islam")) {
+            base = "回历新年";
+        } else if (lower.contains("maulidur rasul") || lower.contains("prophet muhammad")
+                || lower.contains("prophet's birthday") || lower.contains("mawlid")) {
+            base = "先知诞辰";
+        } else if (lower.contains("pekerja") || lower.contains("labour day")
+                || lower.contains("labor day") || lower.contains("workers' day") || lower.contains("workers day")) {
+            base = "劳动节";
+        } else if (lower.contains("pengisytiharan")) {
+            base = "独立宣布日";
+        } else if (lower.contains("george town") || lower.contains("georgetown")
+                || lower.contains("tapak warisan dunia")) {
+            base = "乔治市世遗日";
+        } else if (lower.contains("sarawak")) {
+            base = "砂拉越日";
+        } else if (lower.contains("kebangsaan") || lower.contains("merdeka")
+                || lower.contains("national day") || lower.contains("independence day")) {
+            base = "国庆日";
+        } else if (lower.contains("hari malaysia") || lower.contains("malaysia day")) {
+            base = "马来西亚日";
+        } else if (lower.contains("almarhum sultan iskandar") || lower.contains("hari hol johor")
+                || lower.contains("hari hol of johor")) {
+            base = "已故柔佛苏丹忌日";
+        } else if (lower.contains("almarhum sultan ahmad shah") || lower.contains("hari hol pahang")) {
+            base = "彭亨苏丹忌日";
+        } else if (lower.contains("hari hol")) {
+            base = "苏丹忌日";
+        } else if (lower.contains("yang di-pertuan agong") || lower.contains("ydp agong")
+                || lower.contains("agong")) {
+            base = "国家元首诞辰";
+        } else if (lower.contains("sultan johor") || lower.contains("sultan of johor")) {
+            base = "柔佛苏丹诞辰";
+        } else if (lower.contains("yang di-pertuan besar") || lower.contains("ydpb")) {
+            base = "森州统治者诞辰";
+        } else if (lower.contains("raja perlis") || lower.contains("raja of perlis")) {
+            base = "玻璃市拉惹诞辰";
+        } else if (lower.contains("pertabalan sultan terengganu")) {
+            base = "登州苏丹登基日";
+        } else if (lower.contains("sultan terengganu") || lower.contains("sultan of terengganu")) {
+            base = "登嘉楼苏丹诞辰";
+        } else if (lower.contains("sultan kedah") || lower.contains("sultan of kedah")) {
+            base = "吉打苏丹诞辰";
+        } else if (lower.contains("sultan kelantan") || lower.contains("sultan of kelantan")) {
+            base = "吉兰丹苏丹诞辰";
+        } else if (lower.contains("sultan pahang") || lower.contains("sultan of pahang")) {
+            base = "彭亨苏丹诞辰";
+        } else if (lower.contains("sultan perak") || lower.contains("sultan of perak")) {
+            base = "霹雳苏丹诞辰";
+        } else if (lower.contains("sultan selangor") || lower.contains("sultan of selangor")) {
+            base = "雪兰莪苏丹诞辰";
+        } else if (lower.contains("keputeraan sultan") || lower.contains("sultan's birthday")) {
+            base = "苏丹诞辰";
+        } else if (lower.contains("yang di-pertua negeri")) {
+            base = "州元首诞辰";
+        } else if (lower.contains("wilayah persekutuan") || lower.contains("federal territory")) {
+            base = "联邦直辖区日";
+        } else if (lower.contains("nuzul al-quran") || lower.contains("nuzul quran")) {
+            base = "古兰经降世日";
+        } else if (lower.contains("israk dan mikraj") || lower.contains("isra")) {
+            base = "夜行登霄节";
+        } else if (lower.contains("good friday") || lower.contains("jumaat agung")) {
+            base = "耶稣受难日";
+        } else if (lower.contains("kaamatan") || lower.contains("menuai") || lower.contains("harvest festival")) {
+            base = "丰收节";
+        } else if (lower.contains("gawai")) {
+            base = "达雅丰收节";
+        } else if (lower.contains("arafah")) {
+            base = "阿拉法日";
+        } else if (lower.contains("tahun baru") || lower.contains("tahun baharu") || lower.contains("new year")) {
+            base = "元旦";
+        }
+
+        if (base != null) {
+            String out = base + daySuffix;
+            if (isReplacement) out += "(补假)";
+            else if (isExtra) out += "(额外假)";
+            return out;
+        }
+
+        // 未匹配到的外文假期：去除泛用前缀词，避免只剩 "Hari"
+        String cleaned = s;
+        String[] prefixes = {
+            "cuti ganti ", "cuti tambahan ", "cuti umum ", "cuti ",
+            "perayaan ", "hari ulang tahun ", "hari ", "ulang tahun ", "rasmi ", "the "
+        };
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            String cl = cleaned.toLowerCase(Locale.US);
+            for (String p : prefixes) {
+                if (cl.startsWith(p) && cleaned.length() > p.length()) {
+                    cleaned = cleaned.substring(p.length()).trim();
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        return cleaned.isEmpty() ? s : cleaned;
     }
 
     // 2026-2027 中国法定节假日及调休（国务院办公厅通知）
@@ -135,7 +292,7 @@ public class HolidayStore {
                             String d = item.optString("date", "").trim();
                             String n = item.optString("name", "").trim();
                             if (!d.isEmpty() && !n.isEmpty()) {
-                                map.put(d, n);
+                                map.put(d, localizeMyHoliday(n));
                             }
                         }
                     }
@@ -146,7 +303,7 @@ public class HolidayStore {
                         String k = keys.next();
                         String v = myObj.optString(k, "").trim();
                         if (!v.isEmpty()) {
-                            map.put(k, v);
+                            map.put(k, localizeMyHoliday(v));
                         }
                     }
                 }
@@ -258,13 +415,41 @@ public class HolidayStore {
             br.close();
             String body = sb.toString();
             JSONObject obj = new JSONObject(body);
-            JSONObject myObj = obj.has("my") ? obj.getJSONObject("my") : obj;
-            if (myObj.length() == 0) {
+            JSONObject normalized = new JSONObject();
+            int count = 0;
+            if (obj.has("data") && obj.optJSONArray("data") != null) {
+                JSONArray arr = obj.getJSONArray("data");
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject item = arr.optJSONObject(i);
+                    if (item != null) {
+                        String d = item.optString("date", "").trim();
+                        String n = item.optString("name", "").trim();
+                        if (!d.isEmpty() && !n.isEmpty()) {
+                            normalized.put(d, localizeMyHoliday(n));
+                            count++;
+                        }
+                    }
+                }
+            } else {
+                JSONObject myObj = obj.has("my") ? obj.getJSONObject("my") : obj;
+                Iterator<String> keys = myObj.keys();
+                while (keys.hasNext()) {
+                    String k = keys.next();
+                    String v = myObj.optString(k, "").trim();
+                    if (!v.isEmpty()) {
+                        normalized.put(k, localizeMyHoliday(v));
+                        count++;
+                    }
+                }
+            }
+            if (count == 0) {
                 return "ERROR:JSON中没有找到假期数据";
             }
-            saveMyHolidaysJson(context, body);
+            JSONObject wrapper = new JSONObject();
+            wrapper.put("my", normalized);
+            saveMyHolidaysJson(context, wrapper.toString());
             setHolidayUrl(context, urlString);
-            return "OK:" + myObj.length();
+            return "OK:" + count;
         } catch (Exception e) {
             return "ERROR:" + e.getMessage();
         } finally {
