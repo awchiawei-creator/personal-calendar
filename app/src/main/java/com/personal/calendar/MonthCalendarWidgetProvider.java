@@ -9,12 +9,15 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.icu.util.ChineseCalendar;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MonthCalendarWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_PREV_MONTH = "com.personal.calendar.ACTION_PREV_MONTH";
@@ -26,7 +29,90 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
     private static final String KEY_OFFSET_YEAR = "view_year";
     private static final String KEY_OFFSET_MONTH = "view_month";
 
+    private static final int SUB_TYPE_LUNAR = 0;
+    private static final int SUB_TYPE_SOLAR_TERM = 1;
+    private static final int SUB_TYPE_FESTIVAL = 2;
+
+    private static final java.util.TimeZone CHINA_JAVA_TZ = java.util.TimeZone.getTimeZone("Asia/Shanghai");
+    private static final android.icu.util.TimeZone CHINA_ICU_TZ = android.icu.util.TimeZone.getTimeZone("Asia/Shanghai");
+
     private static final String[] WEEK_NAMES = {"日", "一", "二", "三", "四", "五", "六"};
+
+    private static final String[] LUNAR_MONTHS = {
+        "正月", "二月", "三月", "四月", "五月", "六月",
+        "七月", "八月", "九月", "十月", "冬月", "腊月"
+    };
+
+    private static final String[] LUNAR_DAYS = {
+        "", "初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
+        "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
+        "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"
+    };
+
+    private static final String[] SOLAR_TERMS = {
+        "小寒", "大寒", "立春", "雨水", "惊蛰", "春分",
+        "清明", "谷雨", "立夏", "小满", "芒种", "夏至",
+        "小暑", "大暑", "立秋", "处暑", "白露", "秋分",
+        "寒露", "霜降", "立冬", "小雪", "大雪", "冬至"
+    };
+
+    private static final double[] ST_C_20 = {
+        6.11, 20.84, 4.6295, 19.4599, 6.3826, 21.4155,
+        5.59, 20.888, 6.318, 21.86, 6.5, 22.2,
+        7.928, 23.65, 8.35, 23.95, 8.44, 23.822,
+        9.098, 24.218, 8.218, 23.08, 7.9, 22.6
+    };
+
+    private static final double[] ST_C_21 = {
+        5.4055, 20.12, 3.87, 18.73, 5.63, 20.646,
+        4.81, 20.1, 5.52, 21.04, 5.678, 21.37,
+        7.108, 22.83, 7.5, 23.13, 7.646, 23.042,
+        8.318, 23.438, 7.438, 22.36, 7.18, 21.94
+    };
+
+    private static final Map<String, String> SOLAR_FESTIVALS = new HashMap<>();
+    private static final Map<String, String> LUNAR_FESTIVALS = new HashMap<>();
+    private static final Map<Integer, Map<String, String>> SOLAR_TERM_CACHE = new ConcurrentHashMap<>();
+
+    static {
+        SOLAR_FESTIVALS.put("1-1", "元旦");
+        SOLAR_FESTIVALS.put("2-14", "情人节");
+        SOLAR_FESTIVALS.put("3-8", "妇女节");
+        SOLAR_FESTIVALS.put("3-12", "植树节");
+        SOLAR_FESTIVALS.put("4-1", "愚人节");
+        SOLAR_FESTIVALS.put("5-1", "劳动节");
+        SOLAR_FESTIVALS.put("5-4", "青年节");
+        SOLAR_FESTIVALS.put("6-1", "儿童节");
+        SOLAR_FESTIVALS.put("7-1", "建党节");
+        SOLAR_FESTIVALS.put("8-1", "建军节");
+        SOLAR_FESTIVALS.put("9-10", "教师节");
+        SOLAR_FESTIVALS.put("10-1", "国庆节");
+        SOLAR_FESTIVALS.put("10-31", "万圣夜");
+        SOLAR_FESTIVALS.put("12-24", "平安夜");
+        SOLAR_FESTIVALS.put("12-25", "圣诞节");
+
+        LUNAR_FESTIVALS.put("1-1", "春节");
+        LUNAR_FESTIVALS.put("1-15", "元宵节");
+        LUNAR_FESTIVALS.put("2-2", "龙抬头");
+        LUNAR_FESTIVALS.put("5-5", "端午节");
+        LUNAR_FESTIVALS.put("7-7", "七夕");
+        LUNAR_FESTIVALS.put("7-15", "中元节");
+        LUNAR_FESTIVALS.put("8-15", "中秋节");
+        LUNAR_FESTIVALS.put("9-9", "重阳节");
+        LUNAR_FESTIVALS.put("12-8", "腊八节");
+        LUNAR_FESTIVALS.put("12-23", "北小年");
+        LUNAR_FESTIVALS.put("12-24", "南小年");
+    }
+
+    private static class LunarCellInfo {
+        final String text;
+        final int type;
+
+        LunarCellInfo(String text, int type) {
+            this.text = text;
+            this.type = type;
+        }
+    }
 
     private static final int[] WEEK_HEADER_IDS = {
         R.id.w0, R.id.w1, R.id.w2, R.id.w3, R.id.w4, R.id.w5, R.id.w6
@@ -58,6 +144,77 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         R.id.s28, R.id.s29, R.id.s30, R.id.s31, R.id.s32, R.id.s33, R.id.s34,
         R.id.s35, R.id.s36, R.id.s37, R.id.s38, R.id.s39, R.id.s40, R.id.s41
     };
+
+    private static Map<String, String> getSolarTermsForYear(int year) {
+        Map<String, String> cached = SOLAR_TERM_CACHE.get(year);
+        if (cached != null) return cached;
+
+        Map<String, String> map = new HashMap<>();
+        double[] cArr = (year >= 2000) ? ST_C_21 : ST_C_20;
+        int y = year % 100;
+        for (int i = 0; i < 24; i++) {
+            int m = i / 2;
+            int day = (int) Math.floor(y * 0.2422 + cArr[i]) - Math.floorDiv(y - 1, 4);
+            if (year >= 2000) {
+                if (i == 0 && year == 2019) day -= 1;
+                if (i == 1 && year == 2082) day += 1;
+                if (i == 3 && year == 2026) day -= 1;
+                if (i == 10 && year == 2008) day += 1;
+                if (i == 16 && year == 2026) day = 7;
+            }
+            String key = String.format(Locale.US, "%04d-%02d-%02d", year, m + 1, day);
+            map.put(key, SOLAR_TERMS[i]);
+        }
+        SOLAR_TERM_CACHE.put(year, map);
+        return map;
+    }
+
+    private static LunarCellInfo getLunarCellInfo(int y, int m, int d, Calendar probeCal, ChineseCalendar lunarCal) {
+        probeCal.clear();
+        probeCal.set(y, m, d, 12, 0, 0);
+        lunarCal.setTimeInMillis(probeCal.getTimeInMillis());
+        int lMonthIdx = lunarCal.get(android.icu.util.Calendar.MONTH); // 0=正月 ... 10=冬月, 11=腊月
+        int lDay = lunarCal.get(android.icu.util.Calendar.DAY_OF_MONTH); // 1..30
+        boolean isLeap = lunarCal.get(android.icu.util.Calendar.IS_LEAP_MONTH) == 1;
+
+        // 检查次日是否为非闰正月初一，用于判断除夕
+        probeCal.add(Calendar.DAY_OF_MONTH, 1);
+        lunarCal.setTimeInMillis(probeCal.getTimeInMillis());
+        boolean isEve = (lunarCal.get(android.icu.util.Calendar.IS_LEAP_MONTH) == 0)
+                && (lunarCal.get(android.icu.util.Calendar.MONTH) == 0)
+                && (lunarCal.get(android.icu.util.Calendar.DAY_OF_MONTH) == 1);
+
+        int lMonthNum = lMonthIdx + 1;
+        String monthName = (lMonthIdx >= 0 && lMonthIdx < 12) ? LUNAR_MONTHS[lMonthIdx] : (lMonthNum + "月");
+        String monthText = isLeap ? ("闰" + monthName) : monthName;
+        String dayText = (lDay >= 1 && lDay < LUNAR_DAYS.length) ? LUNAR_DAYS[lDay] : String.valueOf(lDay);
+
+        String lFest = "";
+        if (!isLeap) {
+            if (isEve) {
+                lFest = "除夕";
+            } else {
+                String found = LUNAR_FESTIVALS.get(lMonthNum + "-" + lDay);
+                if (found != null) lFest = found;
+            }
+        }
+        String sFest = SOLAR_FESTIVALS.get((m + 1) + "-" + d);
+        if (sFest == null) sFest = "";
+
+        String key = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
+        String solarTerm = getSolarTermsForYear(y).get(key);
+        if (solarTerm == null) solarTerm = "";
+
+        String fest = !lFest.isEmpty() ? lFest : sFest;
+        if (!fest.isEmpty()) {
+            return new LunarCellInfo(fest, SUB_TYPE_FESTIVAL);
+        }
+        if (!solarTerm.isEmpty()) {
+            return new LunarCellInfo(solarTerm, SUB_TYPE_SOLAR_TERM);
+        }
+        // 每月初一显示月份名（如冬月、腊月、正月），其余日期显示初二至三十
+        return new LunarCellInfo(lDay == 1 ? monthText : dayText, SUB_TYPE_LUNAR);
+    }
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
@@ -197,6 +354,7 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         int colorMutedText = Color.parseColor(isDark ? "#4B5563" : "#C0C5CE");
         int colorWeekend = Color.parseColor(isDark ? "#3B9EFF" : "#0D84FF");
         int colorPrimary = Color.parseColor(isDark ? "#3B9EFF" : "#0D84FF");
+        int colorSolarTerm = Color.parseColor(isDark ? "#FBBF24" : "#D97706");
         int colorMyHoliday = Color.parseColor(isDark ? "#C4B5FD" : "#7C3AED");
         int colorCnRest = Color.parseColor(isDark ? "#34D399" : "#059669");
         int colorCnWork = Color.parseColor(isDark ? "#F87171" : "#DC2626");
@@ -247,6 +405,10 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         Map<String, String> myHolidays = HolidayStore.getMyHolidays(context);
         Map<String, HolidayStore.CnHoliday> cnHolidays = HolidayStore.getDefaultCnHolidays();
 
+        Calendar probeCal = Calendar.getInstance(CHINA_JAVA_TZ);
+        ChineseCalendar lunarCal = new ChineseCalendar();
+        lunarCal.setTimeZone(CHINA_ICU_TZ);
+
         Calendar first = Calendar.getInstance();
         first.set(viewYear, viewMonth, 1);
         int dow = first.get(Calendar.DAY_OF_WEEK); // Sun=1, Mon=2 ... Sat=7
@@ -270,41 +432,43 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
             String key = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
             String myHol = ("my".equals(regionMode) || "both".equals(regionMode)) ? myHolidays.get(key) : null;
             HolidayStore.CnHoliday cnHol = ("cn".equals(regionMode) || "both".equals(regionMode)) ? cnHolidays.get(key) : null;
+            LunarCellInfo lunarInfo = getLunarCellInfo(y, m, d, probeCal, lunarCal);
 
-            String subText = "";
-            int subColor = colorMutedText;
+            String subText;
+            int subColor;
             if (myHol != null) {
                 subText = shortenMyHoliday(myHol);
                 subColor = colorMyHoliday;
             } else if (cnHol != null) {
                 subText = cnHol.shortLabel;
                 subColor = "rest".equals(cnHol.type) ? colorCnRest : colorCnWork;
+            } else {
+                subText = lunarInfo.text;
+                if (lunarInfo.type == SUB_TYPE_FESTIVAL) {
+                    subColor = colorPrimary;
+                } else if (lunarInfo.type == SUB_TYPE_SOLAR_TERM) {
+                    subColor = colorSolarTerm;
+                } else {
+                    subColor = colorSub;
+                }
             }
 
             views.setTextViewText(NUM_IDS[i], String.valueOf(d));
+            views.setTextViewText(SUB_IDS[i], subText);
+            views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
 
             if (isToday) {
                 views.setInt(CELL_IDS[i], "setBackgroundResource", todayBgRes);
                 views.setTextColor(NUM_IDS[i], colorTodayText);
                 views.setTextColor(SUB_IDS[i], colorTodaySub);
-                views.setTextViewText(SUB_IDS[i], !subText.isEmpty() ? subText : "今天");
-                views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
             } else {
                 views.setInt(CELL_IDS[i], "setBackgroundResource", 0);
                 if (!isCurrentMonth) {
                     views.setTextColor(NUM_IDS[i], colorMutedText);
-                } else if (isWeekend) {
-                    views.setTextColor(NUM_IDS[i], colorWeekend);
+                    views.setTextColor(SUB_IDS[i], colorMutedText);
                 } else {
-                    views.setTextColor(NUM_IDS[i], colorPrimaryText);
-                }
-                if (!subText.isEmpty()) {
-                    views.setTextViewText(SUB_IDS[i], subText);
+                    views.setTextColor(NUM_IDS[i], isWeekend ? colorWeekend : colorPrimaryText);
                     views.setTextColor(SUB_IDS[i], subColor);
-                    views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
-                } else {
-                    views.setTextViewText(SUB_IDS[i], "");
-                    views.setViewVisibility(SUB_IDS[i], View.INVISIBLE);
                 }
             }
 
