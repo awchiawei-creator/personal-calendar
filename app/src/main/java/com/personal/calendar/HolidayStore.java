@@ -148,8 +148,7 @@ public class HolidayStore {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = br.readLine()) != null) {
-                sb.append(line).append('
-');
+            sb.append(line).append('\n');
             }
             br.close();
             String body = sb.toString();
