@@ -8,7 +8,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -23,59 +22,58 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         setContentView(webView);
 
-        applySystemBars(HolidayStore.isEffectiveDarkMode(this));
-
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
+
+        applySystemBars(isEffectiveDark(HolidayStore.getThemeMode(this)));
 
         webView.addJavascriptInterface(new CalendarBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient());
         webView.loadUrl("file:///android_asset/mi_calendar_lite.html");
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        applySystemBars(HolidayStore.isEffectiveDarkMode(this));
-        notifyWidgetRefresh();
+    private boolean isEffectiveDark(String mode) {
+        if ("dark".equals(mode)) return true;
+        if ("light".equals(mode)) return false;
+        int nightMask = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMask == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applySystemBars(boolean dark) {
+        Window window = getWindow();
+        int bgColor = Color.parseColor(dark ? "#000000" : "#F5F6F8");
+        window.setStatusBarColor(bgColor);
+        window.setNavigationBarColor(bgColor);
+        if (webView != null) {
+            webView.setBackgroundColor(bgColor);
+        }
+        View decor = window.getDecorView();
+        int flags = decor.getSystemUiVisibility();
+        if (dark) {
+            flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        } else {
+            flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+        }
+        decor.setSystemUiVisibility(flags);
     }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        applySystemBars(HolidayStore.isEffectiveDarkMode(this));
-        notifyWidgetRefresh();
-    }
-
-    private void applySystemBars(boolean isDark) {
-        Window window = getWindow();
-        if (window == null) return;
-        int bgColor = isDark ? Color.BLACK : Color.WHITE;
-        window.setStatusBarColor(bgColor);
-        window.setNavigationBarColor(bgColor);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowInsetsController ic = window.getInsetsController();
-            if (ic != null) {
-                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                ic.setSystemBarsAppearance(isDark ? 0 : mask, mask);
-            }
-        } else {
-            int flags = window.getDecorView().getSystemUiVisibility();
-            if (isDark) {
-                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                }
-            } else {
-                flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                }
-            }
-            window.getDecorView().setSystemUiVisibility(flags);
+        String mode = HolidayStore.getThemeMode(this);
+        if ("auto".equals(mode)) {
+            boolean dark = (newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            applySystemBars(dark);
+            notifyWidgetRefresh();
         }
     }
 
@@ -108,37 +106,37 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String getTheme() {
+        public void saveThemeMode(final String mode) {
+            HolidayStore.setThemeMode(MainActivity.this, mode);
+            runOnUiThread(() -> applySystemBars(isEffectiveDark(mode)));
+            notifyWidgetRefresh();
+        }
+
+        @JavascriptInterface
+        public String getThemeMode() {
             return HolidayStore.getThemeMode(MainActivity.this);
         }
 
         @JavascriptInterface
-        public void saveTheme(String mode) {
-            HolidayStore.setThemeMode(MainActivity.this, mode);
-            runOnUiThread(() -> applySystemBars(HolidayStore.isEffectiveDarkMode(MainActivity.this)));
+        public void saveRegionMode(String region) {
+            HolidayStore.setRegionMode(MainActivity.this, region);
             notifyWidgetRefresh();
         }
 
         @JavascriptInterface
-        public String getRegion() {
-            return HolidayStore.getRegion(MainActivity.this);
-        }
-
-        @JavascriptInterface
-        public void saveRegion(String region) {
-            HolidayStore.setRegion(MainActivity.this, region);
-            notifyWidgetRefresh();
-        }
-
-        @JavascriptInterface
-        public int getWeekStart() {
-            return HolidayStore.getWeekStart(MainActivity.this);
+        public String getRegionMode() {
+            return HolidayStore.getRegionMode(MainActivity.this);
         }
 
         @JavascriptInterface
         public void saveWeekStart(int weekStart) {
             HolidayStore.setWeekStart(MainActivity.this, weekStart);
             notifyWidgetRefresh();
+        }
+
+        @JavascriptInterface
+        public int getWeekStart() {
+            return HolidayStore.getWeekStart(MainActivity.this);
         }
 
         @JavascriptInterface

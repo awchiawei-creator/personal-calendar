@@ -16,7 +16,7 @@
     --sub: #6b7280;
     --primary: #0d84ff;
     --primary-soft: rgba(13, 132, 255, 0.12);
-    --weekend: #e5484d;
+    --weekend: #0d84ff;
     --solar-term: #d97706;
     --rest-bg: rgba(16, 185, 129, 0.14);
     --rest-text: #059669;
@@ -38,7 +38,7 @@
     --sub: #9ca3af;
     --primary: #3b9eff;
     --primary-soft: rgba(59, 158, 255, 0.22);
-    --weekend: #ff6b6b;
+    --weekend: #3b9eff;
     --solar-term: #fbbf24;
     --rest-bg: rgba(16, 185, 129, 0.22);
     --rest-text: #34d399;
@@ -61,7 +61,7 @@
       --sub: #9ca3af;
       --primary: #3b9eff;
       --primary-soft: rgba(59, 158, 255, 0.22);
-      --weekend: #ff6b6b;
+      --weekend: #3b9eff;
       --solar-term: #fbbf24;
       --rest-bg: rgba(16, 185, 129, 0.22);
       --rest-text: #34d399;
@@ -454,7 +454,7 @@
   <div class="btn-group">
     <button class="toggle-btn" id="syncBtn">假期源</button>
     <button class="toggle-btn" id="themeBtn">主题：自动</button>
-    <button class="toggle-btn" id="regionBtn">马(柔佛)</button>
+    <button class="toggle-btn" id="regionBtn">马+中</button>
     <button class="toggle-btn" id="weekStartBtn">周一开头</button>
   </div>
 </div>
@@ -477,9 +477,9 @@
 
 <div class="modal-backdrop" id="syncModal">
   <div class="modal">
-    <h3>自动更新马来西亚假期 (柔佛 JHR)</h3>
+    <h3>自动更新马来西亚假期</h3>
     <p style="font-size:12px;color:var(--sub);margin:0 0 10px;line-height:1.5;">
-      默认自动联网拉取 <b>Malaysia Holiday API</b>（柔佛州官方宪报假期，英文/马来文原名），无需填写任何链接，并自动同步至桌面月历卡片。
+      默认自动联网拉取 <b>Malaysia Holiday API</b>（官方宪报假期，英文/马来文原名），无需填写任何链接，并自动同步至桌面月历卡片。中国法定节假日与调休已内置 2026–2027 国务院办公厅官方数据。
     </p>
     <div id="syncStatus" style="font-size:12px;color:var(--sub);margin-bottom:10px;line-height:1.45;">等待同步...</div>
     <p style="font-size:11px;color:var(--sub);margin:8px 0 6px;">可选：自定义补充 JSON 链接（会覆盖同日期名称）</p>
@@ -537,7 +537,7 @@
   CN_HOLIDAYS['2027-09-26'] = { type: 'work', label: '中·调休上班' };
   CN_HOLIDAYS['2027-10-09'] = { type: 'work', label: '中·调休上班' };
 
-  // 2. 马来西亚（柔佛州）公共假期 (2026 官方 / 2027 预估)
+  // 2. 马来西亚公共假期 (2026 官方 / 2027 预估)
   const MY_HOLIDAYS = {
     '2026-02-01': '大宝森节',
     '2026-02-17': '农历新年',
@@ -725,12 +725,34 @@
   const THEME_KEY = 'mi_cal_lite_theme';
 
   let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
-  let weekStart = Number(localStorage.getItem(WEEK_KEY) ?? 1);
-  let region = localStorage.getItem(REGION_KEY) || 'my';
-  let theme = localStorage.getItem(THEME_KEY) || 'auto'; // 'auto' | 'light' | 'dark'
+  const bridge = window.AndroidBridge || null;
+  let savedWeekStart = localStorage.getItem(WEEK_KEY);
+  if (savedWeekStart === null && bridge && bridge.getWeekStart) {
+    savedWeekStart = String(bridge.getWeekStart());
+  }
+  let weekStart = Number(savedWeekStart ?? 1) === 0 ? 0 : 1;
 
-  const REGION_LABELS = { my: '马(柔佛)', cn: '中国', both: '马+中' };
+  let savedRegion = localStorage.getItem(REGION_KEY);
+  if (!savedRegion && bridge && bridge.getRegionMode) {
+    savedRegion = bridge.getRegionMode();
+  }
+  let region = (savedRegion === 'my' || savedRegion === 'cn' || savedRegion === 'both') ? savedRegion : 'both';
+
+  let savedTheme = localStorage.getItem(THEME_KEY);
+  if (!savedTheme && bridge && bridge.getThemeMode) {
+    savedTheme = bridge.getThemeMode();
+  }
+  let theme = (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') ? savedTheme : 'auto';
+
+  const REGION_LABELS = { both: '马+中', my: '马来西亚', cn: '中国' };
   const THEME_LABELS = { auto: '主题：自动', light: '主题：浅色', dark: '主题：深色' };
+
+  function syncPrefsToBridge() {
+    if (!bridge) return;
+    try { if (bridge.saveThemeMode) bridge.saveThemeMode(theme); } catch (e) {}
+    try { if (bridge.saveRegionMode) bridge.saveRegionMode(region); } catch (e) {}
+    try { if (bridge.saveWeekStart) bridge.saveWeekStart(weekStart); } catch (e) {}
+  }
 
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -761,7 +783,7 @@
       return `<div class="${cls}">${WEEK_NAMES[idx]}</div>`;
     }).join('');
     $('weekStartBtn').textContent = weekStart === 1 ? '周一开头' : '周日开头';
-    $('regionBtn').textContent = REGION_LABELS[region] || '马(柔佛)';
+    $('regionBtn').textContent = REGION_LABELS[region] || '马+中';
     applyTheme();
   }
 
@@ -890,18 +912,21 @@
   $('weekStartBtn').addEventListener('click', () => {
     weekStart = weekStart === 1 ? 0 : 1;
     localStorage.setItem(WEEK_KEY, String(weekStart));
+    try { if (bridge && bridge.saveWeekStart) bridge.saveWeekStart(weekStart); } catch (e) {}
     renderAll();
   });
   $('regionBtn').addEventListener('click', () => {
-    const order = ['my', 'cn', 'both'];
+    const order = ['both', 'my', 'cn'];
     region = order[(order.indexOf(region) + 1) % order.length];
     localStorage.setItem(REGION_KEY, region);
+    try { if (bridge && bridge.saveRegionMode) bridge.saveRegionMode(region); } catch (e) {}
     renderAll();
   });
   $('themeBtn').addEventListener('click', () => {
     const order = ['auto', 'light', 'dark'];
     theme = order[(order.indexOf(theme) + 1) % order.length];
     localStorage.setItem(THEME_KEY, theme);
+    try { if (bridge && bridge.saveThemeMode) bridge.saveThemeMode(theme); } catch (e) {}
     applyTheme();
   });
 
@@ -959,7 +984,7 @@
     if (typeof ensureYearSynced === 'function') ensureYearSynced(viewYear);
   });
 
-  // 自动同步马来西亚假期（默认直连 Malaysia Holiday API - Johor JHR，保留离线保底与可选自定义 JSON 覆盖）
+  // 自动同步马来西亚假期（默认直连 Malaysia Holiday API，保留离线保底与可选自定义 JSON 覆盖）
   const HOLIDAY_API_BASE = 'https://malaysia-holiday.dydxsoft.my/api/v1/holidays';
   const HOLIDAY_STATE_CODE = 'JHR';
   const HOLIDAY_CACHE_KEY = 'mi_cal_lite_my_holidays_v3';
@@ -1060,7 +1085,7 @@
       (window.AndroidBridge && window.AndroidBridge.getHolidayUrl ? window.AndroidBridge.getHolidayUrl() : '');
     const activeCustomUrl = manual ? customUrl : savedCustomUrl;
 
-    if (manual && statusEl) statusEl.textContent = '正在从 Malaysia Holiday API (JHR) 更新...';
+    if (manual && statusEl) statusEl.textContent = '正在从 Malaysia Holiday API 更新...';
 
     const curY = today.getFullYear();
     const years = Array.from(new Set([curY, curY + 1, viewYear])).filter(y => y >= 2000 && y <= 2100);
@@ -1104,7 +1129,7 @@
 
     if (manual && statusEl) {
       if (errors.length === 0) {
-        statusEl.textContent = `已同步 ${years.join('/')} 年柔佛假期（共 ${totalCount} 条${customCount ? `，自定义覆盖 ${customCount} 条` : ''}），桌面卡片已刷新。`;
+        statusEl.textContent = `已同步 ${years.join('/')} 年马来西亚假期（共 ${totalCount} 条${customCount ? `，自定义覆盖 ${customCount} 条` : ''}），桌面卡片已刷新。`;
       } else {
         statusEl.textContent = `部分更新失败（${errors.join('；')}），已保留本地数据。`;
       }
@@ -1127,9 +1152,10 @@
     syncAllHolidays(true);
   });
 
-  // 每次打开 App 自动静默从 Malaysia Holiday API (JHR) 拉取今年和明年假期
+  // 每次打开 App 自动静默从 Malaysia Holiday API 拉取今年和明年假期
   setTimeout(() => syncAllHolidays(false), 1000);
 
+  syncPrefsToBridge();
   renderAll();
 })();
 </script>

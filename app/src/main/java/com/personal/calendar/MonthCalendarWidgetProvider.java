@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -25,10 +26,11 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
     private static final String KEY_OFFSET_YEAR = "view_year";
     private static final String KEY_OFFSET_MONTH = "view_month";
 
-    private static final int[] WD_IDS = {
-        R.id.wd0, R.id.wd1, R.id.wd2, R.id.wd3, R.id.wd4, R.id.wd5, R.id.wd6
+    private static final String[] WEEK_NAMES = {"日", "一", "二", "三", "四", "五", "六"};
+
+    private static final int[] WEEK_HEADER_IDS = {
+        R.id.w0, R.id.w1, R.id.w2, R.id.w3, R.id.w4, R.id.w5, R.id.w6
     };
-    private static final String[] WEEK_LABELS = {"日", "一", "二", "三", "四", "五", "六"};
 
     private static final int[] CELL_IDS = {
         R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5, R.id.c6,
@@ -91,7 +93,7 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
                 .putInt(KEY_OFFSET_MONTH, today.get(Calendar.MONTH))
                 .apply();
             refreshAll(context);
-        } else if (ACTION_REFRESH_WIDGET.equals(action)) {
+        } else if (ACTION_REFRESH_WIDGET.equals(action) || Intent.ACTION_CONFIGURATION_CHANGED.equals(action)) {
             refreshAll(context);
         }
     }
@@ -113,8 +115,23 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         );
     }
 
-    private String shortenHolidayName(String raw) {
-        String shortHol = raw.replace("(次日)", "").replace("(预估)", "").trim();
+    private boolean isDarkTheme(Context context) {
+        String mode = HolidayStore.getThemeMode(context);
+        if ("dark".equals(mode)) return true;
+        if ("light".equals(mode)) return false;
+        int nightMask = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightMask == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private String shortenMyHoliday(String hol) {
+        String shortHol = hol.replace("(次日)", "").replace("(预估)", "").trim();
+        if ("农历新年".equals(shortHol)) return "新年";
+        if ("柔佛苏丹诞辰".equals(shortHol)) return "苏丹诞";
+        if ("已故柔佛苏丹忌日".equals(shortHol)) return "苏丹忌";
+        if ("国家元首诞辰".equals(shortHol)) return "元首诞";
+        if ("斋戒月首日".equals(shortHol)) return "斋戒月";
+        if ("马来西亚日".equals(shortHol)) return "大马日";
+
         boolean isAscii = true;
         for (int k = 0; k < shortHol.length(); k++) {
             if (shortHol.charAt(k) > 127) {
@@ -125,15 +142,50 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         if (isAscii) {
             int sp = shortHol.indexOf(' ');
             if (sp > 0 && sp <= 6) {
-                return shortHol.substring(0, sp);
+                shortHol = shortHol.substring(0, sp);
+            } else if (shortHol.length() > 6) {
+                shortHol = shortHol.substring(0, 6);
             }
-            return shortHol.length() > 6 ? shortHol.substring(0, 6) : shortHol;
+        } else if (shortHol.length() > 3) {
+            shortHol = shortHol.substring(0, 3);
         }
-        return shortHol.length() > 3 ? shortHol.substring(0, 3) : shortHol;
+        return shortHol;
     }
 
     private void updateWidget(Context context, AppWidgetManager manager, int widgetId) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_month_calendar);
+
+        boolean isDark = isDarkTheme(context);
+        String regionMode = HolidayStore.getRegionMode(context); // "both" | "my" | "cn"
+        int weekStart = HolidayStore.getWeekStart(context); // 1=周一, 0=周日
+
+        // 主题配色：纯黑小米风（深色） / 纯白（浅色） + 蓝字周末
+        int bgRes = isDark ? R.drawable.widget_bg_dark : R.drawable.widget_bg_light;
+        int todayBgRes = isDark ? R.drawable.widget_today_bg_dark : R.drawable.widget_today_bg_light;
+        int colorPrimaryText = Color.parseColor(isDark ? "#F5F5F7" : "#141517");
+        int colorSub = Color.parseColor(isDark ? "#9CA3AF" : "#6B7280");
+        int colorMutedText = Color.parseColor(isDark ? "#4B5563" : "#C0C5CE");
+        int colorWeekend = Color.parseColor(isDark ? "#3B9EFF" : "#0D84FF");
+        int colorPrimary = Color.parseColor(isDark ? "#3B9EFF" : "#0D84FF");
+        int colorMyHoliday = Color.parseColor(isDark ? "#C4B5FD" : "#7C3AED");
+        int colorCnRest = Color.parseColor(isDark ? "#34D399" : "#059669");
+        int colorCnWork = Color.parseColor(isDark ? "#F87171" : "#DC2626");
+        int colorTodayText = Color.WHITE;
+        int colorTodaySub = Color.parseColor("#E6F2FF");
+
+        views.setInt(R.id.widgetRoot, "setBackgroundResource", bgRes);
+        views.setTextColor(R.id.widgetTitle, colorPrimaryText);
+        views.setTextColor(R.id.widgetPrev, colorSub);
+        views.setTextColor(R.id.widgetNext, colorSub);
+        views.setTextColor(R.id.widgetToday, colorPrimary);
+
+        int[] order = (weekStart == 1) ? new int[]{1, 2, 3, 4, 5, 6, 0} : new int[]{0, 1, 2, 3, 4, 5, 6};
+        for (int i = 0; i < 7; i++) {
+            int dayIdx = order[i];
+            views.setTextViewText(WEEK_HEADER_IDS[i], WEEK_NAMES[dayIdx]);
+            boolean wk = (dayIdx == 0 || dayIdx == 6);
+            views.setTextColor(WEEK_HEADER_IDS[i], wk ? colorWeekend : colorSub);
+        }
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Calendar today = Calendar.getInstance();
@@ -144,92 +196,36 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         int viewYear = prefs.getInt(KEY_OFFSET_YEAR, tY);
         int viewMonth = prefs.getInt(KEY_OFFSET_MONTH, tM);
 
-        // 主题配色：auto 使用 @color/@drawable 原生跟随系统深浅色；dark/light 强制切换纯黑/纯白
-        String themeMode = HolidayStore.getThemeMode(context);
-        int bgRes;
-        int todayBgRes;
-        int colorPrimaryText;
-        int colorSub;
-        int colorMutedText;
-        int colorWeekend;
-        int colorHoliday;
-        int colorWork;
-        int colorPrimary;
-
-        if ("dark".equals(themeMode)) {
-            bgRes = R.drawable.widget_bg_dark;
-            todayBgRes = R.drawable.widget_today_bg_dark;
-            colorPrimaryText = Color.parseColor("#F3F4F6");
-            colorSub = Color.parseColor("#8E95A2");
-            colorMutedText = Color.parseColor("#42464F");
-            colorWeekend = Color.parseColor("#4E92F8");
-            colorHoliday = Color.parseColor("#4E92F8");
-            colorWork = Color.parseColor("#F87171");
-            colorPrimary = Color.parseColor("#3B82F6");
-        } else if ("light".equals(themeMode)) {
-            bgRes = R.drawable.widget_bg_light;
-            todayBgRes = R.drawable.widget_today_bg_light;
-            colorPrimaryText = Color.parseColor("#141517");
-            colorSub = Color.parseColor("#6B7280");
-            colorMutedText = Color.parseColor("#C0C5CE");
-            colorWeekend = Color.parseColor("#2563EB");
-            colorHoliday = Color.parseColor("#2563EB");
-            colorWork = Color.parseColor("#DC2626");
-            colorPrimary = Color.parseColor("#2563EB");
-        } else {
-            bgRes = R.drawable.widget_bg;
-            todayBgRes = R.drawable.widget_today_bg;
-            colorPrimaryText = context.getColor(R.color.widget_text);
-            colorSub = context.getColor(R.color.widget_sub);
-            colorMutedText = context.getColor(R.color.widget_muted);
-            colorWeekend = context.getColor(R.color.widget_weekend);
-            colorHoliday = context.getColor(R.color.widget_holiday);
-            colorWork = context.getColor(R.color.widget_work);
-            colorPrimary = context.getColor(R.color.widget_primary);
-        }
-
-        views.setInt(R.id.widgetRoot, "setBackgroundResource", bgRes);
         views.setTextViewText(R.id.widgetTitle, String.format(Locale.CHINA, "%d年%d月", viewYear, viewMonth + 1));
-        views.setTextColor(R.id.widgetTitle, colorPrimaryText);
-        views.setTextColor(R.id.widgetPrev, colorSub);
-        views.setTextColor(R.id.widgetNext, colorSub);
-        views.setTextColor(R.id.widgetToday, colorPrimary);
 
+        // 按钮事件
         views.setOnClickPendingIntent(R.id.widgetPrev, makeBroadcast(context, ACTION_PREV_MONTH, 101));
         views.setOnClickPendingIntent(R.id.widgetNext, makeBroadcast(context, ACTION_NEXT_MONTH, 102));
         views.setOnClickPendingIntent(R.id.widgetToday, makeBroadcast(context, ACTION_TODAY, 103));
 
+        // 点击标题或卡片打开 App
         Intent openIntent = new Intent(context, MainActivity.class);
         openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(
             context, 200, openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
+        views.setOnClickPendingIntent(R.id.widgetRoot, openPi);
         views.setOnClickPendingIntent(R.id.widgetTitle, openPi);
 
-        int weekStart = HolidayStore.getWeekStart(context); // 1=周一, 0=周日
-        for (int i = 0; i < 7; i++) {
-            int dowIdx = (weekStart + i) % 7; // 0=日..6=六
-            views.setTextViewText(WD_IDS[i], WEEK_LABELS[dowIdx]);
-            boolean isWk = (dowIdx == 0 || dowIdx == 6);
-            views.setTextColor(WD_IDS[i], isWk ? colorWeekend : colorSub);
-        }
-
-        String region = HolidayStore.getRegion(context);
-        boolean useMy = "my".equals(region) || "both".equals(region);
-        boolean useCn = "cn".equals(region) || "both".equals(region);
-        Map<String, String> myHolidays = useMy ? HolidayStore.getMyHolidays(context) : null;
-        Map<String, String[]> cnHolidays = useCn ? HolidayStore.getDefaultCnHolidays() : null;
+        // 读取马来西亚与中国假期
+        Map<String, String> myHolidays = HolidayStore.getMyHolidays(context);
+        Map<String, HolidayStore.CnHoliday> cnHolidays = HolidayStore.getDefaultCnHolidays();
 
         Calendar first = Calendar.getInstance();
         first.set(viewYear, viewMonth, 1);
-        int jsDow = first.get(Calendar.DAY_OF_WEEK) - 1; // Sun=0..Sat=6
-        int offset = (jsDow - weekStart + 7) % 7;
+        int dow = first.get(Calendar.DAY_OF_WEEK); // Sun=1, Mon=2 ... Sat=7
+        int offset = (weekStart == 1)
+            ? ((dow == Calendar.SUNDAY) ? 6 : (dow - Calendar.MONDAY))
+            : (dow - Calendar.SUNDAY);
 
         Calendar cursor = (Calendar) first.clone();
         cursor.add(Calendar.DAY_OF_MONTH, -offset);
-
-        int colorTodayText = Color.WHITE;
 
         for (int i = 0; i < 42; i++) {
             int y = cursor.get(Calendar.YEAR);
@@ -242,22 +238,17 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
             boolean isWeekend = (curDow == Calendar.SATURDAY || curDow == Calendar.SUNDAY);
 
             String key = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, d);
-            String myHol = (myHolidays != null) ? myHolidays.get(key) : null;
-            String[] cnHol = (cnHolidays != null) ? cnHolidays.get(key) : null;
+            String myHol = ("my".equals(regionMode) || "both".equals(regionMode)) ? myHolidays.get(key) : null;
+            HolidayStore.CnHoliday cnHol = ("cn".equals(regionMode) || "both".equals(regionMode)) ? cnHolidays.get(key) : null;
 
-            String subLabel = "";
+            String subText = "";
             int subColor = colorMutedText;
             if (myHol != null) {
-                subLabel = shortenHolidayName(myHol);
-                subColor = colorHoliday;
+                subText = shortenMyHoliday(myHol);
+                subColor = colorMyHoliday;
             } else if (cnHol != null) {
-                if ("work".equals(cnHol[0])) {
-                    subLabel = "班";
-                    subColor = colorWork;
-                } else {
-                    subLabel = shortenHolidayName(cnHol[1]);
-                    subColor = colorHoliday;
-                }
+                subText = cnHol.shortLabel;
+                subColor = "rest".equals(cnHol.type) ? colorCnRest : colorCnWork;
             }
 
             views.setTextViewText(NUM_IDS[i], String.valueOf(d));
@@ -265,8 +256,8 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
             if (isToday) {
                 views.setInt(CELL_IDS[i], "setBackgroundResource", todayBgRes);
                 views.setTextColor(NUM_IDS[i], colorTodayText);
-                views.setTextColor(SUB_IDS[i], Color.parseColor("#E6F2FF"));
-                views.setTextViewText(SUB_IDS[i], subLabel.isEmpty() ? "今天" : subLabel);
+                views.setTextColor(SUB_IDS[i], colorTodaySub);
+                views.setTextViewText(SUB_IDS[i], !subText.isEmpty() ? subText : "今天");
                 views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
             } else {
                 views.setInt(CELL_IDS[i], "setBackgroundResource", 0);
@@ -277,10 +268,9 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
                 } else {
                     views.setTextColor(NUM_IDS[i], colorPrimaryText);
                 }
-
-                if (!subLabel.isEmpty()) {
+                if (!subText.isEmpty()) {
+                    views.setTextViewText(SUB_IDS[i], subText);
                     views.setTextColor(SUB_IDS[i], subColor);
-                    views.setTextViewText(SUB_IDS[i], subLabel);
                     views.setViewVisibility(SUB_IDS[i], View.VISIBLE);
                 } else {
                     views.setTextViewText(SUB_IDS[i], "");
