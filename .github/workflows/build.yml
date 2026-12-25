@@ -37,11 +37,37 @@ jobs:
             echo "::error::Decoded debug.keystore is empty. Check DEBUG_KEYSTORE_BASE64."
             exit 1
           fi
+          echo "XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-<unset>}"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "DEBUG_KEYSTORE_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
           ls -l "$HOME/.android/debug.keystore"
 
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
+
+      - name: Verify APK signature
+        run: |
+          EXPECTED_SHA=$(keytool -list -keystore "$DEBUG_KEYSTORE_PATH" -storepass android -alias androiddebugkey | grep -i "SHA-256" | head -n1 | sed -E 's/.*SHA-256[^0-9A-Fa-f]*([0-9A-Fa-f:]+).*/\1/' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK_DIR" ] || [ ! -d "$SDK_DIR/build-tools" ]; then
+            echo "::error::Cannot locate Android SDK build-tools directory (SDK_DIR='$SDK_DIR')"
+            exit 1
+          fi
+          APKSIGNER=$(find "$SDK_DIR/build-tools" -maxdepth 2 -name apksigner \( -type f -o -type l \) | sort -V | tail -n1 || true)
+          if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
+            echo "::error::apksigner not found or not executable under $SDK_DIR/build-tools"
+            exit 1
+          fi
+          CERT_OUT=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk)
+          printf '%s\n' "$CERT_OUT"
+          ACTUAL_SHA=$(printf '%s\n' "$CERT_OUT" | sed -nE 's/^Signer #1 certificate SHA-256 digest:[[:space:]]*([0-9a-fA-F]{64}).*/\1/p' | head -n1 | tr '[:upper:]' '[:lower:]')
+          echo "Expected SHA-256: $EXPECTED_SHA"
+          echo "Actual APK SHA-256: $ACTUAL_SHA"
+          if [ -z "$EXPECTED_SHA" ] || [ -z "$ACTUAL_SHA" ] || [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
+            echo "::error::APK signature does not match fixed debug.keystore!"
+            exit 1
+          fi
 
       - name: Rename APK with versionName
         run: |
