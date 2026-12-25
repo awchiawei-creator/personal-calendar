@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_bg">#FF000000</color>
-    <color name="widget_border">#1F2228</color>
-    <color name="widget_text">#F3F4F6</color>
-    <color name="widget_sub">#8E95A2</color>
-    <color name="widget_muted">#42464F</color>
-    <color name="widget_weekend">#4E92F8</color>
-    <color name="widget_holiday">#4E92F8</color>
-    <color name="widget_work">#F87171</color>
-    <color name="widget_primary">#3B82F6</color>
+    <color name="widget_bg">#FFFFFFFF</color>
+    <color name="widget_border">#14000000</color>
+    <color name="widget_text">#141517</color>
+    <color name="widget_sub">#6B7280</color>
+    <color name="widget_muted">#C0C5CE</color>
+    <color name="widget_weekend">#2563EB</color>
+    <color name="widget_holiday">#2563EB</color>
+    <color name="widget_work">#DC2626</color>
+    <color name="widget_primary">#2563EB</color>
 </resources>
