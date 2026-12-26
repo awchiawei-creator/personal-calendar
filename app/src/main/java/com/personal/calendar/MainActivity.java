@@ -78,8 +78,8 @@ public class MainActivity extends Activity {
         notifyWidgetRefresh();
         if (webView != null) {
             webView.evaluateJavascript(
-                    "if(window.__syncTodayIfChanged){window.__syncTodayIfChanged();}",
-                    null
+                "if(window.__syncTodayIfChanged){window.__syncTodayIfChanged();}",
+                null
             );
         }
     }
@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "11.0";
+            return "12.0";
         }
     }
 
@@ -173,19 +173,19 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (webView != null) {
             webView.evaluateJavascript(
-                    "(function(){if(window.__closeTopModal && window.__closeTopModal()) return 'modal'; if(window.__handleBackToCalendar && window.__handleBackToCalendar()) return 'tab'; return 'exit';})()",
-                    value -> {
-                        if ("\"modal\"".equals(value) || "\"tab\"".equals(value)) {
-                            return;
-                        }
-                        runOnUiThread(() -> {
-                            if (webView.canGoBack()) {
-                                webView.goBack();
-                            } else if (!isFinishing()) {
-                                MainActivity.super.onBackPressed();
-                            }
-                        });
+                "(function(){if(window.__closeTopModal && window.__closeTopModal()) return 'modal'; if(window.__handleBackToCalendar && window.__handleBackToCalendar()) return 'tab'; return 'exit';})()",
+                value -> {
+                    if ("\"modal\"".equals(value) || "\"tab\"".equals(value)) {
+                        return;
                     }
+                    runOnUiThread(() -> {
+                        if (webView.canGoBack()) {
+                            webView.goBack();
+                        } else if (!isFinishing()) {
+                            MainActivity.super.onBackPressed();
+                        }
+                    });
+                }
             );
             return;
         }
