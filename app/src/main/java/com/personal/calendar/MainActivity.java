@@ -107,6 +107,7 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(this, MonthCalendarWidgetProvider.class);
         intent.setAction(MonthCalendarWidgetProvider.ACTION_REFRESH_WIDGET);
         sendBroadcast(intent);
+        TodayGlanceWidgetProvider.refreshAll(this);
     }
 
     private void emitUpdateEvent(String type, String message, String tag, String apkName) {

@@ -964,6 +964,81 @@
     border-color: var(--primary);
   }
 
+
+  /* v13.0: 紫微流日速览卡 & 塔罗复盘日记 */
+  .zw-day-card {
+    margin-top: 10px;
+    background: var(--inset);
+    border-radius: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .zw-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .zw-day-body {
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.45;
+  }
+  .tarot-review-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .tr-tag {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--sub);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .tr-tag.active.hit { background: rgba(16,185,129,0.16); color: #059669; border-color: rgba(16,185,129,0.35); font-weight: 700; }
+  .tr-tag.active.partial { background: rgba(217,119,6,0.16); color: #b45309; border-color: rgba(217,119,6,0.35); font-weight: 700; }
+  .tr-tag.active.miss { background: rgba(239,68,68,0.14); color: #dc2626; border-color: rgba(239,68,68,0.32); font-weight: 700; }
+  .tr-tag.active.pending { background: var(--primary-soft); color: var(--primary); border-color: rgba(13,132,255,0.3); font-weight: 700; }
+  .tr-note-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .tr-note-row input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+  .tr-note-row button {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tr-hist-note {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--text);
+    opacity: 0.88;
+  }
+
 </style>
 </head>
 <body>
@@ -1002,6 +1077,13 @@
       </div>
       <div class="almanac-row"><span class="pill yi">宜</span><span id="almanacYi">-</span></div>
       <div class="almanac-row"><span class="pill ji">忌</span><span id="almanacJi">-</span></div>
+    </div>
+    <div class="zw-day-card" id="ziweiDayCard" role="button" tabindex="0" aria-label="查看紫微斗数">
+      <div class="zw-day-head">
+        <span id="ziweiDayTitle">紫微流日 / 流月速览</span>
+        <span class="almanac-more">排盘 ›</span>
+      </div>
+      <div class="zw-day-body" id="ziweiDayBody">点击前往「运势 → 紫微斗数」保存生辰后即可联动显示。</div>
     </div>
     <div class="notes">
       <div class="notes-head">
@@ -1191,7 +1273,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v12.3</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.0</span>
   </div>
 
   <div class="settings-group">
@@ -1267,7 +1349,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v12.3 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.0 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -2038,6 +2120,7 @@
     $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
     $('almanacYi').textContent = almanac.yi;
     $('almanacJi').textContent = almanac.ji;
+    renderZiweiDaySummary(selectedDate, info);
 
     const list = Array.isArray(notes[key]) ? notes[key] : [];
     $('dayNotesCount').textContent = `${list.length} 条`;
@@ -2760,7 +2843,7 @@
   function saveTarotHistory(entry) {
     const hist = loadTarotHistory();
     hist.unshift(entry);
-    try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(hist.slice(0, 15))); } catch (_) {}
+    try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(hist.slice(0, 30))); } catch (_) {}
   }
 
   function drawTarotCards() {
@@ -2788,10 +2871,13 @@
       tarotState.logged = true;
       try { localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(tarotState)); } catch (_) {}
       saveTarotHistory({
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
         time: tarotState.drawnAt,
         spreadName: tarotState.spreadName,
         question: tarotState.question,
-        summary: tarotState.cards.map(c => `${c.position}:${c.name}(${c.orientationLabel})`).join(' · ')
+        summary: tarotState.cards.map(c => `${c.position}:${c.name}(${c.orientationLabel})`).join(' · '),
+        reviewStatus: 'pending',
+        reviewNote: ''
       });
       renderTarotHistory();
     }
@@ -2804,13 +2890,70 @@
       el.innerHTML = `<div class="setting-desc" style="padding:4px 0;">暂无记录，完成一次翻牌后自动保存在本机。</div>`;
       return;
     }
-    el.innerHTML = hist.map(h =>
-      `<div class="tarot-hist-row">
-        <div style="display:flex;justify-content:space-between;gap:8px;"><b>${escapeHtml(h.spreadName)}</b><span style="color:var(--sub);font-size:11px;">${escapeHtml(h.time)}</span></div>
-        ${h.question ? `<div style="color:var(--primary);font-size:11.5px;">问：${escapeHtml(h.question)}</div>` : ''}
-        <div style="color:var(--sub);font-size:11.5px;margin-top:2px;">${escapeHtml(h.summary)}</div>
-      </div>`
-    ).join('');
+    const statusLabels = [
+      ['pending', '待复盘'],
+      ['hit', '应验'],
+      ['partial', '部分应验'],
+      ['miss', '未应验']
+    ];
+    el.innerHTML = hist.map((h, idx) => {
+      const st = h.reviewStatus || 'pending';
+      const note = h.reviewNote || '';
+      const btns = statusLabels.map(([k, lbl]) =>
+        `<button type="button" class="tr-tag ${k}${st === k ? ' active' : ''}" data-idx="${idx}" data-st="${k}">${lbl}</button>`
+      ).join('');
+      return `<div class="tarot-hist-row">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+          <b>${escapeHtml(h.spreadName || '塔罗占卜')}</b>
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span style="color:var(--sub);font-size:11px;">${escapeHtml(h.time || '')}</span>
+            <button type="button" class="cd-del tr-del-btn" data-idx="${idx}" aria-label="删除记录" style="font-size:14px;">×</button>
+          </span>
+        </div>
+        ${h.question ? `<div style="color:var(--primary);font-size:11.5px;margin-top:2px;">问：${escapeHtml(h.question)}</div>` : ''}
+        <div style="font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.4;">${escapeHtml(h.summary || '')}</div>
+        ${note ? `<div class="tr-hist-note">复盘：${escapeHtml(note)}</div>` : ''}
+        <div class="tarot-review-bar">${btns}</div>
+        <div class="tr-note-row">
+          <input type="text" class="tr-note-input" data-idx="${idx}" value="${escapeHtml(note)}" placeholder="写一句后续应验情况 / 复盘笔记...">
+          <button type="button" class="tr-note-save" data-idx="${idx}">保存</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    el.querySelectorAll('.tr-tag').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = loadTarotHistory();
+        const idx = Number(btn.dataset.idx);
+        if (!list[idx]) return;
+        list[idx].reviewStatus = btn.dataset.st;
+        try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list)); } catch (_) {}
+        renderTarotHistory();
+        showToast('已更新复盘状态');
+      });
+    });
+    el.querySelectorAll('.tr-note-save').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = loadTarotHistory();
+        const idx = Number(btn.dataset.idx);
+        const inp = el.querySelector(`.tr-note-input[data-idx="${idx}"]`);
+        if (!list[idx] || !inp) return;
+        list[idx].reviewNote = inp.value.trim();
+        try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list)); } catch (_) {}
+        renderTarotHistory();
+        showToast('已保存复盘笔记');
+      });
+    });
+    el.querySelectorAll('.tr-del-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = loadTarotHistory();
+        const idx = Number(btn.dataset.idx);
+        list.splice(idx, 1);
+        try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list)); } catch (_) {}
+        renderTarotHistory();
+        showToast('已删除该条记录');
+      });
+    });
   }
 
   function renderTarotSection() {
@@ -2951,7 +3094,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '12.3';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.0';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3523,6 +3666,66 @@
 
   renderLongWeekendBanner();
   renderCountdowns();
+
+
+  // ==================== v13.0: 紫微流日 / 流月速览打通日历 ====================
+  function renderZiweiDaySummary(dateObj, lunarInfo) {
+    const titleEl = $('ziweiDayTitle');
+    const bodyEl = $('ziweiDayBody');
+    if (!titleEl || !bodyEl) return;
+    const zw = window.ZiweiEngine;
+    if (!zw || !zw.generateChart) {
+      bodyEl.textContent = '紫微引擎未加载，请前往运势页查看。';
+      return;
+    }
+    let profile = null;
+    try { profile = JSON.parse(localStorage.getItem(ZIWEI_PROFILE_KEY) || 'null'); } catch (_) {}
+    if (!profile || !profile.birthDate) {
+      titleEl.textContent = '紫微流日 / 流月速览';
+      bodyEl.textContent = '点击前往「运势 → 紫微斗数」保存生辰后，这里会自动显示当天的个人流日与流月提示。';
+      return;
+    }
+    const parts = String(profile.birthDate).split('-').map(Number);
+    if (parts.length !== 3 || !parts[0]) return;
+    try {
+      const chart = zw.generateChart({
+        year: parts[0], month: parts[1], day: parts[2],
+        hourIdx: Number(profile.hourIdx) || 0,
+        gender: profile.gender === 'female' ? 'female' : 'male',
+        leapRule: profile.leapRule || 'half',
+        currentYear: dateObj.getFullYear()
+      });
+      const monthIdx = Math.max(0, Math.min(11, (lunarInfo.lunarMonth || (dateObj.getMonth() + 1)) - 1));
+      const dayIdx = Math.max(0, ((lunarInfo.lunarDay || dateObj.getDate()) - 1) % 12);
+      const palaces = chart.palaces || [];
+      const mingPos = palaces.findIndex(p => p.name === '命宫');
+      const basePos = mingPos >= 0 ? mingPos : 0;
+      const flowMonthPal = palaces[(basePos + monthIdx) % 12];
+      const flowDayPal = palaces[(basePos + monthIdx + dayIdx) % 12];
+      const fmName = flowMonthPal ? `${flowMonthPal.name}(${flowMonthPal.branch})` : '-';
+      const fdName = flowDayPal ? `${flowDayPal.name}(${flowDayPal.branch})` : '-';
+      const fdStars = (flowDayPal && flowDayPal.majors && flowDayPal.majors.length)
+        ? flowDayPal.majors.slice(0, 2).map(s => s.name || s).join('·')
+        : '借对宫气势';
+      const who = profile.name ? `${profile.name} · ` : '';
+      titleEl.textContent = `紫微流日 · ${who}${chart.liuNianGZ}年`;
+      bodyEl.textContent = `流月焦点：${fmName} ｜ 流日落宫：${fdName}（${fdStars}）。点此进入完整命盘。`;
+    } catch (_) {
+      bodyEl.textContent = '点击前往「运势 → 紫微斗数」查看完整命盘。';
+    }
+  }
+
+  if ($('ziweiDayCard')) {
+    $('ziweiDayCard').addEventListener('click', () => {
+      switchTab('fortune');
+      if (typeof switchFortuneSubtab === 'function') {
+        switchFortuneSubtab('ziwei');
+      } else {
+        const zwTab = document.querySelector('[data-fortune-tab="ziwei"]');
+        if (zwTab) zwTab.click();
+      }
+    });
+  }
 
 </script>
 </body>

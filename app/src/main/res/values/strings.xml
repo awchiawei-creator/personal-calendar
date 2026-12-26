@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">万年历</string>
     <string name="widget_description">显示完整月历、农历与马来西亚/中国假期</string>
+    <string name="widget_today_description">今日日期与下一马来西亚假期倒计时速览卡片</string>
 </resources>

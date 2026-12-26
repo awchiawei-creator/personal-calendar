@@ -14,6 +14,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -35,20 +36,34 @@ public class UpdateManager {
         void onError(String error);
     }
 
+    private static HttpURLConnection openGet(String urlStr, String userAgent, int connectMs, int readMs) throws Exception {
+        URL url = new URL(urlStr);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setInstanceFollowRedirects(true);
+        conn.setRequestProperty("Accept", "application/vnd.github+json");
+        conn.setRequestProperty("User-Agent", userAgent);
+        conn.setConnectTimeout(connectMs);
+        conn.setReadTimeout(readMs);
+        return conn;
+    }
+
     public void checkLatest(String currentVersionName, Callback cb) {
         io.execute(() -> {
             HttpURLConnection conn = null;
             try {
-                URL url = new URL(LATEST_RELEASE_API);
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestProperty("Accept", "application/vnd.github+json");
-                conn.setConnectTimeout(10000);
-                conn.setReadTimeout(10000);
+                String ua = "PersonalCalendar-Android/" + (currentVersionName != null ? currentVersionName : "13.0");
+                conn = openGet(LATEST_RELEASE_API, ua, 12000, 12000);
+                int code = conn.getResponseCode();
+                String body = readAll(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
+                if (code < 200 || code >= 300) {
+                    cb.onError("检查更新失败 (HTTP " + code + ")");
+                    return;
+                }
 
-                String jsonText = readAll(conn);
-                JSONObject obj = new JSONObject(jsonText);
-                String tagName = obj.optString("tag_name", "");
-                String remoteVer = tagName.startsWith("v") ? tagName.substring(1) : tagName;
+                JSONObject obj = new JSONObject(body);
+                String tagName = obj.optString("tag_name", "").trim();
+                String remoteVer = tagName.startsWith("v") || tagName.startsWith("V") ? tagName.substring(1) : tagName;
 
                 if (compareVersion(remoteVer, currentVersionName) <= 0) {
                     cb.onNoUpdate(currentVersionName);
@@ -142,18 +157,19 @@ public class UpdateManager {
     }
 
     private static String fetchText(String urlStr) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-        conn.setConnectTimeout(10000);
-        conn.setReadTimeout(10000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.0", 12000, 12000);
         try {
-            return readAll(conn);
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+            return readAll(conn.getInputStream());
         } finally {
             conn.disconnect();
         }
     }
 
-    private static String readAll(HttpURLConnection conn) throws Exception {
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+    private static String readAll(InputStream is) throws Exception {
+        if (is == null) return "";
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"))) {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = br.readLine()) != null) sb.append(line).append('\n');
@@ -162,14 +178,16 @@ public class UpdateManager {
     }
 
     private static void downloadToFile(String urlStr, File out) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
-        conn.setConnectTimeout(15000);
-        conn.setReadTimeout(30000);
-        try (BufferedInputStream in = new BufferedInputStream(conn.getInputStream());
-             FileOutputStream fos = new FileOutputStream(out)) {
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.0", 15000, 35000);
+        try {
+            int code = conn.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+            try (BufferedInputStream in = new BufferedInputStream(conn.getInputStream());
+                 FileOutputStream fos = new FileOutputStream(out)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) fos.write(buf, 0, n);
+            }
         } finally {
             conn.disconnect();
         }
