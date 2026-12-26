@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -28,20 +30,24 @@ jobs:
       - name: Build APK
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Sign APK (if keystore secrets are configured)
+      - name: Sign APK with DEBUG_KEYSTORE_BASE64
         id: sign
         env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          DEBUG_KS_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          RELEASE_KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -e
           UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          echo "raw_apk=$UNSIGNED_APK" >> "$GITHUB_OUTPUT"
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > release.keystore
-            BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
-            SIGNED_APK="app/build/outputs/apk/release/PersonalCalendar-${GITHUB_REF_NAME}.apk"
+          TAG_NAME="${GITHUB_REF_NAME:-latest}"
+          OUT_DIR="app/build/outputs/apk/release"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+
+          if [ -n "$RELEASE_KS_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$RELEASE_KS_B64" | base64 -d > release.keystore
+            SIGNED_APK="$OUT_DIR/PersonalCalendar-${TAG_NAME}.apk"
             "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" aligned.apk
             "$BUILD_TOOLS/apksigner" sign \
               --ks release.keystore \
@@ -51,9 +57,24 @@ jobs:
               --out "$SIGNED_APK" \
               aligned.apk
             echo "upload_apk=$SIGNED_APK" >> "$GITHUB_OUTPUT"
+          elif [ -n "$DEBUG_KS_B64" ]; then
+            echo "$DEBUG_KS_B64" | base64 -d > debug.keystore
+            KS_PASS="${STORE_PASS:-android}"
+            KS_ALIAS="${KEY_ALIAS:-androiddebugkey}"
+            KS_KEY_PASS="${KEY_PASS:-android}"
+            SIGNED_APK="$OUT_DIR/PersonalCalendar-${TAG_NAME}-debugsigned.apk"
+            "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" aligned.apk
+            "$BUILD_TOOLS/apksigner" sign \
+              --ks debug.keystore \
+              --ks-pass "pass:$KS_PASS" \
+              --ks-key-alias "$KS_ALIAS" \
+              --key-pass "pass:$KS_KEY_PASS" \
+              --out "$SIGNED_APK" \
+              aligned.apk
+            echo "upload_apk=$SIGNED_APK" >> "$GITHUB_OUTPUT"
           else
-            cp "$UNSIGNED_APK" "app/build/outputs/apk/release/PersonalCalendar-${GITHUB_REF_NAME}-unsigned.apk"
-            echo "upload_apk=app/build/outputs/apk/release/PersonalCalendar-${GITHUB_REF_NAME}-unsigned.apk" >> "$GITHUB_OUTPUT"
+            cp "$UNSIGNED_APK" "$OUT_DIR/PersonalCalendar-${TAG_NAME}-unsigned.apk"
+            echo "upload_apk=$OUT_DIR/PersonalCalendar-${TAG_NAME}-unsigned.apk" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Upload APK to Release
