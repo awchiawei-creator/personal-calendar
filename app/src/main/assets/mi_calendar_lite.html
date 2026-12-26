@@ -748,6 +748,222 @@
   }
   .sheet-icon-btn:active { transform: scale(0.92); }
   .sheet-body { padding: 14px 15px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; }
+
+  /* v12.3: 跑马日历假期高亮 & 连假拼假提示 & 倒计时 */
+  .cell.holiday-my {
+    background: rgba(239, 68, 68, 0.09);
+  }
+  .cell.holiday-my .num {
+    color: #dc2626;
+  }
+  .cell.holiday-rest:not(.holiday-my) {
+    background: rgba(16, 185, 129, 0.09);
+  }
+  .cell.holiday-rest:not(.holiday-my) .num {
+    color: #059669;
+  }
+  :root[data-theme="dark"] .cell.holiday-my {
+    background: rgba(248, 113, 113, 0.16);
+  }
+  :root[data-theme="dark"] .cell.holiday-my .num {
+    color: #f87171;
+  }
+  :root[data-theme="dark"] .cell.holiday-rest:not(.holiday-my) {
+    background: rgba(52, 211, 153, 0.15);
+  }
+  :root[data-theme="dark"] .cell.holiday-rest:not(.holiday-my) .num {
+    color: #34d399;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cell.holiday-my {
+      background: rgba(248, 113, 113, 0.16);
+    }
+    :root:not([data-theme="light"]) .cell.holiday-my .num {
+      color: #f87171;
+    }
+    :root:not([data-theme="light"]) .cell.holiday-rest:not(.holiday-my) {
+      background: rgba(52, 211, 153, 0.15);
+    }
+    :root:not([data-theme="light"]) .cell.holiday-rest:not(.holiday-my) .num {
+      color: #34d399;
+    }
+  }
+  .cell.today.holiday-my,
+  .cell.today.holiday-rest {
+    box-shadow: inset 0 0 0 1.5px var(--primary);
+  }
+
+  .lw-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 2px 10px;
+  }
+  .lw-banner:empty { display: none; }
+  .lw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    line-height: 1.25;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .lw-chip.long {
+    background: rgba(239, 68, 68, 0.11);
+    color: #dc2626;
+    border-color: rgba(239, 68, 68, 0.22);
+  }
+  .lw-chip.bridge {
+    background: rgba(217, 119, 6, 0.12);
+    color: #b45309;
+    border-color: rgba(217, 119, 6, 0.24);
+  }
+  :root[data-theme="dark"] .lw-chip.long {
+    background: rgba(248, 113, 113, 0.18);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.28);
+  }
+  :root[data-theme="dark"] .lw-chip.bridge {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fcd34d;
+    border-color: rgba(251, 191, 36, 0.26);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .lw-chip.long {
+      background: rgba(248, 113, 113, 0.18);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.28);
+    }
+    :root:not([data-theme="light"]) .lw-chip.bridge {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.26);
+    }
+  }
+
+  .tag.diff-future {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .cd-card {
+    margin-top: 12px;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .cd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .cd-form {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .cd-form input[type="text"],
+  .cd-form input[type="date"] {
+    flex: 1 1 110px;
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--inset);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .cd-form button {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--inset);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .cd-item-left {
+    min-width: 0;
+    flex: 1;
+  }
+  .cd-item-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cd-item-date {
+    font-size: 11px;
+    color: var(--sub);
+    margin-top: 1px;
+  }
+  .cd-item-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .cd-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .cd-pill.past {
+    background: rgba(107, 114, 128, 0.14);
+    color: var(--sub);
+  }
+  .cd-pill.today {
+    background: rgba(16, 185, 129, 0.16);
+    color: #059669;
+  }
+  .cd-del {
+    border: none;
+    background: transparent;
+    color: var(--sub);
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+  .fortune-btn.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
 </style>
 </head>
 <body>
@@ -766,6 +982,7 @@
     </div>
   </div>
   <div class="card" id="calCard">
+    <div class="lw-banner" id="longWeekendBanner"></div>
     <div class="weekdays" id="weekdays"></div>
     <div class="grid" id="grid"></div>
     <div class="swipe-hint">左右滑动切换月份 · 点击下方黄历看详情</div>
@@ -797,6 +1014,18 @@
       </div>
       <ul class="note-list" id="noteList"></ul>
     </div>
+  </div>
+  <div class="cd-card" id="countdownCard">
+    <div class="cd-head">
+      <span>重要日期倒计时</span>
+      <span class="notes-count" id="countdownCount">0 项</span>
+    </div>
+    <div class="cd-form">
+      <input type="text" id="cdTitleInput" placeholder="例如：纪念日 / 发薪 / 出国">
+      <input type="date" id="cdDateInput" aria-label="目标日期">
+      <button type="button" id="addCdBtn">添加</button>
+    </div>
+    <div class="cd-list" id="countdownList"></div>
   </div>
 </section>
 
@@ -962,7 +1191,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v12.2</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v12.3</span>
   </div>
 
   <div class="settings-group">
@@ -1024,9 +1253,21 @@
   </div>
 
   <div class="settings-group">
+    <div class="settings-group-title">软件更新</div>
+    <div class="setting-row">
+      <div style="min-width:0;flex:1;padding-right:8px;">
+        <div class="setting-label">检查新版本</div>
+        <div class="setting-desc" id="updateStatusText">点击检查 GitHub Releases 最新版本（含 SHA-256 校验）。</div>
+      </div>
+      <button type="button" class="fortune-btn" id="checkUpdateBtn">检查更新</button>
+    </div>
+    <button type="button" class="fortune-btn primary" id="installUpdateBtn" style="display:none;width:100%;margin-top:8px;">下载并安装新版本</button>
+  </div>
+
+  <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v12.2 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v12.3 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -1748,7 +1989,8 @@
       const cell = document.createElement('div');
       cell.className = 'cell' +
         (isOther ? ' other' : '') + (isToday ? ' today' : '') + (isSelected ? ' selected' : '') +
-        (isWeekend ? ' weekend' : '') + (info.isSolarTerm ? ' solar-term' : '') + (info.isFestival ? ' festival' : '');
+        (isWeekend ? ' weekend' : '') + (info.isSolarTerm ? ' solar-term' : '') + (info.isFestival ? ' festival' : '') +
+        (myH ? ' holiday-my' : '') + (cnH && cnH.type === 'rest' ? ' holiday-rest' : '');
 
       cell.innerHTML =
         badgeHtml +
@@ -1768,6 +2010,7 @@
       grid.appendChild(cell);
     }
     updateTodayHighlights();
+    renderLongWeekendBanner();
   }
 
   function renderDetail() {
@@ -1776,8 +2019,10 @@
     const almanac = getAlmanac(selectedDate);
     const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
     const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
-    const diff = Math.round((selectedDate - today) / 86400000);
-    const diffText = diff === 0 ? '今天' : (diff > 0 ? `${diff}天后` : `${Math.abs(diff)}天前`);
+    const selMid = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+    const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const diff = Math.round((selMid - todMid) / 86400000);
+    const diffText = diff === 0 ? '今天' : (diff > 0 ? `还有 ${diff} 天` : `已过去 ${Math.abs(diff)} 天`);
 
     $('detailLunar').textContent = `${info.monthText}${info.dayText}`;
     const extras = [info.solarTerm, info.festival].filter(Boolean).join(' · ');
@@ -1785,9 +2030,9 @@
       `${selectedDate.getFullYear()}年${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日 周${WEEK_NAMES[selectedDate.getDay()]} · ${almanac.yearGZ}${almanac.yearZodiac}年${extras ? ' · ' + extras : ''}`;
 
     const tags = [];
+    tags.push(`<span class="tag${diff > 0 ? ' diff-future' : ''}">${diffText}</span>`);
     if (myH) tags.push(`<span class="tag my">马·${escapeHtml(myH)}</span>`);
     if (cnH) tags.push(`<span class="tag ${cnH.type}">${escapeHtml(cnH.label)}</span>`);
-    if (tags.length === 0) tags.push(`<span class="tag">${diffText}</span>`);
     $('detailBadges').innerHTML = tags.join('');
 
     $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
@@ -2706,7 +2951,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '12.2';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '12.3';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -2809,6 +3054,7 @@
     renderControls();
     renderGrid();
     renderDetail();
+    renderCountdowns();
     if (activeTab === 'almanac') renderAlmanacPage();
     if (activeTab === 'fortune') renderFortunePage();
     if (activeTab === 'settings') renderSettingsPage();
@@ -3052,6 +3298,232 @@
   renderAll();
   setTimeout(() => syncAllHolidays(false), 1000);
 })();
+
+  // ==================== v12.3: 连假拼假提示 + 重要日期倒计时 + 检查更新 ====================
+  const CD_KEY = 'mi_cal_v123_countdowns';
+  let countdowns = [];
+  try {
+    const rawCd = JSON.parse(localStorage.getItem(CD_KEY) || '[]');
+    if (Array.isArray(rawCd)) countdowns = rawCd;
+  } catch (_) {}
+
+  function saveCountdowns() {
+    try { localStorage.setItem(CD_KEY, JSON.stringify(countdowns)); } catch (_) {}
+  }
+
+  function isOffDay(d) {
+    const key = fmtKey(d);
+    const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
+    const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
+    const isWknd = d.getDay() === 0 || d.getDay() === 6;
+    if (myH) return true;
+    if (cnH) return cnH.type === 'rest';
+    return isWknd;
+  }
+
+  function fmtMD(d) {
+    return `${d.getMonth() + 1}月${d.getDate()}日`;
+  }
+
+  function computeMonthHolidayHints(year, month) {
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    const start = new Date(year, month, -3);
+    const end = new Date(year, month, lastDay + 3);
+    const days = [];
+    for (let cur = new Date(start); cur <= end; cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1)) {
+      days.push({ d: cur, off: isOffDay(cur), inMonth: cur.getMonth() === month && cur.getFullYear() === year });
+    }
+
+    const hints = [];
+    const seen = new Set();
+
+    // 1. 连假 (连续休息 >= 3 天，且与当月有交集)
+    let i = 0;
+    while (i < days.length) {
+      if (!days[i].off) { i++; continue; }
+      let j = i;
+      while (j < days.length && days[j].off) j++;
+      const len = j - i;
+      const slice = days.slice(i, j);
+      if (len >= 3 && slice.some(x => x.inMonth)) {
+        const s = days[i].d, e = days[j - 1].d;
+        const id = 'L:' + fmtKey(s);
+        if (!seen.has(id)) {
+          seen.add(id);
+          hints.push({ kind: 'long', text: `连休${len}天：${fmtMD(s)}–${fmtMD(e)}`, jump: new Date(s) });
+        }
+      }
+      i = j;
+    }
+
+    // 2. 拼假建议 (单个工作日夹在两段休息之间，且合计 >= 4 天)
+    for (let k = 1; k < days.length - 1; k++) {
+      if (days[k].off || !days[k].inMonth) continue;
+      let l = k - 1;
+      while (l >= 0 && days[l].off) l--;
+      let r = k + 1;
+      while (r < days.length && days[r].off) r++;
+      const leftLen = (k - 1) - l;
+      const rightLen = r - (k + 1);
+      const total = leftLen + 1 + rightLen;
+      if (leftLen >= 1 && rightLen >= 1 && total >= 4) {
+        const b = days[k].d;
+        const id = 'B:' + fmtKey(b);
+        if (!seen.has(id)) {
+          seen.add(id);
+          hints.push({ kind: 'bridge', text: `请1休${total}：请 ${fmtMD(b)}`, jump: new Date(b) });
+        }
+      }
+    }
+    return hints.slice(0, 3);
+  }
+
+  function renderLongWeekendBanner() {
+    const el = $('longWeekendBanner');
+    if (!el) return;
+    const hints = computeMonthHolidayHints(viewYear, viewMonth);
+    if (!hints.length) { el.innerHTML = ''; return; }
+    el.innerHTML = hints.map((h, idx) =>
+      `<button type="button" class="lw-chip ${h.kind}" data-idx="${idx}">${h.kind === 'long' ? '🎉' : '💡'} ${escapeHtml(h.text)}</button>`
+    ).join('');
+    el.querySelectorAll('.lw-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const h = hints[Number(btn.dataset.idx)];
+        if (!h) return;
+        selectedDate = new Date(h.jump.getFullYear(), h.jump.getMonth(), h.jump.getDate());
+        viewYear = selectedDate.getFullYear();
+        viewMonth = selectedDate.getMonth();
+        renderAll();
+      });
+    });
+  }
+
+  function renderCountdowns() {
+    const listEl = $('countdownList');
+    const countEl = $('countdownCount');
+    const dateInput = $('cdDateInput');
+    if (!listEl || !countEl) return;
+    if (dateInput && !dateInput.value) dateInput.value = fmtKey(selectedDate);
+
+    const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const enriched = countdowns.map(item => {
+      const parts = String(item.date || '').split('-').map(Number);
+      const tDate = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : todMid;
+      const dDiff = Math.round((tDate - todMid) / 86400000);
+      return { ...item, tDate, dDiff };
+    }).sort((a, b) => {
+      const af = a.dDiff >= 0 ? 0 : 1;
+      const bf = b.dDiff >= 0 ? 0 : 1;
+      if (af !== bf) return af - bf;
+      return af === 0 ? a.dDiff - b.dDiff : b.dDiff - a.dDiff;
+    });
+
+    countEl.textContent = `${enriched.length} 项`;
+    if (enriched.length === 0) {
+      listEl.innerHTML = `<div class="setting-desc" style="padding:2px;">暂无倒计时，输入标题与日期即可追踪重要日子。</div>`;
+      return;
+    }
+    listEl.innerHTML = enriched.map(item => {
+      const pillCls = item.dDiff === 0 ? 'today' : (item.dDiff < 0 ? 'past' : '');
+      const pillTxt = item.dDiff === 0 ? '今天' : (item.dDiff > 0 ? `还有 ${item.dDiff} 天` : `已过 ${Math.abs(item.dDiff)} 天`);
+      return `<div class="cd-item" data-date="${escapeHtml(item.date)}" data-id="${escapeHtml(item.id)}">
+        <div class="cd-item-left">
+          <div class="cd-item-title">${escapeHtml(item.title)}</div>
+          <div class="cd-item-date">${escapeHtml(item.date)}</div>
+        </div>
+        <div class="cd-item-right">
+          <span class="cd-pill ${pillCls}">${pillTxt}</span>
+          <button type="button" class="cd-del" data-del-id="${escapeHtml(item.id)}" aria-label="删除倒计时">×</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    listEl.querySelectorAll('.cd-item').forEach(row => {
+      row.addEventListener('click', e => {
+        if (e.target && e.target.classList.contains('cd-del')) return;
+        const parts = row.dataset.date.split('-').map(Number);
+        if (parts.length === 3) {
+          selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+          viewYear = selectedDate.getFullYear();
+          viewMonth = selectedDate.getMonth();
+          renderAll();
+        }
+      });
+    });
+    listEl.querySelectorAll('.cd-del').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const delId = btn.dataset.delId;
+        countdowns = countdowns.filter(x => x.id !== delId);
+        saveCountdowns();
+        renderCountdowns();
+        showToast('已删除倒计时');
+      });
+    });
+  }
+
+  if ($('addCdBtn')) {
+    $('addCdBtn').addEventListener('click', () => {
+      const title = ($('cdTitleInput').value || '').trim();
+      const dateVal = ($('cdDateInput').value || '').trim() || fmtKey(selectedDate);
+      if (!title) { showToast('请先输入倒计时标题'); return; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) { showToast('请选择有效日期'); return; }
+      countdowns.push({ id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6), title, date: dateVal });
+      saveCountdowns();
+      $('cdTitleInput').value = '';
+      renderCountdowns();
+      showToast('已添加倒计时');
+    });
+  }
+
+  // 检查更新事件回调（供 AndroidBridge 调用）
+  window.__onUpdateEvent = function(evt) {
+    const statusEl = $('updateStatusText');
+    const checkBtn = $('checkUpdateBtn');
+    const installBtn = $('installUpdateBtn');
+    if (!evt || !statusEl) return;
+    statusEl.textContent = evt.message || '';
+    if (evt.type === 'checking') {
+      if (checkBtn) checkBtn.disabled = true;
+      if (installBtn) installBtn.style.display = 'none';
+    } else if (evt.type === 'available') {
+      if (checkBtn) checkBtn.disabled = false;
+      if (installBtn) {
+        installBtn.style.display = 'block';
+        installBtn.textContent = `下载并安装 ${evt.tag || '新版本'}`;
+      }
+      showToast(evt.message || '发现新版本');
+    } else if (evt.type === 'upToDate' || evt.type === 'error') {
+      if (checkBtn) checkBtn.disabled = false;
+      if (installBtn && evt.type === 'upToDate') installBtn.style.display = 'none';
+      showToast(evt.message || '');
+    } else if (evt.type === 'status') {
+      if (checkBtn) checkBtn.disabled = true;
+    }
+  };
+
+  if ($('checkUpdateBtn')) {
+    $('checkUpdateBtn').addEventListener('click', () => {
+      if (bridge && bridge.checkAppUpdate) {
+        try { bridge.checkAppUpdate(); return; } catch (_) {}
+      }
+      const statusEl = $('updateStatusText');
+      if (statusEl) statusEl.textContent = '请在 Android App 中使用检查更新功能。';
+      showToast('请在 Android App 中检查更新');
+    });
+  }
+  if ($('installUpdateBtn')) {
+    $('installUpdateBtn').addEventListener('click', () => {
+      if (bridge && bridge.downloadAndInstallUpdate) {
+        try { bridge.downloadAndInstallUpdate(); return; } catch (_) {}
+      }
+      showToast('无法启动下载安装');
+    });
+  }
+
+  renderLongWeekendBanner();
+  renderCountdowns();
+
 </script>
 </body>
 </html>

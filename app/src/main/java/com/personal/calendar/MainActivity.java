@@ -13,8 +13,17 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import com.personalcalendar.update.UpdateManager;
+
+import org.json.JSONObject;
+
 public class MainActivity extends Activity {
     private WebView webView;
+    private final UpdateManager updateManager = new UpdateManager();
+    private volatile String pendingApkUrl;
+    private volatile String pendingApkName;
+    private volatile String pendingShaUrl;
+    private volatile String pendingTagName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,7 +83,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        // 每次回到前台刷新桌面卡片，并检查网页端跨天日期
         notifyWidgetRefresh();
         if (webView != null) {
             webView.evaluateJavascript(
@@ -99,6 +107,23 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(this, MonthCalendarWidgetProvider.class);
         intent.setAction(MonthCalendarWidgetProvider.ACTION_REFRESH_WIDGET);
         sendBroadcast(intent);
+    }
+
+    private void emitUpdateEvent(String type, String message, String tag, String apkName) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("type", type);
+            if (message != null) obj.put("message", message);
+            if (tag != null) obj.put("tag", tag);
+            if (apkName != null) obj.put("apkName", apkName);
+            final String js = "if(window.__onUpdateEvent){window.__onUpdateEvent(" + obj.toString() + ");}";
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(js, null);
+                }
+            });
+        } catch (Exception ignored) {
+        }
     }
 
     public class CalendarBridge {
@@ -165,6 +190,70 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getAppVersion() {
             return BuildConfig.APP_VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public void checkAppUpdate() {
+            emitUpdateEvent("checking", "正在检查 GitHub 最新版本...", null, null);
+            updateManager.checkLatest(BuildConfig.APP_VERSION_NAME, new UpdateManager.Callback() {
+                @Override
+                public void onStatus(String message) {
+                    emitUpdateEvent("status", message, null, null);
+                }
+
+                @Override
+                public void onNoUpdate(String currentVersion) {
+                    pendingApkUrl = null;
+                    pendingApkName = null;
+                    pendingShaUrl = null;
+                    pendingTagName = null;
+                    emitUpdateEvent("upToDate", "当前已是最新版本（v" + currentVersion + "）", null, null);
+                }
+
+                @Override
+                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+                    pendingTagName = latestTag;
+                    pendingApkUrl = apkUrl;
+                    pendingApkName = apkName;
+                    pendingShaUrl = shaUrl;
+                    emitUpdateEvent("available", "发现新版本 " + latestTag + "（" + apkName + "）", latestTag, apkName);
+                }
+
+                @Override
+                public void onError(String error) {
+                    emitUpdateEvent("error", error, null, null);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallUpdate() {
+            if (pendingApkUrl == null || pendingApkName == null || pendingShaUrl == null) {
+                emitUpdateEvent("error", "请先点击「检查更新」获取最新版本信息", null, null);
+                return;
+            }
+            emitUpdateEvent("status", "准备下载 " + (pendingTagName != null ? pendingTagName : pendingApkName) + "...", pendingTagName, pendingApkName);
+            updateManager.downloadVerifyAndInstall(MainActivity.this, pendingApkUrl, pendingApkName, pendingShaUrl, new UpdateManager.Callback() {
+                @Override
+                public void onStatus(String message) {
+                    emitUpdateEvent("status", message, pendingTagName, pendingApkName);
+                }
+
+                @Override
+                public void onNoUpdate(String currentVersion) {
+                    emitUpdateEvent("upToDate", "当前已是最新版本（v" + currentVersion + "）", null, null);
+                }
+
+                @Override
+                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+                    emitUpdateEvent("available", "发现新版本 " + latestTag, latestTag, apkName);
+                }
+
+                @Override
+                public void onError(String error) {
+                    emitUpdateEvent("error", error, pendingTagName, pendingApkName);
+                }
+            });
         }
     }
 
