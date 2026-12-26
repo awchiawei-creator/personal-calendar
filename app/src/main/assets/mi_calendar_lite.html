@@ -831,15 +831,14 @@
   </div>
 
   <div class="sub-tabs" id="fortuneSubTabs">
-    <button type="button" class="sub-tab-btn active" data-subtab="daily">每日运势</button>
+    <button type="button" class="sub-tab-btn active" data-subtab="zodiac">星座</button>
+    <button type="button" class="sub-tab-btn" data-subtab="lot">每日一签</button>
     <button type="button" class="sub-tab-btn" data-subtab="ziwei">紫微斗数</button>
     <button type="button" class="sub-tab-btn" data-subtab="tarot">塔罗牌</button>
   </div>
 
-  <!-- 子页 1: 每日运势 -->
-  <div class="fortune-pane active" id="paneFortuneDaily">
-    <div class="fortune-dirs" id="fortuneDirs"></div>
-    <div class="stick-card" id="stickCard"></div>
+  <!-- 子页 1: 星座 -->
+  <div class="fortune-pane active" id="paneFortuneZodiac">
     <div class="card pad" id="horoPageCard">
       <div class="fortune-head">
         <span class="fortune-title" id="horoPageTitle">星座运势</span>
@@ -855,6 +854,12 @@
       <div class="horo-period-tabs" id="horoPagePeriodTabs"></div>
       <div class="horo-stack" id="horoPageBody"></div>
     </div>
+  </div>
+
+  <!-- 子页 2: 每日一签 -->
+  <div class="fortune-pane" id="paneFortuneLot">
+    <div class="fortune-dirs" id="fortuneDirs"></div>
+    <div class="stick-card" id="stickCard"></div>
   </div>
 
   <!-- 子页 2: 紫微斗数（全离线排盘） -->
@@ -999,21 +1004,6 @@
         <div class="setting-desc">如桌面卡片未及时刷新，可点击手动同步。</div>
       </div>
       <button type="button" class="fortune-btn" id="refreshWidgetBtn">立即刷新</button>
-    </div>
-  </div>
-
-  <div class="settings-group">
-    <div class="settings-group-title">假期数据同步</div>
-    <div class="setting-desc">
-      默认自动联网拉取 <b>Malaysia Holiday API（柔佛 JHR）</b> 并转为中文名称，同步至桌面月历卡片。中国法定节假日与调休已内置 2026–2027 国务院办公厅通知数据。
-    </div>
-    <div class="setting-desc" id="syncStatus">尚未联网同步...</div>
-    <div class="setting-row col">
-      <label class="setting-desc" for="syncUrlInput">可选：自定义补充 JSON 链接（会覆盖同日期名称）</label>
-      <input type="text" class="settings-input" id="syncUrlInput" placeholder="https://raw.githubusercontent.com/用户名/仓库名/main/holidays.json">
-    </div>
-    <div class="settings-btn-row">
-      <button type="button" class="fortune-btn primary" id="doSync">立即更新假期</button>
     </div>
   </div>
 
@@ -1654,7 +1644,7 @@
     if (tab === 'almanac') renderAlmanacPage();
     if (tab === 'fortune') {
       renderFortunePage();
-      if (activeFortuneSubtab === 'daily') {
+      if (activeFortuneSubtab === 'zodiac' || activeFortuneSubtab === 'daily') {
         const savedSlug = localStorage.getItem(HOROSCOPE_PREF_KEY) || 'capricorn';
         fetchHoroscopeIfNeeded(savedSlug, activeHoroPeriod, false);
       }
@@ -1667,17 +1657,25 @@
   });
 
   function switchFortuneSubtab(sub) {
-    if (!['daily', 'ziwei', 'tarot'].includes(sub)) sub = 'daily';
+    if (sub === 'daily') sub = 'zodiac';
+    if (!['zodiac', 'lot', 'ziwei', 'tarot'].includes(sub)) sub = 'zodiac';
     activeFortuneSubtab = sub;
     document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.subtab === sub);
     });
-    const paneMap = { daily: 'paneFortuneDaily', ziwei: 'paneFortuneZiwei', tarot: 'paneFortuneTarot' };
+    const paneMap = {
+      zodiac: 'paneFortuneZodiac',
+      lot: 'paneFortuneLot',
+      ziwei: 'paneFortuneZiwei',
+      tarot: 'paneFortuneTarot'
+    };
     document.querySelectorAll('.fortune-pane').forEach(p => p.classList.remove('active'));
-    $(paneMap[sub]).classList.add('active');
+    const targetPane = $(paneMap[sub]);
+    if (targetPane) targetPane.classList.add('active');
+    if (sub === 'zodiac') fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
+    if (sub === 'lot') renderFortunePage();
     if (sub === 'ziwei') renderZiweiChart(false);
     if (sub === 'tarot') renderTarotSection();
-    if (sub === 'daily') fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
   }
   document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
@@ -2712,9 +2710,9 @@
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
-    $('syncUrlInput').value = saved || '';
+    if ($('syncUrlInput')) $('syncUrlInput').value = saved || '';
     const meta = localStorage.getItem(HOLIDAY_META_KEY);
-    $('syncStatus').textContent = meta || '尚未联网同步（当前使用内置 2026–2027 数据），点击「立即更新假期」拉取最新官方数据。';
+    if ($('syncStatus')) $('syncStatus').textContent = meta || '尚未联网同步（当前使用内置 2026–2027 数据），后台自动拉取最新官方数据。';
     $('settingsZodiacSel').value = getZodiacSlug();
     renderAllNotesSection();
   }
@@ -3010,7 +3008,7 @@
       }
     }
   }
-  $('doSync').addEventListener('click', () => syncAllHolidays(true));
+  if ($('doSync')) $('doSync').addEventListener('click', () => syncAllHolidays(true));
 
   // Android 返回键钩子：关闭弹窗 -> 回「日历」Tab -> 退出
   window.__closeTopModal = function() {

@@ -23,3 +23,7 @@
 1. 将本压缩包解压后，把 `app/` 目录直接覆盖进你当前已修好 GitHub Actions 的本地仓库根目录。
 2. 在 **`app/build.gradle`** 中将 `versionCode` 改为 `12`，`versionName` 改为 `"12.0"`（沿用原有固定签名即可无冲突覆盖升级）。
 3. 提交并推送到 GitHub，等待 workflow 构建 APK 即可。
+
+## 本轮校正补充
+- 运势页子标签拆分为独立「星座」与「每日一签」子页（保留紫微斗数、塔罗牌）。
+- 移除设置页「假期数据同步」栏位 UI，保留后台自动同步（`syncAllHolidays(false)`）与空值保护。
