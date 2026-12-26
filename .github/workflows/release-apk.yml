@@ -18,6 +18,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Verify version.properties matches Tag
+        run: |
+          set -e
+          TAG_RAW="${GITHUB_REF_NAME:-}"
+          TAG_VER="${TAG_RAW#v}"
+          PROP_VER=$(grep -E '^VERSION_NAME=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "Tag version: $TAG_VER | version.properties: $PROP_VER"
+          if [ -n "$TAG_VER" ] && [ "$TAG_VER" != "$PROP_VER" ]; then
+            echo "Version mismatch between tag ($TAG_VER) and version.properties ($PROP_VER)"
+            exit 1
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -30,19 +42,19 @@ jobs:
       - name: Build APK
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Sign APK with DEBUG_KEYSTORE_BASE64
+      - name: Sign APK and generate SHA256SUMS
         id: sign
         env:
+          RELEASE_KS_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
           DEBUG_KS_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
-          RELEASE_KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -e
-          UNSIGNED_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          TAG_NAME="${GITHUB_REF_NAME:-latest}"
           OUT_DIR="app/build/outputs/apk/release"
+          UNSIGNED_APK=$(find "$OUT_DIR" -name "*.apk" | head -n 1)
+          TAG_NAME="${GITHUB_REF_NAME:-v12.2}"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
 
           if [ -n "$RELEASE_KS_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
@@ -56,28 +68,31 @@ jobs:
               --key-pass "env:KEY_PASS" \
               --out "$SIGNED_APK" \
               aligned.apk
-            echo "upload_apk=$SIGNED_APK" >> "$GITHUB_OUTPUT"
           elif [ -n "$DEBUG_KS_B64" ]; then
             echo "$DEBUG_KS_B64" | base64 -d > debug.keystore
-            KS_PASS="${STORE_PASS:-android}"
-            KS_ALIAS="${KEY_ALIAS:-androiddebugkey}"
-            KS_KEY_PASS="${KEY_PASS:-android}"
             SIGNED_APK="$OUT_DIR/PersonalCalendar-${TAG_NAME}-debugsigned.apk"
             "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" aligned.apk
             "$BUILD_TOOLS/apksigner" sign \
               --ks debug.keystore \
-              --ks-pass "pass:$KS_PASS" \
-              --ks-key-alias "$KS_ALIAS" \
-              --key-pass "pass:$KS_KEY_PASS" \
+              --ks-pass "pass:android" \
+              --ks-key-alias "androiddebugkey" \
+              --key-pass "pass:android" \
               --out "$SIGNED_APK" \
               aligned.apk
-            echo "upload_apk=$SIGNED_APK" >> "$GITHUB_OUTPUT"
           else
-            cp "$UNSIGNED_APK" "$OUT_DIR/PersonalCalendar-${TAG_NAME}-unsigned.apk"
-            echo "upload_apk=$OUT_DIR/PersonalCalendar-${TAG_NAME}-unsigned.apk" >> "$GITHUB_OUTPUT"
+            echo "No keystore secret found"
+            exit 1
           fi
 
-      - name: Upload APK to Release
+          SHA_FILE="$OUT_DIR/SHA256SUMS.txt"
+          (cd "$OUT_DIR" && sha256sum "$(basename "$SIGNED_APK")" > "SHA256SUMS.txt")
+
+          echo "apk_path=$SIGNED_APK" >> "$GITHUB_OUTPUT"
+          echo "sha_path=$SHA_FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK and SHA256SUMS to Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ steps.sign.outputs.upload_apk }}
+          files: |
+            ${{ steps.sign.outputs.apk_path }}
+            ${{ steps.sign.outputs.sha_path }}
