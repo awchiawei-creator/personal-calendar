@@ -10,8 +10,8 @@ android {
         applicationId "com.personal.calendar"
         minSdk 24
         targetSdk 34
-        versionCode 12
-        versionName "12.0"
+        versionCode 13
+        versionName "12.1"
     }
 
     def fixedDebugKeystore = System.getenv("DEBUG_KEYSTORE_PATH")
