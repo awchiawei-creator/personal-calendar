@@ -71,7 +71,10 @@ jobs:
 
       - name: Rename APK with versionName
         run: |
-          VERSION_NAME=$(grep -oE "versionName[[:space:]]+[\"'][^\"']+[\"']" app/build.gradle | head -n1 | sed -E "s/.*[\"']([^\"']+)[\"'].*/\1/" || true)
+          VERSION_NAME=$(grep -E '^VERSION_NAME=' version.properties | cut -d'=' -f2 | tr -d '[:space:]' || true)
+          if [ -z "$VERSION_NAME" ]; then
+            VERSION_NAME=$(grep -oE "versionName[[:space:]]+[\"'][^\"']+[\"']" app/build.gradle | head -n1 | sed -E "s/.*[\"']([^\"']+)[\"'].*/\1/" || true)
+          fi
           if [ -z "$VERSION_NAME" ]; then
             echo "::error::Cannot read versionName from app/build.gradle"
             exit 1
