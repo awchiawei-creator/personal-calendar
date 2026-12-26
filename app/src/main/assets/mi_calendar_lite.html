@@ -652,7 +652,24 @@
     font-weight: 700;
     margin-left: 3px;
   }
-</style>
+
+    .fortune-dirs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .fortune-dir-chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--chip); color: var(--sub); border: 1px solid var(--border); }
+    .fortune-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .fortune-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .fortune-tab { flex: 1; padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--chip); color: var(--sub); cursor: pointer; }
+    .fortune-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .fortune-card { background: var(--chip); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .fortune-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .fortune-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .fortune-badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(59,158,255,0.16); color: var(--primary); font-weight: 600; }
+    .fortune-body { font-size: 12px; line-height: 1.55; color: var(--text); }
+    .fortune-sub { font-size: 11px; line-height: 1.5; color: var(--sub); margin-top: 6px; }
+    .fortune-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .fortune-select { padding: 5px 8px; border-radius: 8px; font-size: 12px; background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .fortune-btn { padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--card); color: var(--primary); border: 1px solid var(--border); cursor: pointer; }
+
+  </style>
 </head>
 <body>
 
@@ -695,6 +712,15 @@
       <span id="almanacJi">-</span>
     </div>
   </div>
+    <div class="fortune-dirs" id="fortuneDirs"></div>
+    <div class="fortune-section" id="fortuneSection">
+      <div class="fortune-tabs">
+        <button type="button" class="fortune-tab active" id="tabStick">每日一签</button>
+        <button type="button" class="fortune-tab" id="tabHoroscope">星座运势</button>
+      </div>
+      <div class="fortune-card" id="fortunePanel"></div>
+    </div>
+
 
   <div class="notes">
     <div class="notes-head">当天本地记事（仅保存在本机）</div>
@@ -1497,6 +1523,7 @@
     $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
     $('almanacYi').textContent = almanac.yi;
     $('almanacJi').textContent = almanac.ji;
+    renderFortuneBlock();
 
     const list = notes[key] || [];
     $('noteList').innerHTML = list.map((text, idx) =>
@@ -1962,6 +1989,116 @@
 
   // 每次打开 App 自动静默从 Malaysia Holiday API 拉取今年和明年假期
   setTimeout(() => syncAllHolidays(false), 1000);
+
+
+  const ZODIAC_SIGNS = [
+    { slug: 'aries', name: '白羊座' }, { slug: 'taurus', name: '金牛座' },
+    { slug: 'gemini', name: '双子座' }, { slug: 'cancer', name: '巨蟹座' },
+    { slug: 'leo', name: '狮子座' }, { slug: 'virgo', name: '处女座' },
+    { slug: 'libra', name: '天秤座' }, { slug: 'scorpio', name: '天蝎座' },
+    { slug: 'sagittarius', name: '射手座' }, { slug: 'capricorn', name: '摩羯座' },
+    { slug: 'aquarius', name: '水瓶座' }, { slug: 'pisces', name: '双鱼座' }
+  ];
+  const FORTUNE_LEVELS = ['上上签', '上签', '中吉', '中平', '下签'];
+  const FORTUNE_THEMES = ['破晓', '顺风', '清泉', '明镜', '登高', '稳步', '守拙', '待时', '聚财', '和合', '蓄势', '开泰', '静心', '得助', '远行', '收成', '定力', '转机', '圆融', '自省'];
+  const FORTUNE_ADVICE = ['先完成最核心的一件事，其余顺其自然。', '适合沟通对账与整理清单，忌临时大幅改方案。', '保持作息与节奏，小步推进比盲目加速更稳。', '注意核对细节与凭证，稳中求进即可。', '留出放空时间，灵感往往在暂停时出现。'];
+  const HOROSCOPE_PREF_KEY = 'mi_cal_v8_zodiac_slug';
+  const HOROSCOPE_CACHE_KEY = 'mi_cal_v8_horoscope_cache';
+  const STICK_OVERRIDE_KEY = 'mi_cal_v8_stick_override';
+  let activeFortuneTab = 'stick';
+
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function getFortuneDirs(dateObj) {
+    const al = getAlmanac(dateObj);
+    const stem = (al.dayGZ || '甲子').slice(0, 1);
+    const wealthMap = { '甲':'东北','乙':'东北','丙':'西南','丁':'西南','戊':'正北','己':'正南','庚':'正东','辛':'正南','壬':'正南','癸':'东南' };
+    const joyMap = { '甲':'东北','己':'东北','乙':'西北','庚':'西北','丙':'西南','辛':'西南','丁':'正南','壬':'正南','戊':'东南','癸':'东南' };
+    const fuMap = { '甲':'东南','乙':'东南','丙':'正东','丁':'正东','戊':'正北','己':'正北','庚':'西南','辛':'西南','壬':'西北','癸':'西北' };
+    return { wealth: wealthMap[stem] || '正东', joy: joyMap[stem] || '东南', fu: fuMap[stem] || '正北' };
+  }
+  function getDailyStick(dateKey, customIdx) {
+    const num = (typeof customIdx === 'number' && customIdx >= 1 && customIdx <= 100) ? customIdx : ((hashSeed('stick:' + dateKey) % 100) + 1);
+    return {
+      num,
+      level: FORTUNE_LEVELS[(num + hashSeed(dateKey)) % FORTUNE_LEVELS.length],
+      title: `第${num}签 · ${FORTUNE_THEMES[num % FORTUNE_THEMES.length]}`,
+      poem: '云开月朗照前程，守正持中自得亨。',
+      advice: FORTUNE_ADVICE[num % FORTUNE_ADVICE.length]
+    };
+  }
+  function buildOfflineHoroscope(slug, dateKey) {
+    const signObj = ZODIAC_SIGNS.find(z => z.slug === slug) || ZODIAC_SIGNS[10];
+    const seed = hashSeed(`horo:${slug}:${dateKey}`);
+    const colors = ['曜石黑', '深海蓝', '琥珀金', '松石绿', '象牙白'];
+    return {
+      name: signObj.name,
+      source: '离线推演',
+      summary: `综合指数 ${68 + (seed % 28)}/100 · 幸运色 ${colors[seed % colors.length]} · 幸运数字 ${(seed % 9) + 1}。${FORTUNE_ADVICE[seed % FORTUNE_ADVICE.length]}`
+    };
+  }
+  function renderFortuneBlock() {
+    const dirsEl = $('fortuneDirs');
+    const panelEl = $('fortunePanel');
+    if (!dirsEl || !panelEl) return;
+    const key = fmtKey(selectedDate);
+    const dirs = getFortuneDirs(selectedDate);
+    dirsEl.innerHTML = `<span class="fortune-dir-chip">财神 ${escapeHtml(dirs.wealth)}</span><span class="fortune-dir-chip">喜神 ${escapeHtml(dirs.joy)}</span><span class="fortune-dir-chip">福神 ${escapeHtml(dirs.fu)}</span>`;
+    $('tabStick').classList.toggle('active', activeFortuneTab === 'stick');
+    $('tabHoroscope').classList.toggle('active', activeFortuneTab === 'horoscope');
+    if (activeFortuneTab === 'stick') {
+      let overrides = {};
+      try { overrides = JSON.parse(localStorage.getItem(STICK_OVERRIDE_KEY) || '{}'); } catch (_) {}
+      const stick = getDailyStick(key, overrides[key]);
+      panelEl.innerHTML = `<div class="fortune-head"><span class="fortune-title">${escapeHtml(stick.title)}</span><span class="fortune-badge">${escapeHtml(stick.level)}</span></div><div class="fortune-body">${escapeHtml(stick.poem)}</div><div class="fortune-sub">建议：${escapeHtml(stick.advice)}</div><div class="fortune-actions"><span class="fortune-sub" style="margin-top:0">${escapeHtml(key)} 每日签</span><button type="button" class="fortune-btn" id="redrawStickBtn">重新求签</button></div>`;
+      const redrawBtn = $('redrawStickBtn');
+      if (redrawBtn) redrawBtn.addEventListener('click', () => {
+        overrides[key] = ((stick.num + Math.floor(Math.random() * 37) + 1) % 100) + 1;
+        try { localStorage.setItem(STICK_OVERRIDE_KEY, JSON.stringify(overrides)); } catch (_) {}
+        renderFortuneBlock();
+      });
+    } else {
+      const savedSlug = localStorage.getItem(HOROSCOPE_PREF_KEY) || 'aquarius';
+      let cache = {};
+      try { cache = JSON.parse(localStorage.getItem(HOROSCOPE_CACHE_KEY) || '{}'); } catch (_) {}
+      const cacheKey = `${key}_${savedSlug}`;
+      const data = cache[cacheKey] || buildOfflineHoroscope(savedSlug, key);
+      const opts = ZODIAC_SIGNS.map(z => `<option value="${z.slug}"${z.slug === savedSlug ? ' selected' : ''}>${z.name}</option>`).join('');
+      panelEl.innerHTML = `<div class="fortune-head"><span class="fortune-title">${escapeHtml(data.name)} · 今日运势</span><span class="fortune-badge">${escapeHtml(data.source)}</span></div><div class="fortune-body">${escapeHtml(data.summary)}</div><div class="fortune-actions"><select class="fortune-select" id="zodiacSel">${opts}</select><button type="button" class="fortune-btn" id="refreshHoroBtn">刷新运势</button></div>`;
+      const sel = $('zodiacSel');
+      if (sel) sel.addEventListener('change', () => { localStorage.setItem(HOROSCOPE_PREF_KEY, sel.value); renderFortuneBlock(); fetchHoroscopeIfNeeded(sel.value, key, false); });
+      const btn = $('refreshHoroBtn');
+      if (btn) btn.addEventListener('click', () => fetchHoroscopeIfNeeded(savedSlug, key, true));
+      if (!cache[cacheKey] && key === fmtKey(today)) fetchHoroscopeIfNeeded(savedSlug, key, false);
+    }
+  }
+  function fetchHoroscopeIfNeeded(slug, dateKey, force) {
+    let cache = {};
+    try { cache = JSON.parse(localStorage.getItem(HOROSCOPE_CACHE_KEY) || '{}'); } catch (_) {}
+    const cacheKey = `${dateKey}_${slug}`;
+    if (!force && cache[cacheKey]) return;
+    if (typeof fetch !== 'function') return;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+    fetch(`https://v2.xxapi.cn/api/horoscope?type=${encodeURIComponent(slug)}&time=today`, ctrl ? { signal: ctrl.signal } : {})
+      .then(r => r.ok ? r.json() : null)
+      .then(json => {
+        if (timer) clearTimeout(timer);
+        if (!json || json.code !== 200 || !json.data) return;
+        const d = json.data;
+        const signObj = ZODIAC_SIGNS.find(z => z.slug === slug) || ZODIAC_SIGNS[10];
+        const summary = [d.fortunetext || d.summary || '', d.shortcomment ? `短评：${d.shortcomment}` : ''].filter(Boolean).join(' · ') || buildOfflineHoroscope(slug, dateKey).summary;
+        cache[cacheKey] = { name: signObj.name, source: '在线接口', summary };
+        try { localStorage.setItem(HOROSCOPE_CACHE_KEY, JSON.stringify(cache)); } catch (_) {}
+        if (activeFortuneTab === 'horoscope' && fmtKey(selectedDate) === dateKey) renderFortuneBlock();
+      })
+      .catch(() => { if (timer) clearTimeout(timer); });
+  }
+  $('tabStick').addEventListener('click', () => { activeFortuneTab = 'stick'; renderFortuneBlock(); });
+  $('tabHoroscope').addEventListener('click', () => { activeFortuneTab = 'horoscope'; renderFortuneBlock(); });
 
   syncPrefsToBridge();
   renderAll();
