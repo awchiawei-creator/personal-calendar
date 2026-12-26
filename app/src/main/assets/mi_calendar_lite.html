@@ -32,6 +32,16 @@
     --ji-text: #dc2626;
     --amber-bg: rgba(217, 119, 6, 0.14);
     --amber-text: #b45309;
+    --zw-major: #b45309;
+    --zw-aux: #059669;
+    --zw-sha: #dc2626;
+    --zw-lu: #059669;
+    --zw-quan: #7c3aed;
+    --zw-ke: #0d84ff;
+    --zw-ji: #dc2626;
+    --tarot-back-1: #1e293b;
+    --tarot-back-2: #334155;
+    --tarot-gold: #d97706;
     --border: rgba(0, 0, 0, 0.07);
     --shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
   }
@@ -58,6 +68,16 @@
     --ji-text: #f87171;
     --amber-bg: rgba(251, 191, 36, 0.18);
     --amber-text: #fbbf24;
+    --zw-major: #fbbf24;
+    --zw-aux: #34d399;
+    --zw-sha: #f87171;
+    --zw-lu: #34d399;
+    --zw-quan: #c4b5fd;
+    --zw-ke: #60a5fa;
+    --zw-ji: #f87171;
+    --tarot-back-1: #1e2438;
+    --tarot-back-2: #0f172a;
+    --tarot-gold: #fbbf24;
     --border: rgba(255, 255, 255, 0.1);
     --shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
   }
@@ -85,6 +105,16 @@
       --ji-text: #f87171;
       --amber-bg: rgba(251, 191, 36, 0.18);
       --amber-text: #fbbf24;
+      --zw-major: #fbbf24;
+      --zw-aux: #34d399;
+      --zw-sha: #f87171;
+      --zw-lu: #34d399;
+      --zw-quan: #c4b5fd;
+      --zw-ke: #60a5fa;
+      --zw-ji: #f87171;
+      --tarot-back-1: #1e2438;
+      --tarot-back-2: #0f172a;
+      --tarot-gold: #fbbf24;
       --border: rgba(255, 255, 255, 0.1);
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.36);
     }
@@ -149,11 +179,7 @@
     cursor: pointer;
     box-shadow: var(--shadow);
   }
-  .icon-btn.today-pill {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--sub);
-  }
+  .icon-btn.today-pill { font-size: 13px; font-weight: 700; color: var(--sub); }
   .icon-btn.today-pill.highlight {
     background: var(--primary-soft);
     border-color: var(--primary);
@@ -252,12 +278,7 @@
     box-shadow: var(--shadow);
     border: 1px solid var(--border);
   }
-  .detail-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-  }
+  .detail-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
   .detail-lunar { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
   .detail-sub { font-size: 13px; color: var(--sub); line-height: 1.5; }
   .tag-stack { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
@@ -287,35 +308,10 @@
     transition: background 0.14s ease;
   }
   .almanac:active { background: var(--inset); }
-  .almanac-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .almanac-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    font-size: 12px;
-    color: var(--sub);
-  }
-  .almanac-more {
-    flex-shrink: 0;
-    font-size: 12px;
-    color: var(--primary);
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-  .almanac-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    font-size: 13px;
-    line-height: 1.45;
-  }
+  .almanac-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .almanac-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--sub); }
+  .almanac-more { flex-shrink: 0; font-size: 12px; color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 2px; }
+  .almanac-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; }
   .pill {
     flex-shrink: 0;
     width: 22px;
@@ -329,33 +325,12 @@
   .pill.yi { background: var(--yi-bg); color: var(--yi-text); }
   .pill.ji { background: var(--ji-bg); color: var(--ji-text); }
 
-  /* 记事（留在日历页） */
-  .notes {
-    margin-top: 10px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-  }
-  .notes-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--sub);
-    margin-bottom: 8px;
-  }
-  .notes-count {
-    font-size: 11px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: var(--inset);
-    color: var(--sub);
-    border: 1px solid var(--border);
-  }
+  .notes { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .notes-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 8px; }
+  .notes-count { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--inset); color: var(--sub); border: 1px solid var(--border); }
   .note-input-row { display: flex; gap: 8px; }
   .note-input-row input {
-    flex: 1;
-    min-width: 0;
+    flex: 1; min-width: 0;
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--text);
@@ -366,167 +341,56 @@
   }
   .note-input-row input:focus { border-color: var(--primary); }
   .note-input-row button {
-    flex-shrink: 0;
-    border: none;
-    background: var(--primary);
-    color: #fff;
-    border-radius: 12px;
-    padding: 0 16px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
+    flex-shrink: 0; border: none;
+    background: var(--primary); color: #fff;
+    border-radius: 12px; padding: 0 16px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
   }
   .note-input-row button:active { transform: scale(0.96); }
-  .note-list {
-    margin: 10px 0 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+  .note-list { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .note-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: var(--bg);
-    padding: 9px 12px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    font-size: 14px;
-    user-select: text;
-    word-break: break-word;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg); padding: 9px 12px; border-radius: 11px;
+    border: 1px solid var(--border); font-size: 14px; user-select: text; word-break: break-word;
   }
-  .note-del {
-    flex-shrink: 0;
-    border: none;
-    background: none;
-    color: var(--sub);
-    font-size: 18px;
-    cursor: pointer;
-    padding: 0 4px;
-    line-height: 1;
-  }
+  .note-del { flex-shrink: 0; border: none; background: none; color: var(--sub); font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1; }
 
-  /* 黄历详情区块（黄历 Tab 与居中弹窗共用） */
-  .almanac-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .hl-hero {
-    background: var(--inset);
-    border-radius: 16px;
-    padding: 14px 15px;
-    border: 1px solid var(--border);
-  }
-  .card.pad .hl-hero { background: var(--inset); }
-  .hl-hero-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  .almanac-stack { display: flex; flex-direction: column; gap: 12px; }
+  .hl-hero { background: var(--inset); border-radius: 16px; padding: 14px 15px; border: 1px solid var(--border); }
+  .hl-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .hl-lunar-big { font-size: 23px; font-weight: 700; letter-spacing: 0.4px; }
-  .hl-day-badge {
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
+  .hl-day-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
   .hl-day-badge.good { background: var(--yi-bg); color: var(--yi-text); }
   .hl-day-badge.bad { background: var(--amber-bg); color: var(--amber-text); }
   .hl-greg { font-size: 13px; color: var(--sub); margin-top: 6px; line-height: 1.45; }
   .hl-term { font-size: 12px; color: var(--solar-term); margin-top: 4px; font-weight: 600; }
-
-  .hl-pillars {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .hl-box {
-    background: var(--inset);
-    border-radius: 14px;
-    padding: 10px 8px;
-    border: 1px solid var(--border);
-    text-align: center;
-  }
+  .hl-pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .hl-box { background: var(--inset); border-radius: 14px; padding: 10px 8px; border: 1px solid var(--border); text-align: center; }
   .hl-box .k { font-size: 11px; color: var(--sub); margin-bottom: 3px; }
   .hl-box .v { font-size: 16px; font-weight: 700; line-height: 1.25; }
   .hl-box .s { font-size: 11px; color: var(--sub); margin-top: 3px; }
-
-  .hl-section {
-    background: var(--inset);
-    border-radius: 16px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-  }
-  .hl-sec-title {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--sub);
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+  .hl-section { background: var(--inset); border-radius: 16px; padding: 12px 14px; border: 1px solid var(--border); }
+  .hl-sec-title { font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
   .hl-chip-group { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
   .hl-chip { font-size: 12.5px; padding: 3px 8px; border-radius: 8px; font-weight: 500; }
   .hl-chip.yi { background: var(--yi-bg); color: var(--yi-text); }
   .hl-chip.ji { background: var(--ji-bg); color: var(--ji-text); }
-  .hl-meaning {
-    margin-top: 10px;
-    padding-top: 9px;
-    border-top: 1px solid var(--border);
-    font-size: 12.5px;
-    color: var(--sub);
-    line-height: 1.5;
-  }
+  .hl-meaning { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--sub); line-height: 1.5; }
   .hl-kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .hl-kv {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 9px 10px;
-    border: 1px solid var(--border);
-  }
+  .hl-kv { background: var(--card); border-radius: 12px; padding: 9px 10px; border: 1px solid var(--border); }
   .hl-kv .k { font-size: 11px; color: var(--sub); margin-bottom: 2px; }
   .hl-kv .v { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
   .hl-kv .s { font-size: 11px; color: var(--sub); margin-top: 2px; }
-
   .hl-gods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .hl-god {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 10px 6px;
-    border: 1px solid var(--border);
-    text-align: center;
-  }
+  .hl-god { background: var(--card); border-radius: 12px; padding: 10px 6px; border: 1px solid var(--border); text-align: center; }
   .hl-god .k { font-size: 11.5px; color: var(--sub); }
   .hl-god .v { font-size: 16px; font-weight: 700; color: var(--primary); margin-top: 3px; }
   .hl-note-small { font-size: 11px; color: var(--sub); margin-top: 8px; line-height: 1.4; }
-
   .hl-pengzu { display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; }
-  .hl-pengzu-item {
-    background: var(--card);
-    border-radius: 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-  }
+  .hl-pengzu-item { background: var(--card); border-radius: 10px; padding: 8px 10px; border: 1px solid var(--border); }
   .hl-pengzu-item b { color: var(--text); }
-
   .hl-hours-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  .hl-hour {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
+  .hl-hour { background: var(--card); border-radius: 12px; padding: 8px 10px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px; }
   .hl-hour.now { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
   .hl-hour-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
   .hl-hour-name { font-size: 13px; font-weight: 700; }
@@ -536,99 +400,73 @@
   .hl-hour-sub { font-size: 11px; color: var(--sub); line-height: 1.3; }
   .hl-now-pill { font-size: 9.5px; color: var(--primary); font-weight: 700; margin-left: 3px; }
 
-  /* 运势 Tab */
+  /* 运势 Tab 顶部子切换（每日运势 / 紫微斗数 / 塔罗牌） */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 4px;
+    box-shadow: var(--shadow);
+  }
+  .sub-tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--sub);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 6px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .sub-tab-btn.active { background: var(--primary); color: #fff; }
+  .fortune-pane { display: none; flex-direction: column; gap: 12px; }
+  .fortune-pane.active { display: flex; }
+
   .fortune-dirs { display: flex; flex-wrap: wrap; gap: 7px; }
   .fortune-dir-chip {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
+    font-size: 12px; font-weight: 600; padding: 5px 11px;
+    border-radius: 999px; background: var(--card); color: var(--text);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
   }
   .fortune-dir-chip b { color: var(--primary); font-weight: 700; margin-left: 2px; }
-  .stick-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 15px 16px;
-    box-shadow: var(--shadow);
-  }
+  .stick-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 15px 16px; box-shadow: var(--shadow); }
   .stick-poem {
-    background: var(--inset);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin: 10px 0 8px;
-    font-size: 14px;
-    line-height: 1.65;
-    text-align: center;
-    font-weight: 600;
-    letter-spacing: 0.4px;
+    background: var(--inset); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin: 10px 0 8px; font-size: 14px; line-height: 1.65;
+    text-align: center; font-weight: 600; letter-spacing: 0.4px;
   }
   .fortune-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .fortune-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .fortune-title { font-size: 15px; font-weight: 700; color: var(--text); }
   .fortune-badge {
-    font-size: 10.5px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-weight: 700;
-    white-space: nowrap;
+    font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary); font-weight: 700; white-space: nowrap;
   }
   .fortune-badge.offline { background: var(--amber-bg); color: var(--amber-text); }
   .fortune-sub { font-size: 12.5px; line-height: 1.5; color: var(--sub); }
-  .fortune-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 10px;
-  }
+  .fortune-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
   .fortune-select {
-    padding: 6px 10px;
-    border-radius: 10px;
-    font-size: 13px;
-    background: var(--inset);
-    color: var(--text);
-    border: 1px solid var(--border);
-    outline: none;
-    font-weight: 600;
+    padding: 6px 10px; border-radius: 10px; font-size: 13px;
+    background: var(--inset); color: var(--text); border: 1px solid var(--border);
+    outline: none; font-weight: 600;
   }
   .fortune-btn {
-    padding: 6px 12px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    font-weight: 600;
-    background: var(--inset);
-    color: var(--primary);
-    border: 1px solid var(--border);
-    cursor: pointer;
+    padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    background: var(--inset); color: var(--primary); border: 1px solid var(--border); cursor: pointer;
   }
-  .fortune-btn.primary {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
+  .fortune-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
   .fortune-btn:active { opacity: 0.78; transform: scale(0.97); }
 
   .horo-stack { display: flex; flex-direction: column; gap: 11px; margin-top: 11px; }
   .horo-period-tabs { display: flex; gap: 6px; margin-top: 10px; }
   .horo-period-tab {
-    flex: 1;
-    padding: 7px 4px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--inset);
-    color: var(--sub);
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
+    flex: 1; padding: 7px 4px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--inset);
+    color: var(--sub); font-size: 12.5px; font-weight: 600; cursor: pointer;
   }
   .horo-period-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .horo-hero-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
@@ -636,13 +474,7 @@
   .horo-short { font-size: 13px; color: var(--primary); font-weight: 600; margin-top: 5px; }
   .horo-note { font-size: 11.5px; color: var(--sub); margin-top: 4px; line-height: 1.4; }
   .horo-lucky-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .horo-lucky-item {
-    background: var(--inset);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 8px 6px;
-    text-align: center;
-  }
+  .horo-lucky-item { background: var(--inset); border: 1px solid var(--border); border-radius: 12px; padding: 8px 6px; text-align: center; }
   .horo-lucky-label { font-size: 11px; color: var(--sub); margin-bottom: 3px; }
   .horo-lucky-val { font-size: 13px; font-weight: 700; color: var(--text); }
   .horo-todo-row { display: flex; flex-direction: column; gap: 6px; }
@@ -658,270 +490,264 @@
   .horo-bar-fill.health { background: #10b981; }
   .horo-dim-pct { text-align: right; font-variant-numeric: tabular-nums; font-size: 11.5px; color: var(--sub); font-weight: 600; }
   .horo-dim-stars { font-size: 11px; color: var(--solar-term); letter-spacing: 1px; margin-left: 4px; }
-  .horo-text-card {
-    background: var(--inset);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 11px 13px;
-  }
+  .horo-text-card { background: var(--inset); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px; }
   .horo-text-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 13px; font-weight: 700; color: var(--text); }
   .horo-text-body { font-size: 12.5px; line-height: 1.65; color: var(--text); white-space: pre-wrap; user-select: text; }
 
-  /* 设置 Tab */
-  .settings-group {
-    background: var(--card);
+  /* v11 紫微斗数 */
+  .zw-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .zw-field { display: flex; flex-direction: column; gap: 4px; }
+  .zw-field.full { grid-column: 1 / -1; }
+  .zw-label { font-size: 11.5px; color: var(--sub); font-weight: 600; }
+  .zw-input, .zw-select {
+    width: 100%; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 13px; outline: none;
+  }
+  .zw-input:focus, .zw-select:focus { border-color: var(--primary); }
+  .zw-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .zw-cell {
+    background: var(--inset);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 14px 16px;
-    box-shadow: var(--shadow);
+    border-radius: 10px;
+    padding: 5px 4px;
+    min-height: 104px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-  }
-  .settings-group-title {
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--sub);
-    letter-spacing: 0.2px;
-    margin-bottom: -2px;
-  }
-  .setting-row {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
   }
+  .zw-cell:active { transform: scale(0.98); }
+  .zw-cell.is-ming { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+  .zw-cell.is-dx { background: var(--primary-soft); }
+  .zw-cell.is-ln { border-color: var(--solar-term); }
+  .zw-cell-stars { display: flex; flex-direction: column; gap: 1px; font-size: 10.5px; line-height: 1.25; }
+  .zw-star-major { font-weight: 700; color: var(--zw-major); font-size: 11px; }
+  .zw-star-aux { color: var(--zw-aux); font-size: 9.5px; }
+  .zw-star-sha { color: var(--zw-sha); font-size: 9.5px; }
+  .zw-hua {
+    display: inline-block; font-size: 8.5px; font-weight: 700;
+    padding: 0 3px; border-radius: 3px; margin-left: 2px; color: #fff;
+  }
+  .zw-hua.禄 { background: var(--zw-lu); }
+  .zw-hua.权 { background: var(--zw-quan); }
+  .zw-hua.科 { background: var(--zw-ke); }
+  .zw-hua.忌 { background: var(--zw-ji); }
+  .zw-cell-foot {
+    border-top: 1px dashed var(--border);
+    padding-top: 3px;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2px;
+    font-size: 9.5px;
+    line-height: 1.15;
+  }
+  .zw-pal-name { font-weight: 700; color: var(--text); }
+  .zw-pal-tag { font-size: 8.5px; color: var(--primary); font-weight: 700; }
+  .zw-pal-gz { color: var(--sub); text-align: right; font-size: 9px; }
+  .zw-center {
+    grid-column: 2 / 4;
+    grid-row: 2 / 4;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  .zw-center-title { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .zw-center-sub { font-size: 10.5px; color: var(--sub); }
+  .zw-center-pill {
+    display: inline-block; align-self: center; font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); margin: 2px 0;
+  }
+  .zw-sihua-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+  .zw-sihua-item {
+    background: var(--inset); border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 9px; font-size: 12px; display: flex; align-items: center; gap: 6px;
+  }
+
+  /* v11 塔罗牌 */
+  .tarot-cards-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tarot-cards-row.single { grid-template-columns: minmax(140px, 190px); justify-content: center; }
+  .tarot-slot { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .tarot-pos-label { font-size: 11.5px; font-weight: 700; color: var(--sub); }
+  .tarot-card {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 13px;
+    cursor: pointer;
+    perspective: 700px;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .tarot-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.52s cubic-bezier(0.22, 0.9, 0.3, 1);
+    transform-style: preserve-3d;
+  }
+  .tarot-card.revealed .tarot-inner { transform: rotateY(180deg); }
+  .tarot-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 13px;
+    border: 1.5px solid var(--tarot-gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .tarot-back {
+    background: linear-gradient(145deg, var(--tarot-back-1), var(--tarot-back-2));
+    color: var(--tarot-gold);
+    font-size: 20px;
+    gap: 6px;
+  }
+  .tarot-back-hint { font-size: 10px; opacity: 0.85; color: #e2e8f0; font-weight: 600; }
+  .tarot-front {
+    transform: rotateY(180deg);
+    background: var(--inset);
+    color: var(--text);
+    justify-content: space-between;
+  }
+  .tarot-front-art { font-size: 28px; line-height: 1; margin: 6px 0 4px; }
+  .tarot-front-art.rev { transform: rotate(180deg); }
+  .tarot-front-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+  .tarot-front-en { font-size: 9px; color: var(--sub); line-height: 1.2; }
+  .tarot-orient-tag {
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  }
+  .tarot-orient-tag.up { background: var(--yi-bg); color: var(--yi-text); }
+  .tarot-orient-tag.rev { background: var(--ji-bg); color: var(--ji-text); }
+  .tarot-result-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+  .tarot-result-card {
+    background: var(--inset); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px;
+  }
+  .tarot-history-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 190px; overflow-y: auto; }
+  .tarot-hist-row {
+    background: var(--inset); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 12px; line-height: 1.4;
+  }
+
+  /* 设置 Tab */
+  .settings-group {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px;
+  }
+  .settings-group-title { font-size: 12.5px; font-weight: 700; color: var(--sub); letter-spacing: 0.2px; margin-bottom: -2px; }
+  .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .setting-row.col { flex-direction: column; align-items: stretch; gap: 7px; }
   .setting-label { font-size: 14px; font-weight: 600; color: var(--text); }
   .setting-desc { font-size: 12px; color: var(--sub); line-height: 1.5; }
-  .seg-group {
-    display: inline-flex;
-    background: var(--inset);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 3px;
-    gap: 3px;
-  }
-  .seg-btn {
-    border: none;
-    background: transparent;
-    color: var(--sub);
-    font-size: 12.5px;
-    font-weight: 600;
-    padding: 6px 11px;
-    border-radius: 8px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
+  .seg-group { display: inline-flex; background: var(--inset); border: 1px solid var(--border); border-radius: 11px; padding: 3px; gap: 3px; }
+  .seg-btn { border: none; background: transparent; color: var(--sub); font-size: 12.5px; font-weight: 600; padding: 6px 11px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
   .seg-btn.active { background: var(--primary); color: #fff; }
-  .settings-input {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 12.5px;
-    outline: none;
-  }
+  .settings-input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12.5px; outline: none; }
   .settings-input:focus { border-color: var(--primary); }
   .settings-btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
   .settings-divider { height: 1px; background: var(--border); margin: 0 -2px; }
-  .all-notes-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    max-height: 240px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .all-note-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--inset);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 9px 11px;
-    cursor: pointer;
-  }
+  .all-notes-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .all-note-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; background: var(--inset); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; cursor: pointer; }
   .all-note-row:active { opacity: 0.8; }
   .all-note-date { font-size: 12px; font-weight: 700; color: var(--primary); white-space: nowrap; }
   .all-note-preview { font-size: 12.5px; color: var(--text); line-height: 1.4; flex: 1; min-width: 0; word-break: break-word; }
   .all-note-count { font-size: 11px; color: var(--sub); white-space: nowrap; }
 
-  /* 底部 4 Tab 导航栏 */
   .bottom-nav {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 0;
-    width: 100%;
-    max-width: 520px;
-    background: var(--nav-bg);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    padding: 6px 6px max(8px, env(safe-area-inset-bottom));
-    z-index: 15;
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px;
+    background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px max(8px, env(safe-area-inset-bottom)); z-index: 15;
   }
   .nav-item {
-    border: none;
-    background: none;
-    color: var(--sub);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 5px 0;
-    border-radius: 12px;
-    cursor: pointer;
-    font-size: 11px;
-    font-weight: 600;
-    transition: color 0.14s ease, background 0.14s ease;
+    border: none; background: none; color: var(--sub); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px; padding: 5px 0; border-radius: 12px;
+    cursor: pointer; font-size: 11px; font-weight: 600; transition: color 0.14s ease, background 0.14s ease;
   }
   .nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .nav-item.active { color: var(--primary); }
   .nav-item:active { background: var(--primary-soft); }
 
-  /* Toast 提示 */
   .toast {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    bottom: calc(74px + env(safe-area-inset-bottom));
-    background: rgba(24, 26, 32, 0.94);
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 600;
-    padding: 8px 14px;
-    border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    z-index: 50;
-    white-space: nowrap;
-    max-width: 90vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    position: fixed; left: 50%; transform: translateX(-50%) translateY(10px);
+    bottom: calc(74px + env(safe-area-inset-bottom)); background: rgba(24, 26, 32, 0.94); color: #fff;
+    font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); opacity: 0; pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease; z-index: 50;
+    white-space: nowrap; max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* 居中弹窗 */
   @keyframes centerModalIn {
     from { opacity: 0; transform: scale(0.94); }
     to { opacity: 1; transform: scale(1); }
   }
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.56);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 30;
-    padding: 18px;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56);
+    display: none; align-items: center; justify-content: center; z-index: 30; padding: 18px;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    width: 100%;
-    max-width: 360px;
-    background: var(--card);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
-    border: 1px solid var(--border);
+    width: 100%; max-width: 360px; background: var(--card); border-radius: 20px; padding: 18px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42); border: 1px solid var(--border);
     animation: centerModalIn 0.16s ease-out both;
   }
   .modal h3 { margin: 0 0 12px; font-size: 16px; }
   .picker-row { display: flex; gap: 10px; margin-bottom: 14px; }
-  .picker-row select {
-    flex: 1;
-    padding: 10px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 15px;
-  }
+  .picker-row select { flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; }
   .backup-textarea {
-    width: 100%;
-    min-height: 170px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 12px;
-    padding: 10px;
-    resize: vertical;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    margin-bottom: 12px;
-    outline: none;
-    user-select: text;
+    width: 100%; min-height: 170px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 12px; padding: 10px; resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 12px; outline: none; user-select: text;
   }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-  .modal-actions button {
-    border: none;
-    border-radius: 10px;
-    padding: 8px 15px;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
+  .modal-actions button { border: none; border-radius: 10px; padding: 8px 15px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
   .btn-cancel { background: var(--inset); color: var(--text); }
   .btn-ok { background: var(--primary); color: #fff; }
 
   .almanac-sheet {
-    width: 100%;
-    max-width: 440px;
-    max-height: 82vh;
-    background: var(--card);
-    border-radius: 22px;
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
+    width: 100%; max-width: 440px; max-height: 82vh; background: var(--card);
+    border-radius: 22px; border: 1px solid var(--border); display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
     animation: centerModalIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both;
   }
-  .sheet-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 13px 16px 10px;
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
+  .sheet-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
   .sheet-title-row { display: flex; align-items: center; gap: 8px; }
   .sheet-title { font-size: 17px; font-weight: 700; }
   .sheet-nav { display: flex; align-items: center; gap: 6px; }
   .sheet-icon-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--inset);
-    color: var(--text);
-    font-size: 16px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--inset); color: var(--text); font-size: 16px; display: grid; place-items: center; cursor: pointer;
   }
   .sheet-icon-btn:active { transform: scale(0.92); }
-  .sheet-body {
-    padding: 14px 15px 18px;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  .sheet-body { padding: 14px 15px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 12px; }
 </style>
 </head>
 <body>
@@ -939,13 +765,11 @@
       <button type="button" class="icon-btn" id="nextBtn" aria-label="下个月">›</button>
     </div>
   </div>
-
   <div class="card" id="calCard">
     <div class="weekdays" id="weekdays"></div>
     <div class="grid" id="grid"></div>
     <div class="swipe-hint">左右滑动切换月份 · 点击下方黄历看详情</div>
   </div>
-
   <div class="detail">
     <div class="detail-top">
       <div>
@@ -954,22 +778,14 @@
       </div>
       <div class="tag-stack" id="detailBadges"></div>
     </div>
-
     <div class="almanac" id="almanacCard" role="button" tabindex="0" aria-label="查看详细黄历">
       <div class="almanac-head">
         <div class="almanac-meta" id="almanacMeta"></div>
         <span class="almanac-more">详情 ›</span>
       </div>
-      <div class="almanac-row">
-        <span class="pill yi">宜</span>
-        <span id="almanacYi">-</span>
-      </div>
-      <div class="almanac-row">
-        <span class="pill ji">忌</span>
-        <span id="almanacJi">-</span>
-      </div>
+      <div class="almanac-row"><span class="pill yi">宜</span><span id="almanacYi">-</span></div>
+      <div class="almanac-row"><span class="pill ji">忌</span><span id="almanacJi">-</span></div>
     </div>
-
     <div class="notes">
       <div class="notes-head">
         <span>当天本地记事（仅保存在本机）</span>
@@ -1002,7 +818,7 @@
   </div>
 </section>
 
-<!-- Tab 3: 运势 -->
+<!-- Tab 3: 运势（v11：每日运势 / 紫微斗数 / 塔罗牌） -->
 <section class="tab-page" id="pageFortune">
   <div class="header">
     <div class="title-btn" style="cursor:default;">
@@ -1014,24 +830,126 @@
     </div>
   </div>
 
-  <div class="fortune-dirs" id="fortuneDirs"></div>
+  <div class="sub-tabs" id="fortuneSubTabs">
+    <button type="button" class="sub-tab-btn active" data-subtab="daily">每日运势</button>
+    <button type="button" class="sub-tab-btn" data-subtab="ziwei">紫微斗数</button>
+    <button type="button" class="sub-tab-btn" data-subtab="tarot">塔罗牌</button>
+  </div>
 
-  <div class="stick-card" id="stickCard"></div>
+  <!-- 子页 1: 每日运势 -->
+  <div class="fortune-pane active" id="paneFortuneDaily">
+    <div class="fortune-dirs" id="fortuneDirs"></div>
+    <div class="stick-card" id="stickCard"></div>
+    <div class="card pad" id="horoPageCard">
+      <div class="fortune-head">
+        <span class="fortune-title" id="horoPageTitle">星座运势</span>
+        <div class="fortune-head-right">
+          <span class="fortune-badge offline" id="horoPageSource">离线推演</span>
+          <button type="button" class="fortune-btn" id="openHoroModalBtn">弹窗详情</button>
+        </div>
+      </div>
+      <div class="fortune-actions" style="margin-top:10px;">
+        <select class="fortune-select" id="horoPageZodiacSel" aria-label="选择星座"></select>
+        <button type="button" class="fortune-btn" id="horoPageRefresh">↻ 刷新运势</button>
+      </div>
+      <div class="horo-period-tabs" id="horoPagePeriodTabs"></div>
+      <div class="horo-stack" id="horoPageBody"></div>
+    </div>
+  </div>
 
-  <div class="card pad" id="horoPageCard">
-    <div class="fortune-head">
-      <span class="fortune-title" id="horoPageTitle">星座运势</span>
-      <div class="fortune-head-right">
-        <span class="fortune-badge offline" id="horoPageSource">离线推演</span>
-        <button type="button" class="fortune-btn" id="openHoroModalBtn">弹窗详情</button>
+  <!-- 子页 2: 紫微斗数（全离线排盘） -->
+  <div class="fortune-pane" id="paneFortuneZiwei">
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title">生辰资料（仅保存在本机）</span>
+        <span class="fortune-badge">离线排盘</span>
+      </div>
+      <div class="zw-form-grid">
+        <div class="zw-field">
+          <label class="zw-label" for="zwName">称呼（可选）</label>
+          <input class="zw-input" type="text" id="zwName" placeholder="例如：本人">
+        </div>
+        <div class="zw-field">
+          <label class="zw-label" for="zwGender">性别</label>
+          <select class="zw-select" id="zwGender">
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+        <div class="zw-field">
+          <label class="zw-label" for="zwBirthDate">公历出生日期</label>
+          <input class="zw-input" type="date" id="zwBirthDate" value="1992-01-13">
+        </div>
+        <div class="zw-field">
+          <label class="zw-label" for="zwHour">出生时辰</label>
+          <select class="zw-select" id="zwHour"></select>
+        </div>
+        <div class="zw-field full">
+          <label class="zw-label" for="zwLeapRule">闰月处理规则</label>
+          <select class="zw-select" id="zwLeapRule">
+            <option value="half">十五日后作下月（通行）</option>
+            <option value="curr">闰月作本月</option>
+            <option value="next">闰月作下月</option>
+          </select>
+        </div>
+      </div>
+      <div class="fortune-actions">
+        <span class="fortune-sub">点击下方任意宫位查看详情</span>
+        <button type="button" class="fortune-btn primary" id="zwCalcBtn">保存并排盘</button>
       </div>
     </div>
-    <div class="fortune-actions" style="margin-top:10px;">
-      <select class="fortune-select" id="horoPageZodiacSel" aria-label="选择星座"></select>
-      <button type="button" class="fortune-btn" id="horoPageRefresh">↻ 刷新运势</button>
+
+    <div class="card pad" id="zwChartCard">
+      <div class="fortune-head">
+        <span class="fortune-title">紫微十二宫命盘</span>
+        <span class="fortune-badge" id="zwYearBadge">2026流年</span>
+      </div>
+      <div class="zw-grid" id="zwGrid"></div>
+      <div class="zw-sihua-row" id="zwSihuaRow"></div>
+      <div class="hl-note-small">注：采用通行三合派安星诀与四化表，仅供传统命理文化参考；不同流派在晚子时、闰月及戊/庚/壬/癸干四化上略有差异。</div>
     </div>
-    <div class="horo-period-tabs" id="horoPagePeriodTabs"></div>
-    <div class="horo-stack" id="horoPageBody"></div>
+  </div>
+
+  <!-- 子页 3: 塔罗牌（全离线 78 张韦特塔罗） -->
+  <div class="fortune-pane" id="paneFortuneTarot">
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title">塔罗占卜 · 78 张全牌库</span>
+        <span class="fortune-badge">全离线</span>
+      </div>
+      <div class="zw-form-grid">
+        <div class="zw-field full">
+          <label class="zw-label" for="tarotSpreadSel">选择牌阵</label>
+          <select class="zw-select" id="tarotSpreadSel"></select>
+        </div>
+        <div class="zw-field full">
+          <label class="zw-label" for="tarotQuestion">心中默念的问题（可选）</label>
+          <input class="zw-input" type="text" id="tarotQuestion" placeholder="例如：近期某件事该如何推进？">
+        </div>
+      </div>
+      <div class="fortune-sub" id="tarotSpreadDesc" style="margin-top:8px;"></div>
+      <div class="fortune-actions">
+        <button type="button" class="fortune-btn" id="tarotRevealAllBtn">全部翻牌</button>
+        <button type="button" class="fortune-btn primary" id="tarotDrawBtn">洗牌抽牌</button>
+      </div>
+    </div>
+
+    <div class="card pad" id="tarotResultCard">
+      <div class="fortune-head">
+        <span class="fortune-title" id="tarotResultTitle">点击牌面翻转揭晓</span>
+        <span class="fortune-badge offline" id="tarotOrientBadge">待翻牌</span>
+      </div>
+      <div class="tarot-cards-row" id="tarotCardsRow"></div>
+      <div class="tarot-result-list" id="tarotResultList"></div>
+    </div>
+
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title">最近抽牌记录（本机保存）</span>
+        <button type="button" class="fortune-btn" id="tarotClearHistBtn">清空记录</button>
+      </div>
+      <div class="tarot-history-list" id="tarotHistoryList"></div>
+    </div>
   </div>
 </section>
 
@@ -1039,7 +957,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v10.0</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v11.0</span>
   </div>
 
   <div class="settings-group">
@@ -1118,7 +1036,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v10.0 · 4 Tab 布局（日历 / 黄历 / 运势 / 设置）。记事、偏好与缓存均保存在本机，升级覆盖安装保留原数据。
+      个人万年历 v11.0 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -1164,9 +1082,7 @@
 <div class="modal-backdrop" id="almanacModal">
   <div class="almanac-sheet">
     <div class="sheet-header">
-      <div class="sheet-title-row">
-        <span class="sheet-title">详细黄历</span>
-      </div>
+      <div class="sheet-title-row"><span class="sheet-title">详细黄历</span></div>
       <div class="sheet-nav">
         <button type="button" class="sheet-icon-btn" id="hlPrevDay" aria-label="前一天">‹</button>
         <button type="button" class="sheet-icon-btn" id="hlNextDay" aria-label="后一天">›</button>
@@ -1181,15 +1097,26 @@
 <div class="modal-backdrop" id="horoscopeModal">
   <div class="almanac-sheet">
     <div class="sheet-header">
-      <div class="sheet-title-row">
-        <span class="sheet-title" id="horoModalTitle">星座运势详解</span>
-      </div>
+      <div class="sheet-title-row"><span class="sheet-title" id="horoModalTitle">星座运势详解</span></div>
       <div class="sheet-nav">
         <button type="button" class="sheet-icon-btn" id="horoModalRefresh" aria-label="刷新运势" title="刷新">↻</button>
         <button type="button" class="sheet-icon-btn" id="closeHoroscope" aria-label="关闭">×</button>
       </div>
     </div>
     <div class="sheet-body" id="horoscopeDetailBody"></div>
+  </div>
+</div>
+
+<!-- 紫微宫位详解居中弹窗 -->
+<div class="modal-backdrop" id="ziweiModal">
+  <div class="almanac-sheet">
+    <div class="sheet-header">
+      <div class="sheet-title-row"><span class="sheet-title" id="zwModalTitle">宫位详解</span></div>
+      <div class="sheet-nav">
+        <button type="button" class="sheet-icon-btn" id="closeZiweiModal" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="sheet-body" id="zwModalBody"></div>
   </div>
 </div>
 
@@ -1206,6 +1133,8 @@
   </div>
 </div>
 
+<script src="ziwei_engine.js"></script>
+<script src="tarot_engine.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -1422,62 +1351,32 @@
 
   // 2. 马来西亚公共假期 (2026 官方 / 2027 预估)
   const MY_HOLIDAYS = {
-    '2026-02-01': '大宝森节',
-    '2026-02-17': '农历新年',
-    '2026-02-18': '农历新年(次日)',
-    '2026-02-19': '斋戒月首日',
-    '2026-03-21': '开斋节',
-    '2026-03-22': '开斋节(次日)',
-    '2026-03-23': '柔佛苏丹诞辰',
-    '2026-05-01': '劳动节',
-    '2026-05-27': '哈芝节',
-    '2026-05-31': '卫塞节',
-    '2026-06-01': '国家元首诞辰',
-    '2026-06-17': '回历新年',
-    '2026-07-21': '已故柔佛苏丹忌日',
-    '2026-08-25': '先知诞辰',
-    '2026-08-31': '国庆日',
-    '2026-09-16': '马来西亚日',
-    '2026-11-08': '屠妖节',
-    '2026-12-25': '圣诞节',
-    '2027-01-22': '大宝森节',
-    '2027-02-06': '农历新年',
-    '2027-02-07': '农历新年(次日)',
-    '2027-02-08': '斋戒月首日',
-    '2027-03-10': '开斋节',
-    '2027-03-11': '开斋节(次日)',
-    '2027-03-23': '柔佛苏丹诞辰',
-    '2027-05-01': '劳动节',
-    '2027-05-17': '哈芝节',
-    '2027-05-20': '卫塞节',
-    '2027-06-06': '回历新年',
-    '2027-06-07': '国家元首诞辰',
-    '2027-07-11': '已故柔佛苏丹忌日',
-    '2027-08-15': '先知诞辰',
-    '2027-08-31': '国庆日',
-    '2027-09-16': '马来西亚日',
-    '2027-10-28': '屠妖节(预估)',
-    '2027-12-25': '圣诞节'
+    '2026-02-01': '大宝森节', '2026-02-17': '农历新年', '2026-02-18': '农历新年(次日)',
+    '2026-02-19': '斋戒月首日', '2026-03-21': '开斋节', '2026-03-22': '开斋节(次日)',
+    '2026-03-23': '柔佛苏丹诞辰', '2026-05-01': '劳动节', '2026-05-27': '哈芝节',
+    '2026-05-31': '卫塞节', '2026-06-01': '国家元首诞辰', '2026-06-17': '回历新年',
+    '2026-07-21': '已故柔佛苏丹忌日', '2026-08-25': '先知诞辰', '2026-08-31': '国庆日',
+    '2026-09-16': '马来西亚日', '2026-11-08': '屠妖节', '2026-12-25': '圣诞节',
+    '2027-01-22': '大宝森节', '2027-02-06': '农历新年', '2027-02-07': '农历新年(次日)',
+    '2027-02-08': '斋戒月首日', '2027-03-10': '开斋节', '2027-03-11': '开斋节(次日)',
+    '2027-03-23': '柔佛苏丹诞辰', '2027-05-01': '劳动节', '2027-05-17': '哈芝节',
+    '2027-05-20': '卫塞节', '2027-06-06': '回历新年', '2027-06-07': '国家元首诞辰',
+    '2027-07-11': '已故柔佛苏丹忌日', '2027-08-15': '先知诞辰', '2027-08-31': '国庆日',
+    '2027-09-16': '马来西亚日', '2027-10-28': '屠妖节(预估)', '2027-12-25': '圣诞节'
   };
 
   // 3. 二十四节气
   const SOLAR_TERMS = [
-    '小寒','大寒','立春','雨水','惊蛰','春分',
-    '清明','谷雨','立夏','小满','芒种','夏至',
-    '小暑','大暑','立秋','处暑','白露','秋分',
-    '寒露','霜降','立冬','小雪','大雪','冬至'
+    '小寒','大寒','立春','雨水','惊蛰','春分','清明','谷雨','立夏','小满','芒种','夏至',
+    '小暑','大暑','立秋','处暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至'
   ];
   const ST_C_20 = [
-    6.11,20.84,4.6295,19.4599,6.3826,21.4155,
-    5.59,20.888,6.318,21.86,6.5,22.2,
-    7.928,23.65,8.35,23.95,8.44,23.822,
-    9.098,24.218,8.218,23.08,7.9,22.6
+    6.11,20.84,4.6295,19.4599,6.3826,21.4155,5.59,20.888,6.318,21.86,6.5,22.2,
+    7.928,23.65,8.35,23.95,8.44,23.822,9.098,24.218,8.218,23.08,7.9,22.6
   ];
   const ST_C_21 = [
-    5.4055,20.12,3.87,18.73,5.63,20.646,
-    4.81,20.1,5.52,21.04,5.678,21.37,
-    7.108,22.83,7.5,23.13,7.646,23.042,
-    8.318,23.438,7.438,22.36,7.18,21.94
+    5.4055,20.12,3.87,18.73,5.63,20.646,4.81,20.1,5.52,21.04,5.678,21.37,
+    7.108,22.83,7.5,23.13,7.646,23.042,8.318,23.438,7.438,22.36,7.18,21.94
   ];
   const termCache = {};
   const termListCache = {};
@@ -1513,9 +1412,7 @@
     getSolarTermsForYear(yr + 1);
     const all = [].concat(termListCache[yr - 1], termListCache[yr], termListCache[yr + 1]);
     const currTs = Date.UTC(yr, date.getMonth(), date.getDate());
-    let prev = null;
-    let next = null;
-    let curJie = null;
+    let prev = null, next = null, curJie = null;
     for (const t of all) {
       const tTs = Date.UTC(t.date.getFullYear(), t.date.getMonth(), t.date.getDate());
       if (tTs <= currTs) {
@@ -1541,11 +1438,9 @@
   const JIANCHU = ['建','除','满','平','定','执','破','危','成','收','开','闭'];
   const SHA_DIR = ['南','东','北','西','南','东','北','西','南','东','北','西'];
   const NAYIN_30 = [
-    '海中金','炉中火','大林木','路旁土','剑锋金','山头火',
-    '涧下水','城头土','白蜡金','杨柳木','泉中水','屋上土',
-    '霹雳火','松柏木','长流水','沙中金','山下火','平地木',
-    '壁上土','金箔金','覆灯火','天河水','大驿土','钗钏金',
-    '桑柘木','大溪水','沙中土','天上火','石榴木','大海水'
+    '海中金','炉中火','大林木','路旁土','剑锋金','山头火','涧下水','城头土','白蜡金','杨柳木',
+    '泉中水','屋上土','霹雳火','松柏木','长流水','沙中金','山下火','平地木','壁上土','金箔金',
+    '覆灯火','天河水','大驿土','钗钏金','桑柘木','大溪水','沙中土','天上火','石榴木','大海水'
   ];
   const ALMANAC_MAP = {
     '建': { yi: '出行 纳财 祈福 求嗣 祭祀', ji: '动土 开仓 破土 嫁娶', desc: '建日为一月之始，气势初起，适合出行、寻机与祈福，不宜开张营业或破土动工。' },
@@ -1568,10 +1463,9 @@
     { name: '玄武', good: false }, { name: '司命', good: true }, { name: '勾陈', good: false }
   ];
   const QINGLONG_START = [8, 10, 0, 2, 4, 6, 8, 10, 0, 2, 4, 6];
-  // 统一依据《玉匣记》日干口诀（吉神方位唯一数据源）
   const CAI_SHEN = ['东北','东北','西南','西南','正北','正北','正东','正东','正南','正南'];
-  const XI_SHEN  = ['东北','西北','西南','正南','东南','东北','西北','西南','正南','东南'];
-  const FU_SHEN  = ['正北','西南','西北','东南','东北','正北','西南','西北','东南','东北'];
+  const XI_SHEN = ['东北','西北','西南','正南','东南','东北','西北','西南','正南','东南'];
+  const FU_SHEN = ['正北','西南','西北','东南','东北','正北','西南','西北','东南','东北'];
   const PENGZU_STEM = [
     '甲不开仓，财物耗散','乙不栽植，千株不长','丙不修灶，必见灾殃','丁不剃头，头必生疮','戊不受田，田主不祥',
     '己不破券，二比并亡','庚不经络，织机虚张','辛不合酱，主人不尝','壬不汲水，更难提防','癸不词讼，理弱敌强'
@@ -1584,9 +1478,8 @@
   const WUHU_START = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0];
   const WUSHU_START = [0, 2, 4, 6, 8, 0, 2, 4, 6, 8];
   const HOUR_RANGES = [
-    '23:00-00:59','01:00-02:59','03:00-04:59','05:00-06:59',
-    '07:00-08:59','09:00-10:59','11:00-12:59','13:00-14:59',
-    '15:00-16:59','17:00-18:59','19:00-20:59','21:00-22:59'
+    '23:00-00:59','01:00-02:59','03:00-04:59','05:00-06:59','07:00-08:59','09:00-10:59',
+    '11:00-12:59','13:00-14:59','15:00-16:59','17:00-18:59','19:00-20:59','21:00-22:59'
   ];
 
   function getAlmanac(date) {
@@ -1597,7 +1490,6 @@
     const yearGZ = `${STEMS[yStemIdx]}${BRANCHES[yBranchIdx]}`;
     const yearZodiac = ZODIAC[yBranchIdx];
     const yearNayin = NAYIN_30[Math.floor(yIdx / 2)];
-
     const mBranchIdx = termCtx.monthBranchIdx;
     const mOffsetFromYin = (mBranchIdx - 2 + 12) % 12;
     const mStemIdx = (WUHU_START[yStemIdx] + mOffsetFromYin) % 10;
@@ -1693,8 +1585,7 @@
     const dayText = LUNAR_DAYS[dayNum] || `${dayNum}`;
 
     return {
-      yearName, zodiac, monthText, mNum, dayNum, dayText,
-      solarTerm,
+      yearName, zodiac, monthText, mNum, dayNum, dayText, solarTerm,
       festival: lFest || sFest,
       subText: lFest || sFest || solarTerm || (dayNum === 1 ? monthText : dayText),
       isSolarTerm: Boolean(solarTerm && !lFest && !sFest),
@@ -1702,7 +1593,7 @@
     };
   }
 
-  // Storage keys（与 v9 完全一致，确保升级不丢数据）
+  // Storage keys（保留 v9/v10 全部 key + 新增 v11 紫微/塔罗 key）
   const NOTES_KEY = 'mi_cal_lite_notes_v1';
   const WEEK_KEY = 'mi_cal_lite_week_start';
   const REGION_KEY = 'mi_cal_lite_region';
@@ -1713,27 +1604,24 @@
   const HOROSCOPE_PREF_KEY = 'mi_cal_v8_zodiac_slug';
   const HOROSCOPE_CACHE_KEY = 'mi_cal_v9_horoscope_cache';
   const STICK_OVERRIDE_KEY = 'mi_cal_v8_stick_override';
+  const ZIWEI_PROFILE_KEY = 'mi_cal_v11_ziwei_profile';
+  const TAROT_STATE_KEY = 'mi_cal_v11_tarot_state';
+  const TAROT_HISTORY_KEY = 'mi_cal_v11_tarot_history';
 
   let notes = {};
   try { notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}') || {}; } catch (_) { notes = {}; }
 
   const bridge = window.AndroidBridge || null;
   let savedWeekStart = localStorage.getItem(WEEK_KEY);
-  if (savedWeekStart === null && bridge && bridge.getWeekStart) {
-    savedWeekStart = String(bridge.getWeekStart());
-  }
+  if (savedWeekStart === null && bridge && bridge.getWeekStart) savedWeekStart = String(bridge.getWeekStart());
   let weekStart = Number(savedWeekStart ?? 1) === 0 ? 0 : 1;
 
   let savedRegion = localStorage.getItem(REGION_KEY);
-  if (!savedRegion && bridge && bridge.getRegionMode) {
-    savedRegion = bridge.getRegionMode();
-  }
+  if (!savedRegion && bridge && bridge.getRegionMode) savedRegion = bridge.getRegionMode();
   let region = (savedRegion === 'my' || savedRegion === 'cn' || savedRegion === 'both') ? savedRegion : 'both';
 
   let savedTheme = localStorage.getItem(THEME_KEY);
-  if (!savedTheme && bridge && bridge.getThemeMode) {
-    savedTheme = bridge.getThemeMode();
-  }
+  if (!savedTheme && bridge && bridge.getThemeMode) savedTheme = bridge.getThemeMode();
   let theme = (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'auto') ? savedTheme : 'auto';
 
   function syncPrefsToBridge() {
@@ -1749,9 +1637,11 @@
   let viewMonth = today.getMonth();
   let selectedDate = new Date(today);
   let activeTab = 'calendar';
+  let activeFortuneSubtab = 'daily';
   let activeHoroPeriod = 'today';
   let allNotesExpanded = false;
   let backupMode = 'export';
+  let lastZiweiChart = null;
 
   // Tab 切换
   function switchTab(tab) {
@@ -1764,14 +1654,33 @@
     if (tab === 'almanac') renderAlmanacPage();
     if (tab === 'fortune') {
       renderFortunePage();
-      const savedSlug = localStorage.getItem(HOROSCOPE_PREF_KEY) || 'aquarius';
-      fetchHoroscopeIfNeeded(savedSlug, activeHoroPeriod, false);
+      if (activeFortuneSubtab === 'daily') {
+        const savedSlug = localStorage.getItem(HOROSCOPE_PREF_KEY) || 'capricorn';
+        fetchHoroscopeIfNeeded(savedSlug, activeHoroPeriod, false);
+      }
     }
     if (tab === 'settings') renderSettingsPage();
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('.nav-item').forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  function switchFortuneSubtab(sub) {
+    if (!['daily', 'ziwei', 'tarot'].includes(sub)) sub = 'daily';
+    activeFortuneSubtab = sub;
+    document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.subtab === sub);
+    });
+    const paneMap = { daily: 'paneFortuneDaily', ziwei: 'paneFortuneZiwei', tarot: 'paneFortuneTarot' };
+    document.querySelectorAll('.fortune-pane').forEach(p => p.classList.remove('active'));
+    $(paneMap[sub]).classList.add('active');
+    if (sub === 'ziwei') renderZiweiChart(false);
+    if (sub === 'tarot') renderTarotSection();
+    if (sub === 'daily') fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
+  }
+  document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
   });
 
   // Theme & Controls
@@ -1840,12 +1749,8 @@
 
       const cell = document.createElement('div');
       cell.className = 'cell' +
-        (isOther ? ' other' : '') +
-        (isToday ? ' today' : '') +
-        (isSelected ? ' selected' : '') +
-        (isWeekend ? ' weekend' : '') +
-        (info.isSolarTerm ? ' solar-term' : '') +
-        (info.isFestival ? ' festival' : '');
+        (isOther ? ' other' : '') + (isToday ? ' today' : '') + (isSelected ? ' selected' : '') +
+        (isWeekend ? ' weekend' : '') + (info.isSolarTerm ? ' solar-term' : '') + (info.isFestival ? ' festival' : '');
 
       cell.innerHTML =
         badgeHtml +
@@ -1911,7 +1816,6 @@
     });
   }
 
-  // 公用黄历详情 HTML 生成器（黄历 Tab 与居中弹窗复用）
   function buildAlmanacHtml(dateObj) {
     const key = fmtKey(dateObj);
     const info = getLunarInfo(dateObj);
@@ -1929,7 +1833,6 @@
 
     const yiChips = al.yi.split(/\s+/).map(x => `<span class="hl-chip yi">${escapeHtml(x)}</span>`).join('');
     const jiChips = al.ji.split(/\s+/).map(x => `<span class="hl-chip ji">${escapeHtml(x)}</span>`).join('');
-
     const isTodaySelected = key === fmtKey(today);
     const curHour = new Date().getHours();
     const curHourIdx = Math.floor(((curHour + 1) % 24) / 2);
@@ -1956,20 +1859,17 @@
         <div class="hl-greg">${dateObj.getFullYear()}年${dateObj.getMonth() + 1}月${dateObj.getDate()}日 星期${WEEK_NAMES[dateObj.getDay()]}${extras ? ' · ' + escapeHtml(extras) : ''}</div>
         ${termLine ? `<div class="hl-term">${escapeHtml(termLine)}</div>` : ''}
       </div>
-
       <div class="hl-pillars">
         <div class="hl-box"><div class="k">年柱</div><div class="v">${al.yearGZ}年</div><div class="s">属${al.yearZodiac} · ${al.yearNayin}</div></div>
         <div class="hl-box"><div class="k">月柱</div><div class="v">${al.monthGZ}月</div><div class="s">按节气定月令</div></div>
         <div class="hl-box"><div class="k">日柱</div><div class="v">${al.dayGZ}</div><div class="s">${al.dayNayin}</div></div>
       </div>
-
       <div class="hl-section">
         <div class="hl-sec-title"><span>每日宜忌</span><span>建除：${al.jcName}</span></div>
         <div class="almanac-row" style="margin-bottom:8px;"><span class="pill yi">宜</span><div class="hl-chip-group">${yiChips}</div></div>
         <div class="almanac-row"><span class="pill ji">忌</span><div class="hl-chip-group">${jiChips}</div></div>
         <div class="hl-meaning">${escapeHtml(al.jcDesc)}</div>
       </div>
-
       <div class="hl-section">
         <div class="hl-sec-title"><span>择日概要</span></div>
         <div class="hl-kv-grid">
@@ -1979,7 +1879,6 @@
           <div class="hl-kv"><div class="k">今日吉时</div><div class="v">${goodCount} 个吉时</div><div class="s">见下方十二时辰明细</div></div>
         </div>
       </div>
-
       <div class="hl-section">
         <div class="hl-sec-title"><span>吉神方位</span></div>
         <div class="hl-gods">
@@ -1989,7 +1888,6 @@
         </div>
         <div class="hl-note-small">按传统《玉匣记》日干口诀推算，供民俗参考。</div>
       </div>
-
       <div class="hl-section">
         <div class="hl-sec-title"><span>彭祖百忌</span></div>
         <div class="hl-pengzu">
@@ -1997,7 +1895,6 @@
           <div class="hl-pengzu-item"><b>${al.dayBranch}日：</b>${al.pengzuBranch}</div>
         </div>
       </div>
-
       <div class="hl-section">
         <div class="hl-sec-title"><span>十二时辰吉凶</span><span>黄道吉 · 黑道凶</span></div>
         <div class="hl-hours-grid">${hoursHtml}</div>
@@ -2010,18 +1907,9 @@
     $('almanacPageBody').innerHTML = buildAlmanacHtml(selectedDate);
     updateTodayHighlights();
   }
-
-  function renderAlmanacModal() {
-    $('almanacDetailBody').innerHTML = buildAlmanacHtml(selectedDate);
-  }
-
-  function openAlmanacModal() {
-    renderAlmanacModal();
-    $('almanacModal').classList.add('open');
-  }
-  function closeAlmanacModal() {
-    $('almanacModal').classList.remove('open');
-  }
+  function renderAlmanacModal() { $('almanacDetailBody').innerHTML = buildAlmanacHtml(selectedDate); }
+  function openAlmanacModal() { renderAlmanacModal(); $('almanacModal').classList.add('open'); }
+  function closeAlmanacModal() { $('almanacModal').classList.remove('open'); }
 
   function shiftSelectedDay(delta) {
     const next = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + delta);
@@ -2032,7 +1920,6 @@
     if ($('almanacModal').classList.contains('open')) renderAlmanacModal();
     ensureYearSynced(viewYear);
   }
-
   function jumpToToday() {
     viewYear = today.getFullYear();
     viewMonth = today.getMonth();
@@ -2041,9 +1928,7 @@
   }
 
   $('almanacCard').addEventListener('click', openAlmanacModal);
-  $('almanacCard').addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlmanacModal(); }
-  });
+  $('almanacCard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlmanacModal(); } });
   $('closeAlmanac').addEventListener('click', closeAlmanacModal);
   $('hlPrevDay').addEventListener('click', () => shiftSelectedDay(-1));
   $('hlNextDay').addEventListener('click', () => shiftSelectedDay(1));
@@ -2078,38 +1963,23 @@
   const FORTUNE_LEVELS = ['上上签', '上签', '中吉', '中平', '下签'];
   const FORTUNE_THEMES = ['破晓','顺风','清泉','明镜','登高','稳步','守拙','待时','聚财','和合','蓄势','开泰','静心','得助','远行','收成','定力','转机','圆融','自省'];
   const FORTUNE_POEMS = [
-    '晨光初透云渐开，且把心灯照远台。',
-    '顺水扬帆勿急催，风轻浪稳自有回。',
-    '山泉出涧终成海，一点清明百事通。',
-    '心如明镜尘不染，静观事理自然清。',
-    '拾级登高眼界阔，踏实一步胜千言。',
-    '不求一日万里行，但愿日日有精进。',
-    '藏锋守拙非无策，厚积薄发自见功。',
-    '花开自有当令日，静候东风莫焦虑。',
-    '勤理账目守本心，细水长流财渐丰。',
-    '和气生财事易成，退一步时路更宽。',
-    '潜心蓄力待时动，风起之日势如虹。',
-    '冬尽春来万物苏，旧结既解新局开。',
-    '浮躁退却见真意，半盏清茶定乾坤。',
-    '独行固然省纷扰，虚心求助得良援。',
-    '山川千里脚下起，备足干粮再启程。',
-    '春种夏耘秋方熟，用心经营必有获。',
-    '风吹竹动根不摇，定力在心乱不生。',
-    '山重水复疑无路，转念之间见新天。',
-    '方寸之间留余地，刚柔相济最久长。',
-    '三省吾身明得失，去芜存菁步更轻。'
+    '晨光初透云渐开，且把心灯照远台。', '顺水扬帆勿急催，风轻浪稳自有回。',
+    '山泉出涧终成海，一点清明百事通。', '心如明镜尘不染，静观事理自然清。',
+    '拾级登高眼界阔，踏实一步胜千言。', '不求一日万里行，但愿日日有精进。',
+    '藏锋守拙非无策，厚积薄发自见功。', '花开自有当令日，静候东风莫焦虑。',
+    '勤理账目守本心，细水长流财渐丰。', '和气生财事易成，退一步时路更宽。',
+    '潜心蓄力待时动，风起之日势如虹。', '冬尽春来万物苏，旧结既解新局开。',
+    '浮躁退却见真意，半盏清茶定乾坤。', '独行固然省纷扰，虚心求助得良援。',
+    '山川千里脚下起，备足干粮再启程。', '春种夏耘秋方熟，用心经营必有获。',
+    '风吹竹动根不摇，定力在心乱不生。', '山重水复疑无路，转念之间见新天。',
+    '方寸之间留余地，刚柔相济最久长。', '三省吾身明得失，去芜存菁步更轻。'
   ];
   const FORTUNE_ADVICE = [
-    '先完成最核心的一件事，其余顺其自然。',
-    '适合沟通对账与整理清单，忌临时大幅改方案。',
-    '保持作息与节奏，小步推进比盲目加速更稳。',
-    '注意核对细节与凭证，稳中求进即可。',
-    '留出放空时间，灵感往往在暂停时出现。',
-    '遇事先问轻重缓急，避免被琐事分散注意力。',
-    '今日宜做减法，清理悬而未决的小任务。',
-    '重要决策不妨多睡一晚再拍板，更不易出错。',
-    '适度回馈身边帮过你的人，善缘会越走越宽。',
-    '把大目标拆成当天能完成的小步骤，成就感更强。'
+    '先完成最核心的一件事，其余顺其自然。', '适合沟通对账与整理清单，忌临时大幅改方案。',
+    '保持作息与节奏，小步推进比盲目加速更稳。', '注意核对细节与凭证，稳中求进即可。',
+    '留出放空时间，灵感往往在暂停时出现。', '遇事先问轻重缓急，避免被琐事分散注意力。',
+    '今日宜做减法，清理悬而未决的小任务。', '重要决策不妨多睡一晚再拍板，更不易出错。',
+    '适度回馈身边帮过你的人，善缘会越走越宽。', '把大目标拆成当天能完成的小步骤，成就感更强。'
   ];
 
   function hashSeed(str) {
@@ -2159,7 +2029,7 @@
     return '★'.repeat(clamped) + '☆'.repeat(5 - clamped);
   }
   function normalizeHoroscopeApiData(d, slug, period) {
-    const signObj = ZODIAC_SIGNS.find(z => z.slug === slug) || ZODIAC_SIGNS[10];
+    const signObj = ZODIAC_SIGNS.find(z => z.slug === slug) || ZODIAC_SIGNS[9];
     const pObj = HORO_PERIODS.find(p => p.id === period) || HORO_PERIODS[0];
     const fScores = (d && typeof d.fortune === 'object' && d.fortune) ? d.fortune : {};
     const fIdx = (d && typeof d.index === 'object' && d.index) ? d.index : {};
@@ -2181,20 +2051,14 @@
     const lucky = normalizeLucky(d.luckycolor, d.luckynumber);
     const todo = (d && typeof d.todo === 'object' && d.todo) ? d.todo : {};
     return {
-      name: signObj.name,
-      slug: signObj.slug,
-      period,
-      periodLabel: pObj.full,
+      name: signObj.name, slug: signObj.slug, period, periodLabel: pObj.full,
       timeLabel: typeof d.time === 'string' ? d.time.trim() : '',
       source: '在线接口',
       shortComment: typeof d.shortcomment === 'string' ? d.shortcomment.trim() : '',
-      luckyColor: lucky.color,
-      luckyNumber: lucky.num,
+      luckyColor: lucky.color, luckyNumber: lucky.num,
       luckyConstellation: typeof d.luckyconstellation === 'string' ? d.luckyconstellation.trim() : '',
-      yi: stripTodoPrefix(todo.yi, '宜'),
-      ji: stripTodoPrefix(todo.ji, '忌'),
-      dims,
-      summary: texts.all || (typeof d.shortcomment === 'string' ? d.shortcomment.trim() : '') || '点击刷新获取最新解读'
+      yi: stripTodoPrefix(todo.yi, '宜'), ji: stripTodoPrefix(todo.ji, '忌'),
+      dims, summary: texts.all || (typeof d.shortcomment === 'string' ? d.shortcomment.trim() : '') || '点击刷新获取最新解读'
     };
   }
   function getDailyStick(dateKey, customIdx) {
@@ -2210,7 +2074,7 @@
   }
   function buildOfflineHoroscope(slug, refKey, period) {
     const p = period || 'today';
-    const signObj = ZODIAC_SIGNS.find(z => z.slug === slug) || ZODIAC_SIGNS[10];
+    const signObj = ZODIAC_SIGNS.find(z => z.slug === slug) || ZODIAC_SIGNS[9];
     const pObj = HORO_PERIODS.find(x => x.id === p) || HORO_PERIODS[0];
     const seed = hashSeed(`horo:${p}:${slug}:${refKey}`);
     const colors = ['曜石黑', '深海蓝', '琥珀金', '松石绿', '象牙白'];
@@ -2221,16 +2085,12 @@
     const moneyPool = ['开支宜以实用为主，购买前多比价并留出余地。', '适合对账与整理账单，控制非必要支出。', '财务节奏保持平稳，大额决策建议多思考一天。'];
     const healthPool = ['留意肩颈放松与饮水节奏，久坐记得起身活动。', '饮食清淡规律，避免太晚摄入咖啡因或夜宵。', '保障睡眠质量，适度散步有助舒缓压力。'];
     const pcts = {
-      all: 66 + (seed % 26),
-      love: 60 + ((seed >>> 3) % 32),
-      work: 64 + ((seed >>> 6) % 28),
-      money: 58 + ((seed >>> 9) % 34),
-      health: 68 + ((seed >>> 12) % 26)
+      all: 66 + (seed % 26), love: 60 + ((seed >>> 3) % 32),
+      work: 64 + ((seed >>> 6) % 28), money: 58 + ((seed >>> 9) % 34), health: 68 + ((seed >>> 12) % 26)
     };
     const allTxt = `${FORTUNE_ADVICE[seed % FORTUNE_ADVICE.length]} 当前为本地离线推演参考，联网后点击刷新可获取完整在线解读。`;
     const txtMap = {
-      all: allTxt,
-      love: lovePool[seed % lovePool.length],
+      all: allTxt, love: lovePool[seed % lovePool.length],
       work: workPool[(seed >>> 2) % workPool.length],
       money: moneyPool[(seed >>> 4) % moneyPool.length],
       health: healthPool[(seed >>> 5) % healthPool.length]
@@ -2245,11 +2105,9 @@
       name: signObj.name, slug: signObj.slug, period: p, periodLabel: pObj.full,
       timeLabel: refKey, source: '离线推演',
       shortComment: shortList[seed % shortList.length],
-      luckyColor: colors[seed % colors.length],
-      luckyNumber: String((seed % 9) + 1),
+      luckyColor: colors[seed % colors.length], luckyNumber: String((seed % 9) + 1),
       luckyConstellation: ZODIAC_SIGNS[(seed + 3) % 12].name,
-      yi: yiPool[seed % yiPool.length],
-      ji: jiPool[(seed >>> 1) % jiPool.length],
+      yi: yiPool[seed % yiPool.length], ji: jiPool[(seed >>> 1) % jiPool.length],
       dims, summary: allTxt
     };
   }
@@ -2267,17 +2125,13 @@
     }
     const cacheKey = getPeriodCacheKey(slug, period, today);
     const cached = cache[cacheKey];
-    if (cached && cached.source === '在线接口' && Array.isArray(cached.dims)) {
-      return cached;
-    }
+    if (cached && cached.source === '在线接口' && Array.isArray(cached.dims)) return cached;
     const refKey = period === 'today' ? fmtKey(today)
       : (period === 'week' ? getIsoWeekKey(today)
       : (period === 'month' ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}` : `${today.getFullYear()}`));
     return buildOfflineHoroscope(slug, refKey, period);
   }
-  function getZodiacSlug() {
-    return localStorage.getItem(HOROSCOPE_PREF_KEY) || 'aquarius';
-  }
+  function getZodiacSlug() { return localStorage.getItem(HOROSCOPE_PREF_KEY) || 'capricorn'; }
   function setZodiacSlug(slug) {
     localStorage.setItem(HOROSCOPE_PREF_KEY, slug);
     const pSel = $('horoPageZodiacSel'); if (pSel) pSel.value = slug;
@@ -2296,8 +2150,7 @@
     if (data.luckyNumber) luckyItems.push({ label: '幸运数字', val: data.luckyNumber });
     if (data.luckyConstellation) luckyItems.push({ label: '速配星座', val: data.luckyConstellation });
 
-    const dimsWithScore = (data.dims || []).filter(d => d.pct != null || d.star > 0);
-    const dimsBarsHtml = dimsWithScore.map(d => {
+    const dimsBarsHtml = (data.dims || []).filter(d => d.pct != null || d.star > 0).map(d => {
       const pct = d.pct != null ? d.pct : Math.min(100, d.star * 20);
       return `<div class="horo-dim-row">
         <span class="horo-dim-name">${escapeHtml(d.label)}</span>
@@ -2320,8 +2173,7 @@
       ? `<div class="horo-text-card"><div class="horo-todo-row">` +
         (cleanYi ? `<div class="horo-todo-item"><span class="pill yi">宜</span><span>${escapeHtml(cleanYi)}</span></div>` : '') +
         (cleanJi ? `<div class="horo-todo-item"><span class="pill ji">忌</span><span>${escapeHtml(cleanJi)}</span></div>` : '') +
-        `</div></div>`
-      : '';
+        `</div></div>` : '';
 
     return `
       <div class="hl-hero">
@@ -2342,13 +2194,11 @@
     const al = getAlmanac(selectedDate);
     $('fortunePageDatePill').textContent = `${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日`;
 
-    // 吉神方位统一来自 getAlmanac()（修复 v9 财神/福神冲突）
     $('fortuneDirs').innerHTML =
       `<span class="fortune-dir-chip">财神<b>${escapeHtml(al.caiShen)}</b></span>` +
       `<span class="fortune-dir-chip">喜神<b>${escapeHtml(al.xiShen)}</b></span>` +
       `<span class="fortune-dir-chip">福神<b>${escapeHtml(al.fuShen)}</b></span>`;
 
-    // 每日一签
     let overrides = {};
     try { overrides = JSON.parse(localStorage.getItem(STICK_OVERRIDE_KEY) || '{}') || {}; } catch (_) {}
     const stick = getDailyStick(key, overrides[key]);
@@ -2364,7 +2214,6 @@
       showToast('已重新求签');
     });
 
-    // 星座运势
     const slug = getZodiacSlug();
     const data = getEffectiveHoroscope(slug, activeHoroPeriod, activeHoroPeriod === 'today');
     const isNonTodayView = activeHoroPeriod === 'today' && fmtKey(selectedDate) !== fmtKey(today);
@@ -2377,7 +2226,6 @@
       `<button type="button" class="horo-period-tab${p.id === activeHoroPeriod ? ' active' : ''}" data-period="${p.id}">${p.label}</button>`
     ).join('');
     $('horoPageBody').innerHTML = buildHoroscopeBodyHtml(data, isNonTodayView);
-
     $('horoPagePeriodTabs').querySelectorAll('.horo-period-tab').forEach(tabBtn => {
       tabBtn.addEventListener('click', () => {
         activeHoroPeriod = tabBtn.dataset.period || 'today';
@@ -2385,6 +2233,9 @@
         fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
       });
     });
+
+    if (activeFortuneSubtab === 'ziwei') renderZiweiChart(false);
+    if (activeFortuneSubtab === 'tarot') renderTarotSection();
     updateTodayHighlights();
   }
 
@@ -2398,12 +2249,10 @@
     const periodTabsHtml = HORO_PERIODS.map(p =>
       `<button type="button" class="horo-period-tab${p.id === activeHoroPeriod ? ' active' : ''}" data-period="${p.id}">${p.label}</button>`
     ).join('');
-
     $('horoscopeDetailBody').innerHTML =
       `<div class="horo-period-tabs" style="margin-top:0;">${periodTabsHtml}</div>` +
       `<div class="horo-hero-meta"><div><span class="horo-sign-big">${escapeHtml(data.name)}</span> <span class="${badgeCls}" style="vertical-align:middle">${escapeHtml(data.source)}</span></div><select class="fortune-select" id="horoModalZodiacSel">${opts}</select></div>` +
       buildHoroscopeBodyHtml(data, isNonTodayView);
-
     $('horoscopeDetailBody').querySelectorAll('.horo-period-tab').forEach(tabBtn => {
       tabBtn.addEventListener('click', () => {
         activeHoroPeriod = tabBtn.dataset.period || 'today';
@@ -2419,18 +2268,14 @@
       fetchHoroscopeIfNeeded(e.target.value, activeHoroPeriod, false);
     });
   }
-
   function openHoroscopeModal() {
     renderHoroscopeModal();
     $('horoscopeModal').classList.add('open');
-    const slug = getZodiacSlug();
     if (fmtKey(selectedDate) === fmtKey(today) || activeHoroPeriod !== 'today') {
-      fetchHoroscopeIfNeeded(slug, activeHoroPeriod, false);
+      fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
     }
   }
-  function closeHoroscopeModal() {
-    $('horoscopeModal').classList.remove('open');
-  }
+  function closeHoroscopeModal() { $('horoscopeModal').classList.remove('open'); }
 
   function fetchHoroscopeIfNeeded(slug, period, force) {
     const p = period || 'today';
@@ -2479,6 +2324,352 @@
   $('horoModalRefresh').addEventListener('click', () => fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, true));
   $('horoscopeModal').addEventListener('click', e => { if (e.target === $('horoscopeModal')) closeHoroscopeModal(); });
 
+  // ==================== v11: 紫微斗数（离线排盘） ====================
+  function initZiweiForm() {
+    const zw = window.ZiweiEngine;
+    if (!zw) return;
+    $('zwHour').innerHTML = zw.HOUR_LABELS.map((label, idx) =>
+      `<option value="${idx}">${escapeHtml(label)}</option>`
+    ).join('');
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(ZIWEI_PROFILE_KEY) || 'null'); } catch (_) {}
+    if (saved && typeof saved === 'object') {
+      if (saved.name != null) $('zwName').value = saved.name;
+      if (saved.gender) $('zwGender').value = saved.gender;
+      if (saved.birthDate) $('zwBirthDate').value = saved.birthDate;
+      if (saved.hourIdx != null) $('zwHour').value = String(saved.hourIdx);
+      if (saved.leapRule) $('zwLeapRule').value = saved.leapRule;
+    } else {
+      $('zwBirthDate').value = '1992-01-13';
+      $('zwHour').value = '6';
+      $('zwGender').value = 'male';
+      $('zwLeapRule').value = 'half';
+    }
+  }
+
+  function renderZiweiCell(p) {
+    const cls = ['zw-cell'];
+    if (p.isMing) cls.push('is-ming');
+    if (p.isActiveDaxian) cls.push('is-dx');
+    if (p.isLiuNian) cls.push('is-ln');
+
+    const majorHtml = p.majors.map(s =>
+      `<div class="zw-star-major">${escapeHtml(s.name)}${s.sihua ? `<span class="zw-hua ${s.sihua}">${s.sihua}</span>` : ''}</div>`
+    ).join('');
+    const auxHtml = p.aux.length ? `<div class="zw-star-aux">${p.aux.map(s =>
+      `${escapeHtml(s.name)}${s.sihua ? `<span class="zw-hua ${s.sihua}">${s.sihua}</span>` : ''}`
+    ).join(' ')}</div>` : '';
+    const shaHtml = p.sha.length ? `<div class="zw-star-sha">${p.sha.map(s => escapeHtml(s.name)).join(' ')}</div>` : '';
+
+    const tags = [];
+    if (p.isShen) tags.push('身');
+    if (p.isActiveDaxian) tags.push('限');
+    if (p.isLiuNian) tags.push('年');
+    const tagHtml = tags.length ? ` <span class="zw-pal-tag">${tags.join('·')}</span>` : '';
+
+    return `<div class="${cls.join(' ')}" data-branch-idx="${p.branchIdx}">
+      <div class="zw-cell-stars">${majorHtml || '<div class="zw-center-sub">无主星</div>'}${auxHtml}${shaHtml}</div>
+      <div class="zw-cell-foot">
+        <div><span class="zw-pal-name">${escapeHtml(p.name)}</span>${tagHtml}</div>
+        <div class="zw-pal-gz">${escapeHtml(p.gz)}<br>${escapeHtml(p.daxian)}</div>
+      </div>
+    </div>`;
+  }
+
+  function openZiweiPalaceModal(branchIdx) {
+    const zw = window.ZiweiEngine;
+    if (!zw || !lastZiweiChart) return;
+    const p = lastZiweiChart.palaces[branchIdx];
+    const opp = lastZiweiChart.palaces[(branchIdx + 6) % 12];
+    if (!p) return;
+    $('zwModalTitle').textContent = `${p.name}（${p.gz}）${p.isShen ? ' · 身宫' : ''}`;
+
+    const starItemHtml = (s, badgeCls) => {
+      const desc = zw.STAR_DESC[s.name] || '';
+      const sh = s.sihua ? ` <span class="zw-hua ${s.sihua}">化${s.sihua}</span>` : '';
+      return `<div class="hl-kv">
+        <div class="v"><span class="${badgeCls}">${escapeHtml(s.name)}</span>${sh}</div>
+        <div class="s">${escapeHtml(desc)}</div>
+      </div>`;
+    };
+    const majorsHtml = p.majors.length
+      ? p.majors.map(s => starItemHtml(s, 'zw-star-major')).join('')
+      : `<div class="hl-kv"><div class="v">空宫（无主星）</div><div class="s">传统参看对宫「${escapeHtml(opp.name)}（${escapeHtml(opp.gz)}）」主星：${opp.majors.map(m => m.name).join('、') || '亦无主星'}</div></div>`;
+    const auxHtml = p.aux.length ? p.aux.map(s => starItemHtml(s, 'zw-star-aux')).join('') : '<div class="setting-desc">无主要辅曜</div>';
+    const shaHtml = p.sha.length ? p.sha.map(s => starItemHtml(s, 'zw-star-sha')).join('') : '<div class="setting-desc">无主要煞曜</div>';
+    const sihuaHtml = p.sihuaList.length
+      ? p.sihuaList.map(x => `<div class="hl-pengzu-item"><b>${escapeHtml(x.star)}化${escapeHtml(x.hua)}：</b>${escapeHtml(zw.SIHUA_NOTE[x.hua] || '')}</div>`).join('')
+      : '';
+
+    $('zwModalBody').innerHTML = `
+      <div class="hl-hero">
+        <div class="hl-hero-top">
+          <div class="hl-lunar-big">${escapeHtml(p.name)} · ${escapeHtml(p.gz)}</div>
+          <span class="hl-day-badge good">大限 ${escapeHtml(p.daxian)} 岁</span>
+        </div>
+        <div class="hl-greg">${escapeHtml(zw.PALACE_DESC[p.name] || '')}</div>
+        ${(p.isActiveDaxian || p.isLiuNian) ? `<div class="hl-term">${[p.isActiveDaxian ? `当前大限宫（虚岁 ${lastZiweiChart.nominalAge}）` : '', p.isLiuNian ? `${lastZiweiChart.input.refYear}流年命宫（${lastZiweiChart.liuNianGZ}）` : ''].filter(Boolean).join(' · ')}</div>` : ''}
+      </div>
+      <div class="hl-section"><div class="hl-sec-title"><span>主星</span></div><div style="display:flex;flex-direction:column;gap:7px;">${majorsHtml}</div></div>
+      ${sihuaHtml ? `<div class="hl-section"><div class="hl-sec-title"><span>生年四化落宫</span></div><div class="hl-pengzu">${sihuaHtml}</div></div>` : ''}
+      <div class="hl-section"><div class="hl-sec-title"><span>辅曜与贵星</span></div><div style="display:flex;flex-direction:column;gap:7px;">${auxHtml}</div></div>
+      <div class="hl-section"><div class="hl-sec-title"><span>煞曜与空劫</span></div><div style="display:flex;flex-direction:column;gap:7px;">${shaHtml}</div></div>
+    `;
+    $('ziweiModal').classList.add('open');
+  }
+  function closeZiweiModal() { $('ziweiModal').classList.remove('open'); }
+  $('closeZiweiModal').addEventListener('click', closeZiweiModal);
+  $('ziweiModal').addEventListener('click', e => { if (e.target === $('ziweiModal')) closeZiweiModal(); });
+
+  function renderZiweiChart(saveToast) {
+    const zw = window.ZiweiEngine;
+    if (!zw) return;
+    const rawDate = $('zwBirthDate').value || '1992-01-13';
+    const parts = rawDate.split('-').map(Number);
+    if (parts.length !== 3 || !parts[0]) {
+      if (saveToast) showToast('请选择有效的出生日期');
+      return;
+    }
+    const profile = {
+      name: $('zwName').value.trim(),
+      gender: $('zwGender').value === 'female' ? 'female' : 'male',
+      birthDate: rawDate,
+      hourIdx: Number($('zwHour').value) || 0,
+      leapRule: $('zwLeapRule').value || 'half'
+    };
+    try { localStorage.setItem(ZIWEI_PROFILE_KEY, JSON.stringify(profile)); } catch (_) {}
+
+    const chart = zw.generateChart({
+      year: parts[0], month: parts[1], day: parts[2],
+      hourIdx: profile.hourIdx, gender: profile.gender, leapRule: profile.leapRule,
+      currentYear: today.getFullYear()
+    });
+    lastZiweiChart = chart;
+    $('zwYearBadge').textContent = `${chart.input.refYear}年·${chart.liuNianGZ}`;
+
+    const centerHtml = `<div class="zw-center">
+      <div class="zw-center-title">${escapeHtml(profile.name || '紫微命盘')}</div>
+      <div class="zw-center-pill">${escapeHtml(chart.yinyang)} · ${escapeHtml(chart.bureauName)}</div>
+      <div class="zw-center-sub">公历 ${chart.input.year}-${String(chart.input.month).padStart(2,'0')}-${String(chart.input.day).padStart(2,'0')}</div>
+      <div class="zw-center-sub">农历 ${escapeHtml(chart.lunar.yearGZ)}${escapeHtml(chart.lunar.zodiac)}年 ${escapeHtml(chart.lunar.monthText)}${escapeHtml(chart.lunar.dayText)}</div>
+      <div class="zw-center-sub">${escapeHtml(chart.input.hourLabel.split(' ')[0])}${chart.isLateZi ? '(晚子)' : ''} · ${escapeHtml(chart.sunSign)}</div>
+      <div class="zw-center-sub">命主<b>${escapeHtml(chart.mingZhu)}</b> · 身主<b>${escapeHtml(chart.shenZhu)}</b></div>
+      <div class="zw-center-sub">命宫${escapeHtml(chart.mingBranch)} · 身宫${escapeHtml(chart.shenPalaceName)}</div>
+      <div class="zw-center-sub">虚岁${chart.nominalAge} · ${chart.isCW ? '顺行' : '逆行'}大限</div>
+      <div class="zw-center-sub" style="color:var(--primary);font-weight:600;">命:${escapeHtml(chart.mingMajorText.slice(0, 12))}</div>
+    </div>`;
+
+    // 传统 4×4 环绕布局: 巳午未申 / 辰[中宫]酉 / 卯[中宫]戌 / 寅丑子亥
+    const p = chart.palaces;
+    $('zwGrid').innerHTML =
+      renderZiweiCell(p[5]) + renderZiweiCell(p[6]) + renderZiweiCell(p[7]) + renderZiweiCell(p[8]) +
+      renderZiweiCell(p[4]) + centerHtml + renderZiweiCell(p[9]) +
+      renderZiweiCell(p[3]) + renderZiweiCell(p[10]) +
+      renderZiweiCell(p[2]) + renderZiweiCell(p[1]) + renderZiweiCell(p[0]) + renderZiweiCell(p[11]);
+
+    $('zwGrid').querySelectorAll('.zw-cell').forEach(cell => {
+      cell.addEventListener('click', () => openZiweiPalaceModal(Number(cell.dataset.branchIdx)));
+    });
+
+    $('zwSihuaRow').innerHTML = chart.sihuaSummary.map(item =>
+      `<div class="zw-sihua-item"><span class="zw-hua ${item.hua}">化${item.hua}</span><span><b>${escapeHtml(item.star)}</b> · ${escapeHtml(item.palace)}（${escapeHtml(item.branch)}）</span></div>`
+    ).join('');
+
+    if (saveToast) showToast('已保存资料并完成排盘');
+  }
+  $('zwCalcBtn').addEventListener('click', () => renderZiweiChart(true));
+
+  // ==================== v11: 塔罗牌（全离线 78 张） ====================
+  let tarotState = null;
+  const SUIT_ICON = { major: '✦', wands: '🜂', cups: '🜄', swords: '🜁', pentacles: '🜃' };
+
+  function initTarotUI() {
+    const te = window.TarotEngine;
+    if (!te) return;
+    $('tarotSpreadSel').innerHTML = Object.values(te.SPREADS).map(s =>
+      `<option value="${s.id}">${escapeHtml(s.name)}</option>`
+    ).join('');
+    try { tarotState = JSON.parse(localStorage.getItem(TAROT_STATE_KEY) || 'null'); } catch (_) { tarotState = null; }
+    if (tarotState && tarotState.spreadId && te.SPREADS[tarotState.spreadId]) {
+      $('tarotSpreadSel').value = tarotState.spreadId;
+      $('tarotQuestion').value = tarotState.question || '';
+    }
+    updateTarotSpreadDesc();
+  }
+
+  function updateTarotSpreadDesc() {
+    const te = window.TarotEngine;
+    if (!te) return;
+    const sp = te.SPREADS[$('tarotSpreadSel').value] || te.SPREADS.daily;
+    $('tarotSpreadDesc').textContent = sp.desc;
+  }
+  $('tarotSpreadSel').addEventListener('change', () => {
+    updateTarotSpreadDesc();
+    if (activeFortuneSubtab === 'tarot') renderTarotSection();
+  });
+
+  function loadTarotHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(TAROT_HISTORY_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function saveTarotHistory(entry) {
+    const hist = loadTarotHistory();
+    hist.unshift(entry);
+    try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(hist.slice(0, 15))); } catch (_) {}
+  }
+
+  function drawTarotCards() {
+    const te = window.TarotEngine;
+    if (!te) return;
+    const spreadId = $('tarotSpreadSel').value || 'daily';
+    const question = $('tarotQuestion').value.trim();
+    const res = te.drawSpread(spreadId, '');
+    tarotState = {
+      spreadId: res.spreadId,
+      spreadName: res.spreadName,
+      question,
+      drawnAt: fmtKey(today) + ' ' + new Date().toTimeString().slice(0, 5),
+      cards: res.cards
+    };
+    try { localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(tarotState)); } catch (_) {}
+    renderTarotSection();
+    showToast('已洗牌抽取，点击牌面翻牌');
+  }
+
+  function recordIfAllRevealed() {
+    if (!tarotState || !tarotState.cards || !tarotState.cards.length) return;
+    const allRev = tarotState.cards.every(c => c.revealed);
+    if (allRev && !tarotState.logged) {
+      tarotState.logged = true;
+      try { localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(tarotState)); } catch (_) {}
+      saveTarotHistory({
+        time: tarotState.drawnAt,
+        spreadName: tarotState.spreadName,
+        question: tarotState.question,
+        summary: tarotState.cards.map(c => `${c.position}:${c.name}(${c.orientationLabel})`).join(' · ')
+      });
+      renderTarotHistory();
+    }
+  }
+
+  function renderTarotHistory() {
+    const hist = loadTarotHistory();
+    const el = $('tarotHistoryList');
+    if (!hist.length) {
+      el.innerHTML = `<div class="setting-desc" style="padding:4px 0;">暂无记录，完成一次翻牌后自动保存在本机。</div>`;
+      return;
+    }
+    el.innerHTML = hist.map(h =>
+      `<div class="tarot-hist-row">
+        <div style="display:flex;justify-content:space-between;gap:8px;"><b>${escapeHtml(h.spreadName)}</b><span style="color:var(--sub);font-size:11px;">${escapeHtml(h.time)}</span></div>
+        ${h.question ? `<div style="color:var(--primary);font-size:11.5px;">问：${escapeHtml(h.question)}</div>` : ''}
+        <div style="color:var(--sub);font-size:11.5px;margin-top:2px;">${escapeHtml(h.summary)}</div>
+      </div>`
+    ).join('');
+  }
+
+  function renderTarotSection() {
+    const te = window.TarotEngine;
+    if (!te) return;
+    if (!tarotState || !Array.isArray(tarotState.cards) || !tarotState.cards.length) {
+      const todaySeed = 'daily:' + fmtKey(today);
+      const daily = te.drawSpread('daily', todaySeed);
+      tarotState = {
+        spreadId: daily.spreadId, spreadName: daily.spreadName,
+        question: '', drawnAt: fmtKey(today), cards: daily.cards
+      };
+      try { localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(tarotState)); } catch (_) {}
+    }
+
+    const row = $('tarotCardsRow');
+    const isSingle = tarotState.cards.length === 1;
+    row.className = 'tarot-cards-row' + (isSingle ? ' single' : '');
+    row.innerHTML = tarotState.cards.map((c, i) => {
+      const suitKey = (c.cardId || '').split('_')[0];
+      const sym = SUIT_ICON[suitKey] || '✦';
+      return `<div class="tarot-slot">
+        <span class="tarot-pos-label">${escapeHtml(c.position)}</span>
+        <button type="button" class="tarot-card${c.revealed ? ' revealed' : ''}" data-idx="${i}" aria-label="翻开第${i+1}张牌">
+          <div class="tarot-inner">
+            <div class="tarot-face tarot-back">
+              <span>✧</span>
+              <span class="tarot-back-hint">点击翻牌</span>
+            </div>
+            <div class="tarot-face tarot-front">
+              <span class="tarot-orient-tag ${c.reversed ? 'rev' : 'up'}">${escapeHtml(c.orientationLabel)}</span>
+              <div>
+                <div class="tarot-front-art${c.reversed ? ' rev' : ''}">${sym}</div>
+                <div class="tarot-front-name">${escapeHtml(c.name)}</div>
+                <div class="tarot-front-en">${escapeHtml(c.en)}</div>
+              </div>
+              <span style="font-size:9.5px;color:var(--sub);">${escapeHtml(c.elem)}元素</span>
+            </div>
+          </div>
+        </button>
+      </div>`;
+    }).join('');
+
+    row.querySelectorAll('.tarot-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        const card = tarotState.cards[idx];
+        if (!card || card.revealed) return;
+        card.revealed = true;
+        try { localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(tarotState)); } catch (_) {}
+        btn.classList.add('revealed');
+        renderTarotInterpretations();
+        recordIfAllRevealed();
+      });
+    });
+
+    renderTarotInterpretations();
+    renderTarotHistory();
+  }
+
+  function renderTarotInterpretations() {
+    if (!tarotState || !tarotState.cards) return;
+    const revCount = tarotState.cards.filter(c => c.revealed).length;
+    const total = tarotState.cards.length;
+    $('tarotResultTitle').textContent = `${tarotState.spreadName}（${revCount}/${total} 已揭晓）`;
+    const badge = $('tarotOrientBadge');
+    if (revCount === total) { badge.textContent = '已全部揭晓'; badge.className = 'fortune-badge'; }
+    else { badge.textContent = '点击牌面翻转'; badge.className = 'fortune-badge offline'; }
+
+    const listEl = $('tarotResultList');
+    const shown = tarotState.cards.filter(c => c.revealed);
+    if (!shown.length) {
+      listEl.innerHTML = `<div class="fortune-sub" style="text-align:center;">静心默念问题后，点击上方牌面或「全部翻牌」查看牌义。</div>`;
+      return;
+    }
+    listEl.innerHTML = shown.map(c =>
+      `<div class="tarot-result-card">
+        <div class="horo-text-head">
+          <span>${escapeHtml(c.position)} · ${escapeHtml(c.name)}</span>
+          <span class="tarot-orient-tag ${c.reversed ? 'rev' : 'up'}">${escapeHtml(c.orientationLabel)}</span>
+        </div>
+        <div class="fortune-sub" style="margin-bottom:4px;">${escapeHtml(c.arcana)} · ${escapeHtml(c.en)} · 关键词：${escapeHtml(c.keywords)}</div>
+        ${c.ynText ? `<div class="horo-short" style="margin:4px 0;">${escapeHtml(c.ynText)}</div>` : ''}
+        <div class="horo-text-body">${escapeHtml(c.meaning)}</div>
+      </div>`
+    ).join('');
+  }
+
+  $('tarotDrawBtn').addEventListener('click', drawTarotCards);
+  $('tarotRevealAllBtn').addEventListener('click', () => {
+    if (!tarotState || !tarotState.cards) return;
+    tarotState.cards.forEach(c => { c.revealed = true; });
+    try { localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(tarotState)); } catch (_) {}
+    renderTarotSection();
+    recordIfAllRevealed();
+  });
+  $('tarotClearHistBtn').addEventListener('click', () => {
+    try { localStorage.removeItem(TAROT_HISTORY_KEY); } catch (_) {}
+    renderTarotHistory();
+    showToast('已清空塔罗记录');
+  });
+
   // 设置页 & 全部记事管理 & 备份/导入
   function renderAllNotesSection() {
     const keys = Object.keys(notes).filter(k => Array.isArray(notes[k]) && notes[k].length > 0).sort().reverse();
@@ -2517,11 +2708,10 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '10.0';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '11.0';
     $('settingsVersionBadge').textContent = `v${ver}`;
-    $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势 / 设置）。记事、偏好与缓存均保存在本机，覆盖安装保留原数据。`;
-    const saved = localStorage.getItem(HOLIDAY_URL_KEY) ||
-      (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
+    $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
+    const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
     $('syncUrlInput').value = saved || '';
     const meta = localStorage.getItem(HOLIDAY_META_KEY);
     $('syncStatus').textContent = meta || '尚未联网同步（当前使用内置 2026–2027 数据），点击「立即更新假期」拉取最新官方数据。';
@@ -2559,10 +2749,7 @@
     }
     showToast('请在 Android App 中使用桌面小组件');
   });
-  $('toggleAllNotesBtn').addEventListener('click', () => {
-    allNotesExpanded = !allNotesExpanded;
-    renderAllNotesSection();
-  });
+  $('toggleAllNotesBtn').addEventListener('click', () => { allNotesExpanded = !allNotesExpanded; renderAllNotesSection(); });
 
   function openBackupModal(mode) {
     backupMode = mode;
@@ -2590,8 +2777,7 @@
   $('confirmBackupAction').addEventListener('click', () => {
     const ta = $('notesBackupText');
     if (backupMode === 'export') {
-      ta.focus();
-      ta.select();
+      ta.focus(); ta.select();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(ta.value).then(() => showToast('已复制记事 JSON')).catch(() => showToast('请长按文本框手动复制'));
       } else {
@@ -2621,7 +2807,6 @@
     }
   });
 
-  // 年月选择器 & 月份滑动
   function renderAll() {
     renderControls();
     renderGrid();
@@ -2724,9 +2909,7 @@
   function persistMergedHolidays() {
     const raw = JSON.stringify({ my: MY_HOLIDAYS });
     try { localStorage.setItem(HOLIDAY_CACHE_KEY, raw); } catch (_) {}
-    try {
-      if (bridge && bridge.saveHolidays) bridge.saveHolidays(raw);
-    } catch (_) {}
+    try { if (bridge && bridge.saveHolidays) bridge.saveHolidays(raw); } catch (_) {}
   }
 
   try {
@@ -2777,12 +2960,10 @@
   async function syncAllHolidays(manual = false) {
     const statusEl = $('syncStatus');
     const customUrl = $('syncUrlInput') ? $('syncUrlInput').value.trim() : '';
-    const savedCustomUrl = localStorage.getItem(HOLIDAY_URL_KEY) ||
-      (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
+    const savedCustomUrl = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
     const activeCustomUrl = manual ? customUrl : savedCustomUrl;
 
     if (manual && statusEl) statusEl.textContent = '正在从 Malaysia Holiday API 更新...';
-
     const curY = today.getFullYear();
     const years = Array.from(new Set([curY, curY + 1, viewYear])).filter(y => y >= 2000 && y <= 2100);
     let totalCount = 0;
@@ -2831,8 +3012,9 @@
   }
   $('doSync').addEventListener('click', () => syncAllHolidays(true));
 
-  // Android 返回键钩子：优先关闭弹窗 -> 再回「日历」Tab -> 否则退出
+  // Android 返回键钩子：关闭弹窗 -> 回「日历」Tab -> 退出
   window.__closeTopModal = function() {
+    if ($('ziweiModal').classList.contains('open')) { closeZiweiModal(); return true; }
     if ($('notesBackupModal').classList.contains('open')) { closeBackupModal(); return true; }
     if ($('horoscopeModal').classList.contains('open')) { closeHoroscopeModal(); return true; }
     if ($('almanacModal').classList.contains('open')) { closeAlmanacModal(); return true; }
@@ -2866,6 +3048,8 @@
 
   // 初始化
   populateZodiacSelects();
+  initZiweiForm();
+  initTarotUI();
   syncPrefsToBridge();
   renderAll();
   setTimeout(() => syncAllHolidays(false), 1000);
