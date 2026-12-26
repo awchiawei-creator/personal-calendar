@@ -1273,7 +1273,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.0</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.1</span>
   </div>
 
   <div class="settings-group">
@@ -1349,7 +1349,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.0 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.1 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -3094,7 +3094,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.0';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.1';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3433,14 +3433,7 @@
     if (document.visibilityState === 'visible') window.__syncTodayIfChanged();
   });
 
-  // 初始化
-  populateZodiacSelects();
-  initZiweiForm();
-  initTarotUI();
-  syncPrefsToBridge();
-  renderAll();
-  setTimeout(() => syncAllHolidays(false), 1000);
-})();
+  // [v13.1 修复] 初始化调用移至全部函数定义之后（IIFE 内部末尾）
 
   // ==================== v12.3: 连假拼假提示 + 重要日期倒计时 + 检查更新 ====================
   const CD_KEY = 'mi_cal_v123_countdowns';
@@ -3647,10 +3640,25 @@
 
   if ($('checkUpdateBtn')) {
     $('checkUpdateBtn').addEventListener('click', () => {
-      if (bridge && bridge.checkAppUpdate) {
-        try { bridge.checkAppUpdate(); return; } catch (_) {}
-      }
       const statusEl = $('updateStatusText');
+      const checkBtn = $('checkUpdateBtn');
+      const installBtn = $('installUpdateBtn');
+      if (statusEl) statusEl.textContent = '正在检查 GitHub 最新版本...';
+      if (checkBtn) checkBtn.disabled = true;
+      if (installBtn) installBtn.style.display = 'none';
+      if (bridge && bridge.checkAppUpdate) {
+        try {
+          bridge.checkAppUpdate();
+          return;
+        } catch (err) {
+          if (checkBtn) checkBtn.disabled = false;
+          const msg = '调用更新接口失败：' + (err && err.message ? err.message : String(err));
+          if (statusEl) statusEl.textContent = msg;
+          showToast(msg);
+          return;
+        }
+      }
+      if (checkBtn) checkBtn.disabled = false;
       if (statusEl) statusEl.textContent = '请在 Android App 中使用检查更新功能。';
       showToast('请在 Android App 中检查更新');
     });
@@ -3664,8 +3672,7 @@
     });
   }
 
-  renderLongWeekendBanner();
-  renderCountdowns();
+
 
 
   // ==================== v13.0: 紫微流日 / 流月速览打通日历 ====================
@@ -3727,6 +3734,15 @@
     });
   }
 
+  // 初始化（全部模块与事件绑定均在 IIFE 内完成）
+  populateZodiacSelects();
+  initZiweiForm();
+  initTarotUI();
+  syncPrefsToBridge();
+  renderAll();
+  renderCountdowns();
+  setTimeout(() => syncAllHolidays(false), 1000);
+})();
 </script>
 </body>
 </html>

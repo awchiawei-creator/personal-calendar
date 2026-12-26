@@ -1,6 +1,7 @@
 package com.personal.calendar;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -127,6 +128,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void showUpdateDialog(String title, String message, boolean canInstall) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            AlertDialog.Builder b = new AlertDialog.Builder(MainActivity.this)
+                    .setTitle(title)
+                    .setMessage(message);
+            if (canInstall && pendingApkUrl != null && pendingApkName != null && pendingShaUrl != null) {
+                b.setPositiveButton("下载并安装", (d, w) -> {
+                    emitUpdateEvent("status", "准备下载 " + (pendingTagName != null ? pendingTagName : pendingApkName) + "...", pendingTagName, pendingApkName);
+                    updateManager.downloadVerifyAndInstall(MainActivity.this, pendingApkUrl, pendingApkName, pendingShaUrl, new UpdateManager.Callback() {
+                        @Override
+                        public void onStatus(String msg) {
+                            emitUpdateEvent("status", msg, pendingTagName, pendingApkName);
+                        }
+
+                        @Override
+                        public void onNoUpdate(String currentVersion) {
+                            emitUpdateEvent("upToDate", "当前已是最新版本（v" + currentVersion + "）", null, null);
+                        }
+
+                        @Override
+                        public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+                            emitUpdateEvent("available", "发现新版本 " + latestTag, latestTag, apkName);
+                        }
+
+                        @Override
+                        public void onError(String error) {
+                            emitUpdateEvent("error", error, pendingTagName, pendingApkName);
+                            showUpdateDialog("更新失败", error, false);
+                        }
+                    });
+                });
+                b.setNegativeButton("稍后", null);
+            } else {
+                b.setPositiveButton("确定", null);
+            }
+            b.show();
+        });
+    }
+
     public class CalendarBridge {
         @JavascriptInterface
         public String getCachedHolidays() {
@@ -208,7 +249,9 @@ public class MainActivity extends Activity {
                     pendingApkName = null;
                     pendingShaUrl = null;
                     pendingTagName = null;
-                    emitUpdateEvent("upToDate", "当前已是最新版本（v" + currentVersion + "）", null, null);
+                    String msg = "当前已是最新版本（v" + currentVersion + "）";
+                    emitUpdateEvent("upToDate", msg, null, null);
+                    showUpdateDialog("检查更新", msg, false);
                 }
 
                 @Override
@@ -217,12 +260,15 @@ public class MainActivity extends Activity {
                     pendingApkUrl = apkUrl;
                     pendingApkName = apkName;
                     pendingShaUrl = shaUrl;
-                    emitUpdateEvent("available", "发现新版本 " + latestTag + "（" + apkName + "）", latestTag, apkName);
+                    String msg = "发现新版本 " + latestTag + "（" + apkName + "）";
+                    emitUpdateEvent("available", msg, latestTag, apkName);
+                    showUpdateDialog("发现新版本", msg + "\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true);
                 }
 
                 @Override
                 public void onError(String error) {
                     emitUpdateEvent("error", error, null, null);
+                    showUpdateDialog("检查更新失败", error, false);
                 }
             });
         }
