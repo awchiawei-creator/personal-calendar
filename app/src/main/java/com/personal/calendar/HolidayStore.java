@@ -48,7 +48,6 @@ public class HolidayStore {
         String s = raw.trim();
         if (s.isEmpty()) return "";
 
-        // 如果本身已经包含中文字符，直接返回
         for (int i = 0; i < s.length(); i++) {
             if (s.charAt(i) > 127) {
                 return s;
@@ -74,7 +73,7 @@ public class HolidayStore {
 
         String base = null;
         if (lower.contains("tahun baru cina") || lower.contains("tahun baharu cina")
-                || lower.contains("chinese new year") || lower.matches(".*\\bcny\\b.*")) {
+                || lower.contains("chinese new year") || lower.matches(".*\bcny\b.*")) {
             base = "农历新年";
         } else if (lower.contains("awal ramadan") || lower.contains("awal ramadhan")
                 || lower.contains("first day of ramadan") || lower.contains("ramadan starts")) {
@@ -177,11 +176,10 @@ public class HolidayStore {
             return out;
         }
 
-        // 未匹配到的外文假期：去除泛用前缀词，避免只剩 "Hari"
         String cleaned = s;
         String[] prefixes = {
-            "cuti ganti ", "cuti tambahan ", "cuti umum ", "cuti ",
-            "perayaan ", "hari ulang tahun ", "hari ", "ulang tahun ", "rasmi ", "the "
+                "cuti ganti ", "cuti tambahan ", "cuti umum ", "cuti ",
+                "perayaan ", "hari ulang tahun ", "hari ", "ulang tahun ", "rasmi ", "the "
         };
         boolean changed = true;
         while (changed) {
@@ -202,7 +200,6 @@ public class HolidayStore {
     public static Map<String, CnHoliday> getDefaultCnHolidays() {
         Map<String, CnHoliday> map = new HashMap<>();
 
-        // 2026 年（国办发明电〔2025〕7号）
         putCnRange(map, 2026, 1, 1, 3, "rest", "元旦休");
         map.put("2026-01-04", new CnHoliday("work", "调休班"));
         putCnRange(map, 2026, 2, 15, 23, "rest", "春节休");
@@ -217,7 +214,6 @@ public class HolidayStore {
         map.put("2026-09-20", new CnHoliday("work", "调休班"));
         map.put("2026-10-10", new CnHoliday("work", "调休班"));
 
-        // 2027 年（国办发明电〔2026〕10号）
         putCnRange(map, 2027, 1, 1, 3, "rest", "元旦休");
         putCnRange(map, 2027, 2, 5, 13, "rest", "春节休");
         map.put("2027-01-31", new CnHoliday("work", "调休班"));

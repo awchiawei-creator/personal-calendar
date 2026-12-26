@@ -20,12 +20,14 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         applySystemBars(isEffectiveDark(HolidayStore.getThemeMode(this)));
 
@@ -33,7 +35,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient());
         webView.loadUrl("file:///android_asset/mi_calendar_lite.html");
 
-        // 每次启动刷新一次桌面卡片，确保升级后旧缓存立刻按新中文名重绘
+        // 每次启动刷新一次桌面卡片，确保升级后旧缓存立刻按最新逻辑重绘
         notifyWidgetRefresh();
     }
 
@@ -68,7 +70,6 @@ public class MainActivity extends Activity {
         }
         decor.setSystemUiVisibility(flags);
     }
-
 
     @Override
     protected void onResume() {
@@ -160,6 +161,11 @@ public class MainActivity extends Activity {
         public void refreshWidget() {
             notifyWidgetRefresh();
         }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            return "10.0";
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -167,9 +173,9 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (webView != null) {
             webView.evaluateJavascript(
-                "(function(){return window.__closeTopModal ? window.__closeTopModal() : false;})()",
+                "(function(){if(window.__closeTopModal && window.__closeTopModal()) return 'modal'; if(window.__handleBackToCalendar && window.__handleBackToCalendar()) return 'tab'; return 'exit';})()",
                 value -> {
-                    if ("true".equals(value)) {
+                    if ("\"modal\"".equals(value) || "\"tab\"".equals(value)) {
                         return;
                     }
                     runOnUiThread(() -> {

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_bg">#FF000000</color>
-    <color name="widget_border">#1FFFFFFF</color>
-    <color name="widget_text">#F5F5F7</color>
-    <color name="widget_sub">#9CA3AF</color>
-    <color name="widget_muted">#4B5563</color>
+    <color name="widget_bg_color">#FF000000</color>
+    <color name="widget_border_color">#1FFFFFFF</color>
+    <color name="widget_text_primary">#F5F5F7</color>
+    <color name="widget_text_sub">#9CA3AF</color>
+    <color name="widget_text_muted">#4B5563</color>
     <color name="widget_weekend">#3B9EFF</color>
-    <color name="widget_holiday">#C4B5FD</color>
-    <color name="widget_primary">#3B9EFF</color>
+    <color name="widget_my_holiday">#C4B5FD</color>
+    <color name="widget_today_bg">#3B9EFF</color>
 </resources>
