@@ -69,6 +69,20 @@ public class MainActivity extends Activity {
         decor.setSystemUiVisibility(flags);
     }
 
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // 每次回到前台刷新桌面卡片，并检查网页端跨天日期
+        notifyWidgetRefresh();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "if(window.__syncTodayIfChanged){window.__syncTodayIfChanged();}",
+                null
+            );
+        }
+    }
+
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);

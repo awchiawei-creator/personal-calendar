@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:allowBackup="true"
@@ -24,10 +25,16 @@
             android:label="万年历月历">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="com.personal.calendar.ACTION_PREV_MONTH" />
                 <action android:name="com.personal.calendar.ACTION_NEXT_MONTH" />
                 <action android:name="com.personal.calendar.ACTION_TODAY" />
                 <action android:name="com.personal.calendar.ACTION_REFRESH_WIDGET" />
+                <action android:name="com.personal.calendar.ACTION_MIDNIGHT_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

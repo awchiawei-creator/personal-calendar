@@ -1,6 +1,8 @@
 package com.personal.calendar;
 
+import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.os.Build;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
@@ -24,10 +26,13 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_NEXT_MONTH = "com.personal.calendar.ACTION_NEXT_MONTH";
     public static final String ACTION_TODAY = "com.personal.calendar.ACTION_TODAY";
     public static final String ACTION_REFRESH_WIDGET = "com.personal.calendar.ACTION_REFRESH_WIDGET";
+    public static final String ACTION_MIDNIGHT_UPDATE = "com.personal.calendar.ACTION_MIDNIGHT_UPDATE";
 
     private static final String PREFS = "widget_month_prefs";
     private static final String KEY_OFFSET_YEAR = "view_year";
     private static final String KEY_OFFSET_MONTH = "view_month";
+    private static final String KEY_LAST_TODAY = "last_today_key";
+    private static final int REQ_MIDNIGHT_ALARM = 301;
 
     private static final int SUB_TYPE_LUNAR = 0;
     private static final int SUB_TYPE_SOLAR_TERM = 1;
@@ -216,11 +221,104 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         return new LunarCellInfo(lDay == 1 ? monthText : dayText, SUB_TYPE_LUNAR);
     }
 
+    private static String formatTodayKey(Calendar cal) {
+        return String.format(
+            Locale.US,
+            "%04d-%02d-%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH)
+        );
+    }
+
+    /**
+     * 跨天（或升级后首次刷新）自动把桌面卡片切回当前今天所在年月；
+     * 同一天内手动翻页浏览其他月份不会被重置。
+     */
+    private static void syncRolloverIfNewDay(SharedPreferences prefs, Calendar today) {
+        String todayKey = formatTodayKey(today);
+        String lastToday = prefs.getString(KEY_LAST_TODAY, "");
+        if (!todayKey.equals(lastToday)) {
+            prefs.edit()
+                .putString(KEY_LAST_TODAY, todayKey)
+                .putInt(KEY_OFFSET_YEAR, today.get(Calendar.YEAR))
+                .putInt(KEY_OFFSET_MONTH, today.get(Calendar.MONTH))
+                .apply();
+        }
+    }
+
+    private static PendingIntent makeMidnightAlarmIntent(Context context) {
+        Intent i = new Intent(context, MonthCalendarWidgetProvider.class);
+        i.setAction(ACTION_MIDNIGHT_UPDATE);
+        return PendingIntent.getBroadcast(
+            context,
+            REQ_MIDNIGHT_ALARM,
+            i,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+    }
+
+    private static void cancelMidnightAlarm(Context context) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        am.cancel(makeMidnightAlarmIntent(context));
+    }
+
+    private static void scheduleMidnightAlarm(Context context) {
+        AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, MonthCalendarWidgetProvider.class));
+        if (ids == null || ids.length == 0) {
+            cancelMidnightAlarm(context);
+            return;
+        }
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        Calendar next = Calendar.getInstance();
+        next.set(Calendar.HOUR_OF_DAY, 0);
+        next.set(Calendar.MINUTE, 0);
+        next.set(Calendar.SECOND, 2);
+        next.set(Calendar.MILLISECOND, 0);
+        next.add(Calendar.DAY_OF_MONTH, 1);
+
+        PendingIntent pi = makeMidnightAlarmIntent(context);
+        long triggerAt = next.getTimeInMillis();
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (am.canScheduleExactAlarms()) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                } else {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                }
+            } else {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+            }
+        } catch (SecurityException e) {
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    @Override
+    public void onEnabled(Context context) {
+        super.onEnabled(context);
+        scheduleMidnightAlarm(context);
+    }
+
+    @Override
+    public void onDisabled(Context context) {
+        super.onDisabled(context);
+        cancelMidnightAlarm(context);
+    }
+
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         for (int id : appWidgetIds) {
             updateWidget(context, manager, id);
         }
+        scheduleMidnightAlarm(context);
     }
 
     @Override
@@ -231,33 +329,58 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Calendar today = Calendar.getInstance();
-        int year = prefs.getInt(KEY_OFFSET_YEAR, today.get(Calendar.YEAR));
-        int month = prefs.getInt(KEY_OFFSET_MONTH, today.get(Calendar.MONTH));
 
         if (ACTION_PREV_MONTH.equals(action)) {
+            syncRolloverIfNewDay(prefs, today);
+            int year = prefs.getInt(KEY_OFFSET_YEAR, today.get(Calendar.YEAR));
+            int month = prefs.getInt(KEY_OFFSET_MONTH, today.get(Calendar.MONTH));
             month -= 1;
             if (month < 0) { month = 11; year -= 1; }
-            prefs.edit().putInt(KEY_OFFSET_YEAR, year).putInt(KEY_OFFSET_MONTH, month).apply();
+            prefs.edit()
+                .putString(KEY_LAST_TODAY, formatTodayKey(today))
+                .putInt(KEY_OFFSET_YEAR, year)
+                .putInt(KEY_OFFSET_MONTH, month)
+                .apply();
             refreshAll(context);
         } else if (ACTION_NEXT_MONTH.equals(action)) {
+            syncRolloverIfNewDay(prefs, today);
+            int year = prefs.getInt(KEY_OFFSET_YEAR, today.get(Calendar.YEAR));
+            int month = prefs.getInt(KEY_OFFSET_MONTH, today.get(Calendar.MONTH));
             month += 1;
             if (month > 11) { month = 0; year += 1; }
-            prefs.edit().putInt(KEY_OFFSET_YEAR, year).putInt(KEY_OFFSET_MONTH, month).apply();
+            prefs.edit()
+                .putString(KEY_LAST_TODAY, formatTodayKey(today))
+                .putInt(KEY_OFFSET_YEAR, year)
+                .putInt(KEY_OFFSET_MONTH, month)
+                .apply();
             refreshAll(context);
         } else if (ACTION_TODAY.equals(action)) {
             prefs.edit()
+                .putString(KEY_LAST_TODAY, formatTodayKey(today))
                 .putInt(KEY_OFFSET_YEAR, today.get(Calendar.YEAR))
                 .putInt(KEY_OFFSET_MONTH, today.get(Calendar.MONTH))
                 .apply();
             refreshAll(context);
-        } else if (ACTION_REFRESH_WIDGET.equals(action) || Intent.ACTION_CONFIGURATION_CHANGED.equals(action)) {
+            scheduleMidnightAlarm(context);
+        } else if (
+            ACTION_REFRESH_WIDGET.equals(action)
+            || ACTION_MIDNIGHT_UPDATE.equals(action)
+            || Intent.ACTION_DATE_CHANGED.equals(action)
+            || Intent.ACTION_TIME_CHANGED.equals(action)
+            || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+            || Intent.ACTION_BOOT_COMPLETED.equals(action)
+            || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+            || Intent.ACTION_CONFIGURATION_CHANGED.equals(action)
+        ) {
             refreshAll(context);
+            scheduleMidnightAlarm(context);
         }
     }
 
     private void refreshAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, MonthCalendarWidgetProvider.class));
+        if (ids == null) return;
         for (int id : ids) {
             updateWidget(context, manager, id);
         }
@@ -377,6 +500,7 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         Calendar today = Calendar.getInstance();
+        syncRolloverIfNewDay(prefs, today);
         int tY = today.get(Calendar.YEAR);
         int tM = today.get(Calendar.MONTH);
         int tD = today.get(Calendar.DAY_OF_MONTH);
