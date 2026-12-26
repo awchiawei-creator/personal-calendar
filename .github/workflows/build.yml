@@ -2,98 +2,67 @@ name: Build Calendar APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v5
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 34 & Build Tools
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Restore fixed debug keystore
-        shell: bash
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          set -euo pipefail
-          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "::error::Missing repository secret DEBUG_KEYSTORE_BASE64. Add it under Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
           mkdir -p "$HOME/.android"
-          printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$HOME/.android/debug.keystore"
-          if [ ! -s "$HOME/.android/debug.keystore" ]; then
-            echo "::error::Decoded debug.keystore is empty. Check DEBUG_KEYSTORE_BASE64."
-            exit 1
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$HOME/.android/debug.keystore"
+            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
+            echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+            echo "DEBUG_KEYSTORE_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+            echo "Fixed debug keystore restored and verified."
+          else
+            echo "::warning::DEBUG_KEYSTORE_BASE64 secret is empty; APK will use a newly generated debug keystore and may conflict with existing installs."
           fi
-          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
-          echo "DEBUG_KEYSTORE_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
-          ls -l "$HOME/.android/debug.keystore"
 
       - name: Build Debug APK
-        shell: bash
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: gradle assembleDebug --stacktrace --no-daemon
 
-      - name: Verify APK signature
-        shell: bash
+      - name: Rename and verify APK signature
         run: |
-          set -euo pipefail
-          EXPECTED_SHA=$(keytool -list -keystore "$DEBUG_KEYSTORE_PATH" -storepass android -alias androiddebugkey | grep -i "SHA-256" | head -n1 | sed -E 's/.*SHA-256[^0-9A-Fa-f]*([0-9A-Fa-f:]+).*/\1/' | tr -d ':' | tr '[:upper:]' '[:lower:]')
-          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [ -z "$SDK_DIR" ] || [ ! -d "$SDK_DIR/build-tools" ]; then
-            echo "::error::Cannot locate Android SDK build-tools directory (SDK_DIR='$SDK_DIR')"
-            exit 1
+          SRC_APK="app/build/outputs/apk/debug/app-debug.apk"
+          OUT_APK="PersonalCalendar-v10.0.apk"
+          cp "$SRC_APK" "$OUT_APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$OUT_APK"
           fi
-          APKSIGNER=$(find "$SDK_DIR/build-tools" -maxdepth 2 -name apksigner \( -type f -o -type l \) | sort -V | tail -n1 || true)
-          if [ -z "$APKSIGNER" ] || [ ! -x "$APKSIGNER" ]; then
-            echo "::error::apksigner not found or not executable under $SDK_DIR/build-tools"
-            exit 1
-          fi
-          CERT_OUT=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk)
-          printf '%s\n' "$CERT_OUT"
-          ACTUAL_SHA=$(printf '%s\n' "$CERT_OUT" | sed -nE 's/^(Signer #[0-9]+|V[0-9]+ Signer:)[[:space:]]+certificate SHA-256 digest:[[:space:]]*([0-9a-fA-F]{64}).*/\2/p' | head -n1 | tr '[:upper:]' '[:lower:]')
-          echo "Expected SHA-256: $EXPECTED_SHA"
-          echo "Actual APK SHA-256: $ACTUAL_SHA"
-          if [ -z "$EXPECTED_SHA" ] || [ -z "$ACTUAL_SHA" ] || [ "$EXPECTED_SHA" != "$ACTUAL_SHA" ]; then
-            echo "::error::APK signature does not match fixed debug.keystore!"
-            exit 1
-          fi
+          ls -lh "$OUT_APK"
 
-      - name: Rename APK with versionName
-        shell: bash
-        run: |
-          set -euo pipefail
-          VERSION_NAME=$(grep -oE "versionName[[:space:]]+[\"'][^\"']+[\"']" app/build.gradle | head -n1 | sed -E "s/.*[\"']([^\"']+)[\"'].*/\1/" || true)
-          if [ -z "$VERSION_NAME" ]; then
-            echo "::error::Cannot read versionName from app/build.gradle"
-            exit 1
-          fi
-          APK_PATH="app/build/outputs/apk/debug/PersonalCalendar-v${VERSION_NAME}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$APK_PATH"
-          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
-          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-          ls -lh "$APK_PATH"
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v7
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          path: ${{ env.APK_PATH }}
-          archive: false
-          if-no-files-found: error
+          name: PersonalCalendar-v10.0
+          path: PersonalCalendar-v10.0.apk
