@@ -2,10 +2,11 @@ name: Build and Release APK
 
 on:
   push:
-    tags:
-      - "v*"
-  release:
-    types: [published]
+    branches:
+      - main
+    paths:
+      - "version.properties"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,32 +18,42 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Verify version.properties matches Tag
+      - name: Read version.properties and check tag
+        id: ver
         run: |
           set -e
-          TAG_RAW="${GITHUB_REF_NAME:-}"
-          TAG_VER="${TAG_RAW#v}"
           PROP_VER=$(grep -E '^VERSION_NAME=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          echo "Tag version: $TAG_VER | version.properties: $PROP_VER"
-          if [ -n "$TAG_VER" ] && [ "$TAG_VER" != "$PROP_VER" ]; then
-            echo "Version mismatch between tag ($TAG_VER) and version.properties ($PROP_VER)"
-            exit 1
+          TAG_NAME="v${PROP_VER}"
+          echo "Detected version: $PROP_VER (tag: $TAG_NAME)"
+
+          if git ls-remote --tags origin "refs/tags/${TAG_NAME}" | grep -q "${TAG_NAME}"; then
+            echo "Tag ${TAG_NAME} already exists, skipping release."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
+        if: steps.ver.outputs.skip == 'false'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Setup Gradle
+        if: steps.ver.outputs.skip == 'false'
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
+        if: steps.ver.outputs.skip == 'false'
         run: gradle assembleRelease --no-daemon
 
       - name: Sign APK and generate SHA256SUMS
+        if: steps.ver.outputs.skip == 'false'
         id: sign
         env:
           RELEASE_KS_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -50,11 +61,11 @@ jobs:
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
           DEBUG_KS_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          TAG_NAME: ${{ steps.ver.outputs.tag_name }}
         run: |
           set -e
           OUT_DIR="app/build/outputs/apk/release"
           UNSIGNED_APK=$(find "$OUT_DIR" -name "*.apk" | head -n 1)
-          TAG_NAME="${GITHUB_REF_NAME:-v12.2}"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
 
           if [ -n "$RELEASE_KS_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
@@ -90,9 +101,14 @@ jobs:
           echo "apk_path=$SIGNED_APK" >> "$GITHUB_OUTPUT"
           echo "sha_path=$SHA_FILE" >> "$GITHUB_OUTPUT"
 
-      - name: Upload APK and SHA256SUMS to Release
+      - name: Create Release and Upload APK + SHA256SUMS
+        if: steps.ver.outputs.skip == 'false'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag_name }}
+          name: ${{ steps.ver.outputs.tag_name }}
+          make_latest: "true"
+          generate_release_notes: true
           files: |
             ${{ steps.sign.outputs.apk_path }}
             ${{ steps.sign.outputs.sha_path }}
