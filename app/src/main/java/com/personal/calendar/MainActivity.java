@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getAppVersion() {
-            return "12.1";
+            return BuildConfig.APP_VERSION_NAME;
         }
     }
 

@@ -1,6 +1,17 @@
+import java.util.Properties
+
 plugins {
     id 'com.android.application'
 }
+
+def versionPropsFile = rootProject.file("version.properties")
+def versionProps = new Properties()
+if (versionPropsFile.exists()) {
+    versionPropsFile.withInputStream { versionProps.load(it) }
+}
+
+def resolvedVersionName = versionProps.getProperty("VERSION_NAME", "12.2").trim()
+def resolvedVersionCode = (versionProps.getProperty("VERSION_CODE", "14").trim()).toInteger()
 
 android {
     namespace 'com.personal.calendar'
@@ -10,8 +21,13 @@ android {
         applicationId "com.personal.calendar"
         minSdk 24
         targetSdk 34
-        versionCode 13
-        versionName "12.1"
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
+        buildConfigField "String", "APP_VERSION_NAME", "\"${resolvedVersionName}\""
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     def fixedDebugKeystore = System.getenv("DEBUG_KEYSTORE_PATH")
@@ -42,6 +58,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
 dependencies {
     implementation 'androidx.core:core:1.13.1'
 }
