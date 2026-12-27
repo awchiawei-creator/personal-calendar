@@ -1558,10 +1558,13 @@
       align-items: start;
     }
     #paneFortuneLot.active {
-      display: grid;
-      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-      gap: 12px 14px;
-      align-items: start;
+      display: block;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    #paneFortuneLot .fortune-dirs,
+    #paneFortuneLot .card-share-bar {
+      justify-content: center;
     }
     #paneFortuneZiwei.active {
       display: grid;
@@ -1756,9 +1759,9 @@
   </div>
 
   <div class="sub-tabs" id="fortuneSubTabs">
-    <button type="button" class="sub-tab-btn active" data-subtab="zodiac">星座</button>
+    <button type="button" class="sub-tab-btn active" data-subtab="lot">每日一签</button>
+    <button type="button" class="sub-tab-btn" data-subtab="zodiac">星座</button>
     <button type="button" class="sub-tab-btn" data-subtab="shengxiao">生肖</button>
-    <button type="button" class="sub-tab-btn" data-subtab="lot">每日一签</button>
     <button type="button" class="sub-tab-btn" data-subtab="ziwei">紫微斗数</button>
     <button type="button" class="sub-tab-btn" data-subtab="tarot">塔罗牌</button>
     <button type="button" class="sub-tab-btn" data-subtab="match">速配</button>
@@ -1767,13 +1770,12 @@
   </div>
 
   <!-- 子页 1: 星座 -->
-  <div class="fortune-pane active" id="paneFortuneZodiac">
+  <div class="fortune-pane" id="paneFortuneZodiac">
     <div class="card pad" id="horoPageCard">
       <div class="fortune-head">
         <span class="fortune-title" id="horoPageTitle">星座运势</span>
         <div class="fortune-head-right">
           <span class="fortune-badge offline" id="horoPageSource">离线推演</span>
-          <button type="button" class="fortune-btn" id="openHoroModalBtn">弹窗详情</button>
         </div>
       </div>
       <div class="fortune-actions" style="margin-top:10px;">
@@ -1815,7 +1817,7 @@
   </div>
 
   <!-- 子页 2: 每日一签 -->
-  <div class="fortune-pane" id="paneFortuneLot">
+  <div class="fortune-pane active" id="paneFortuneLot">
     <div class="fortune-dirs" id="fortuneDirs"></div>
     <div class="stick-card" id="stickCard"></div>
     <div class="card-share-bar">
@@ -2017,7 +2019,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.13</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.14</span>
   </div>
 
   <div class="settings-group">
@@ -2154,7 +2156,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.13 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.14 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -2756,7 +2758,7 @@
   let viewMonth = today.getMonth();
   let selectedDate = new Date(today);
   let activeTab = 'calendar';
-  let activeFortuneSubtab = 'daily';
+  let activeFortuneSubtab = 'lot';
   let activeHoroPeriod = 'today';
   let allNotesExpanded = false;
   let backupMode = 'export';
@@ -2773,6 +2775,7 @@
     if (tab === 'almanac') renderAlmanacPage();
     if (tab === 'fortune') {
       renderFortunePage();
+      if (activeFortuneSubtab === 'lot') renderFortunePage();
       if (activeFortuneSubtab === 'shengxiao') renderShengxiaoPane();
       if (activeFortuneSubtab === 'zodiac' || activeFortuneSubtab === 'daily') {
         const savedSlug = getZodiacSlug();
@@ -3546,7 +3549,6 @@
     showToast('已保存默认星座');
   });
   $('horoPageRefresh').addEventListener('click', () => fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, true));
-  $('openHoroModalBtn').addEventListener('click', openHoroscopeModal);
   $('closeHoroscope').addEventListener('click', closeHoroscopeModal);
   $('horoModalRefresh').addEventListener('click', () => fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, true));
   $('horoscopeModal').addEventListener('click', e => { if (e.target === $('horoscopeModal')) closeHoroscopeModal(); });
@@ -4024,7 +4026,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.13';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.14';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
