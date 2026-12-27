@@ -2,11 +2,10 @@ name: Build and Release APK
 
 on:
   push:
-    branches:
-      - main
-    paths:
-      - "version.properties"
-  workflow_dispatch:
+    tags:
+      - "v*"
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -18,42 +17,32 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Read version.properties and check tag
-        id: ver
+      - name: Verify version.properties matches Tag
         run: |
           set -e
+          TAG_RAW="${GITHUB_REF_NAME:-}"
+          TAG_VER="${TAG_RAW#v}"
           PROP_VER=$(grep -E '^VERSION_NAME=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          TAG_NAME="v${PROP_VER}"
-          echo "Detected version: $PROP_VER (tag: $TAG_NAME)"
-
-          if git ls-remote --tags origin "refs/tags/${TAG_NAME}" | grep -q "${TAG_NAME}"; then
-            echo "Tag ${TAG_NAME} already exists, skipping release."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Tag version: $TAG_VER | version.properties: $PROP_VER"
+          if [ -n "$TAG_VER" ] && [ "$TAG_VER" != "$PROP_VER" ]; then
+            echo "Version mismatch between tag ($TAG_VER) and version.properties ($PROP_VER)"
+            exit 1
           fi
-          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
-        if: steps.ver.outputs.skip == 'false'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Setup Gradle
-        if: steps.ver.outputs.skip == 'false'
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
-        if: steps.ver.outputs.skip == 'false'
         run: gradle assembleRelease --no-daemon
 
       - name: Sign APK and generate SHA256SUMS
-        if: steps.ver.outputs.skip == 'false'
         id: sign
         env:
           RELEASE_KS_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -61,11 +50,11 @@ jobs:
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
           DEBUG_KS_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
-          TAG_NAME: ${{ steps.ver.outputs.tag_name }}
         run: |
           set -e
           OUT_DIR="app/build/outputs/apk/release"
           UNSIGNED_APK=$(find "$OUT_DIR" -name "*.apk" | head -n 1)
+          TAG_NAME="${GITHUB_REF_NAME:-v12.2}"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
 
           if [ -n "$RELEASE_KS_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
@@ -101,14 +90,46 @@ jobs:
           echo "apk_path=$SIGNED_APK" >> "$GITHUB_OUTPUT"
           echo "sha_path=$SHA_FILE" >> "$GITHUB_OUTPUT"
 
-      - name: Create Release and Upload APK + SHA256SUMS
-        if: steps.ver.outputs.skip == 'false'
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        run: |
+          python3 - << 'PY'
+          import os, re
+          tag = os.environ.get("GITHUB_REF_NAME", "").strip()
+          ver = tag.lstrip("vV")
+          out = []
+          if os.path.exists("CHANGELOG.md"):
+              text = open("CHANGELOG.md", encoding="utf-8").read()
+              m = re.search(rf"^##\s+v?{re.escape(ver)}\b.*$", text, re.M)
+              if m:
+                  rest = text[m.end():]
+                  end_m = re.search(r"^##\s+|^---\s*$", rest, re.M)
+                  section = rest[:end_m.start()] if end_m else rest
+                  # Drop developer upload instructions section
+                  dev_m = re.search(r"^###\s*本次上传覆盖文件.*$", section, re.M)
+                  if dev_m:
+                      section = section[:dev_m.start()]
+                  out_lines = []
+                  for line in section.splitlines():
+                      s = line.strip()
+                      if not s or s.startswith("###"):
+                          continue
+                      if s.startswith(("- ", "* ")):
+                          out_lines.append("• " + s[2:].replace("**", ""))
+                      else:
+                          out_lines.append(s.replace("**", ""))
+                  out = out_lines
+          if not out:
+              out = ["• 优化使用体验并修复已知问题。"]
+          open("release_notes.md", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          print("Generated release_notes.md:")
+          print("\n".join(out))
+          PY
+
+      - name: Upload APK and SHA256SUMS to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.ver.outputs.tag_name }}
-          name: ${{ steps.ver.outputs.tag_name }}
-          make_latest: "true"
-          generate_release_notes: true
+          body_path: release_notes.md
           files: |
             ${{ steps.sign.outputs.apk_path }}
             ${{ steps.sign.outputs.sha_path }}
