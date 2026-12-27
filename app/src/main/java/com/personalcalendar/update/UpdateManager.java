@@ -33,7 +33,7 @@ public class UpdateManager {
     public interface Callback {
         void onStatus(String message);
         void onNoUpdate(String currentVersion);
-        void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl);
+        void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes);
         void onError(String error);
     }
 
@@ -115,7 +115,11 @@ public class UpdateManager {
                     cb.onError("Release 缺少 APK 或 SHA256SUMS.txt");
                     return;
                 }
-                cb.onUpdateAvailable(tagName, apkUrl, apkName, shaUrl);
+                String releaseNotes = obj.optString("body", "").trim();
+                if (releaseNotes.length() > 600) {
+                    releaseNotes = releaseNotes.substring(0, 600).trim() + "...";
+                }
+                cb.onUpdateAvailable(tagName, apkUrl, apkName, shaUrl, releaseNotes);
             } catch (Exception e) {
                 cb.onError("检查更新失败：" + e.getMessage());
             } finally {
@@ -184,7 +188,7 @@ public class UpdateManager {
     }
 
     private static String fetchText(String urlStr) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.6", 12000, 12000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.7", 12000, 12000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
@@ -205,7 +209,7 @@ public class UpdateManager {
     }
 
     private static void downloadToFile(String urlStr, File out) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.6", 15000, 35000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.7", 15000, 35000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);

@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+            public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
                 String ignoredTag = sp.getString(KEY_IGNORED_TAG, "");
                 if (latestTag != null && latestTag.equals(ignoredTag)) {
                     return;
@@ -89,8 +89,11 @@ public class MainActivity extends Activity {
                 pendingApkName = apkName;
                 pendingShaUrl = shaUrl;
                 String msg = "发现新版本 " + latestTag + "（" + apkName + "）";
+                String notesPart = (releaseNotes != null && !releaseNotes.trim().isEmpty())
+                        ? "\n\n更新内容：\n" + releaseNotes.trim()
+                        : "";
                 emitUpdateEvent("available", msg, latestTag, apkName);
-                showUpdateDialog("发现新版本", msg + "\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true, true);
+                showUpdateDialog("发现新版本", msg + notesPart + "\n\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true, true);
             }
 
             @Override
@@ -204,7 +207,7 @@ public class MainActivity extends Activity {
                         }
 
                         @Override
-                        public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+                        public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
                             emitUpdateEvent("available", "发现新版本 " + latestTag, latestTag, apkName);
                         }
 
@@ -289,6 +292,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void saveCountdowns(String json) {
+            HolidayStore.saveCountdownsJson(MainActivity.this, json);
+            notifyWidgetRefresh();
+        }
+
+        @JavascriptInterface
         public void refreshWidget() {
             notifyWidgetRefresh();
         }
@@ -323,14 +332,17 @@ public class MainActivity extends Activity {
                 }
 
                 @Override
-                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
                     pendingTagName = latestTag;
                     pendingApkUrl = apkUrl;
                     pendingApkName = apkName;
                     pendingShaUrl = shaUrl;
                     String msg = "发现新版本 " + latestTag + "（" + apkName + "）";
+                    String notesPart = (releaseNotes != null && !releaseNotes.trim().isEmpty())
+                            ? "\n\n更新内容：\n" + releaseNotes.trim()
+                            : "";
                     emitUpdateEvent("available", msg, latestTag, apkName);
-                    showUpdateDialog("发现新版本", msg + "\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true);
+                    showUpdateDialog("发现新版本", msg + notesPart + "\n\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true);
                 }
 
                 @Override
@@ -360,7 +372,7 @@ public class MainActivity extends Activity {
                 }
 
                 @Override
-                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
                     emitUpdateEvent("available", "发现新版本 " + latestTag, latestTag, apkName);
                 }
 

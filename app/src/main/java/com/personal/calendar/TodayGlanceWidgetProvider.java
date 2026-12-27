@@ -10,6 +10,7 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.widget.RemoteViews;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
@@ -59,6 +60,58 @@ public class TodayGlanceWidgetProvider extends AppWidgetProvider {
         return mask == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    private static String findNearestCountdownText(Context context, Calendar today) {
+        try {
+            String raw = HolidayStore.getCountdownsJson(context);
+            if (raw == null || raw.trim().isEmpty()) return null;
+            JSONArray arr = new JSONArray(raw);
+            if (arr.length() == 0) return null;
+
+            Calendar todayZero = (Calendar) today.clone();
+            todayZero.set(Calendar.HOUR_OF_DAY, 0);
+            todayZero.set(Calendar.MINUTE, 0);
+            todayZero.set(Calendar.SECOND, 0);
+            todayZero.set(Calendar.MILLISECOND, 0);
+            long todayMs = todayZero.getTimeInMillis();
+            long dayMs = 24L * 60L * 60L * 1000L;
+
+            String bestTitle = null;
+            long bestDiff = Long.MAX_VALUE;
+            SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            fmt.setLenient(false);
+
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject item = arr.optJSONObject(i);
+                if (item == null) continue;
+                String title = item.optString("title", "").trim();
+                String dateStr = item.optString("date", "").trim();
+                if (title.isEmpty() || dateStr.isEmpty()) continue;
+                try {
+                    Calendar target = Calendar.getInstance();
+                    target.setTime(fmt.parse(dateStr));
+                    target.set(Calendar.HOUR_OF_DAY, 0);
+                    target.set(Calendar.MINUTE, 0);
+                    target.set(Calendar.SECOND, 0);
+                    target.set(Calendar.MILLISECOND, 0);
+                    long diff = Math.round((target.getTimeInMillis() - todayMs) / (double) dayMs);
+                    if (diff >= 0 && diff < bestDiff) {
+                        bestDiff = diff;
+                        bestTitle = title;
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+            if (bestTitle != null) {
+                if (bestDiff == 0) {
+                    return "今日倒计时：" + bestTitle;
+                }
+                return "倒计时：" + bestTitle + "（还有 " + bestDiff + " 天）";
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
     private static String findNextHolidayText(Context context, Calendar today) {
         try {
             String raw = HolidayStore.getMyHolidaysJson(context);
@@ -103,7 +156,8 @@ public class TodayGlanceWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.tg_title, today.get(Calendar.YEAR) + "年" + m + "月" + d + "日 · " + weekLabel);
         views.setTextColor(R.id.tg_title, textMain);
 
-        views.setTextViewText(R.id.tg_sub, findNextHolidayText(context, today));
+        String cdText = findNearestCountdownText(context, today);
+        views.setTextViewText(R.id.tg_sub, cdText != null ? cdText : findNextHolidayText(context, today));
         views.setTextColor(R.id.tg_sub, textSub);
 
         Intent openIntent = new Intent(context, MainActivity.class);

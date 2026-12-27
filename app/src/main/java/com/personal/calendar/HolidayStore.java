@@ -23,6 +23,7 @@ public class HolidayStore {
     private static final String KEY_THEME_MODE = "theme_mode";
     private static final String KEY_REGION_MODE = "region_mode";
     private static final String KEY_WEEK_START = "week_start";
+    private static final String KEY_COUNTDOWNS_JSON = "countdowns_json";
     private static final String TAG = "HolidayStore";
 
     public static class CnHoliday {
@@ -451,5 +452,15 @@ public class HolidayStore {
         } finally {
             if (conn != null) conn.disconnect();
         }
+    }
+
+    public static String getCountdownsJson(Context context) {
+        SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        return sp.getString(KEY_COUNTDOWNS_JSON, "[]");
+    }
+
+    public static void saveCountdownsJson(Context context, String json) {
+        SharedPreferences sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        sp.edit().putString(KEY_COUNTDOWNS_JSON, json != null ? json : "[]").apply();
     }
 }

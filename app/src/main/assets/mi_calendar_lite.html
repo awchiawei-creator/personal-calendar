@@ -1427,7 +1427,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.6</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.7</span>
   </div>
 
   <div class="settings-group">
@@ -1488,8 +1488,8 @@
     </div>
     <div class="all-notes-list" id="allNotesList" style="display:none;"></div>
     <div class="settings-btn-row">
-      <button type="button" class="fortune-btn" id="exportNotesBtn">导出记事 JSON</button>
-      <button type="button" class="fortune-btn" id="importNotesBtn">导入记事 JSON</button>
+      <button type="button" class="fortune-btn" id="exportNotesBtn">导出全量备份 JSON</button>
+      <button type="button" class="fortune-btn" id="importNotesBtn">导入全量备份 JSON</button>
     </div>
   </div>
 
@@ -1508,7 +1508,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.6 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.7 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -3275,7 +3275,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.6';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.7';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3318,18 +3318,37 @@
   });
   $('toggleAllNotesBtn').addEventListener('click', () => { allNotesExpanded = !allNotesExpanded; renderAllNotesSection(); });
 
+  function buildFullBackupPayload() {
+    let zwProfile = null;
+    try { zwProfile = JSON.parse(localStorage.getItem(ZIWEI_PROFILE_KEY) || 'null'); } catch (_) {}
+    return {
+      backupType: 'personal-calendar-full-v1',
+      exportedAt: new Date().toISOString(),
+      notes,
+      countdowns,
+      prefs: {
+        theme: localStorage.getItem(THEME_KEY) || theme,
+        region: localStorage.getItem(REGION_KEY) || region,
+        weekStart: Number(localStorage.getItem(WEEK_KEY) ?? weekStart),
+        horoscope: localStorage.getItem(HOROSCOPE_PREF_KEY) || '',
+        shengxiao: localStorage.getItem(SHENGXIAO_PREF_KEY) || '',
+        ziweiProfile: zwProfile
+      }
+    };
+  }
+
   function openBackupModal(mode) {
     backupMode = mode;
     const ta = $('notesBackupText');
     if (mode === 'export') {
-      $('notesBackupTitle').textContent = '导出记事 JSON';
-      $('notesBackupDesc').textContent = '点击「复制 JSON」或手动全选复制，可保存到备忘录或云盘。';
+      $('notesBackupTitle').textContent = '导出全量备份 JSON';
+      $('notesBackupDesc').textContent = '包含记事、重要日期倒计时与偏好设置。点击「复制 JSON」可保存到备忘录或云盘。';
       $('confirmBackupAction').textContent = '复制 JSON';
-      ta.value = JSON.stringify(notes, null, 2);
+      ta.value = JSON.stringify(buildFullBackupPayload(), null, 2);
       ta.readOnly = true;
     } else {
-      $('notesBackupTitle').textContent = '导入记事 JSON';
-      $('notesBackupDesc').textContent = '粘贴先前导出的 JSON，将与现有记事合并并自动去重。';
+      $('notesBackupTitle').textContent = '导入全量备份 JSON';
+      $('notesBackupDesc').textContent = '粘贴全量备份 JSON 或旧版纯记事 JSON，将自动合并去重并恢复倒计时与偏好。';
       $('confirmBackupAction').textContent = '合并导入';
       ta.value = '';
       ta.readOnly = false;
@@ -3346,28 +3365,95 @@
     if (backupMode === 'export') {
       ta.focus(); ta.select();
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ta.value).then(() => showToast('已复制记事 JSON')).catch(() => showToast('请长按文本框手动复制'));
+        navigator.clipboard.writeText(ta.value).then(() => showToast('已复制全量备份 JSON')).catch(() => showToast('请长按文本框手动复制'));
       } else {
-        try { document.execCommand('copy'); showToast('已复制记事 JSON'); } catch (_) { showToast('请长按文本框手动复制'); }
+        try { document.execCommand('copy'); showToast('已复制全量备份 JSON'); } catch (_) { showToast('请长按文本框手动复制'); }
       }
     } else {
       try {
         const parsed = JSON.parse(ta.value || '{}');
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式无效');
-        let added = 0;
-        for (const [k, v] of Object.entries(parsed)) {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(v)) continue;
-          if (!Array.isArray(notes[k])) notes[k] = [];
-          for (const item of v) {
-            const text = String(item || '').trim();
-            if (text && !notes[k].includes(text)) { notes[k].push(text); added++; }
+        const isFull = parsed.backupType === 'personal-calendar-full-v1'
+          || (parsed.notes && typeof parsed.notes === 'object')
+          || Array.isArray(parsed.countdowns)
+          || (parsed.prefs && typeof parsed.prefs === 'object');
+
+        const noteSource = isFull ? (parsed.notes || {}) : parsed;
+        let addedNotes = 0;
+        if (noteSource && typeof noteSource === 'object' && !Array.isArray(noteSource)) {
+          for (const [k, v] of Object.entries(noteSource)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(v)) continue;
+            if (!Array.isArray(notes[k])) notes[k] = [];
+            for (const item of v) {
+              const text = String(item || '').trim();
+              if (text && !notes[k].includes(text)) { notes[k].push(text); addedNotes++; }
+            }
+            if (notes[k].length === 0) delete notes[k];
           }
-          if (notes[k].length === 0) delete notes[k];
+          localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
         }
-        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+
+        let addedCds = 0;
+        if (isFull && Array.isArray(parsed.countdowns)) {
+          const existingKeys = new Set(countdowns.map(x => `${x.title}|${x.date}`));
+          for (const cd of parsed.countdowns) {
+            if (!cd || typeof cd !== 'object') continue;
+            const title = String(cd.title || '').trim();
+            const dateVal = String(cd.date || '').trim();
+            if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) continue;
+            const key = `${title}|${dateVal}`;
+            if (!existingKeys.has(key)) {
+              countdowns.push({ id: cd.id || (String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6)), title, date: dateVal });
+              existingKeys.add(key);
+              addedCds++;
+            }
+          }
+          saveCountdowns();
+        }
+
+        let restoredPrefs = false;
+        if (isFull && parsed.prefs && typeof parsed.prefs === 'object') {
+          const p = parsed.prefs;
+          if (p.theme === 'auto' || p.theme === 'light' || p.theme === 'dark') {
+            theme = p.theme;
+            localStorage.setItem(THEME_KEY, theme);
+            if (bridge && bridge.saveThemeMode) { try { bridge.saveThemeMode(theme); } catch (_) {} }
+            applyTheme();
+            restoredPrefs = true;
+          }
+          if (p.region === 'both' || p.region === 'my' || p.region === 'cn') {
+            region = p.region;
+            localStorage.setItem(REGION_KEY, region);
+            if (bridge && bridge.saveRegionMode) { try { bridge.saveRegionMode(region); } catch (_) {} }
+            restoredPrefs = true;
+          }
+          if (p.weekStart === 0 || p.weekStart === 1) {
+            weekStart = p.weekStart;
+            localStorage.setItem(WEEK_KEY, String(weekStart));
+            if (bridge && bridge.saveWeekStart) { try { bridge.saveWeekStart(weekStart); } catch (_) {} }
+            restoredPrefs = true;
+          }
+          if (typeof p.horoscope === 'string') {
+            if (p.horoscope) localStorage.setItem(HOROSCOPE_PREF_KEY, p.horoscope);
+            else localStorage.removeItem(HOROSCOPE_PREF_KEY);
+            restoredPrefs = true;
+          }
+          if (typeof p.shengxiao === 'string') {
+            if (p.shengxiao) localStorage.setItem(SHENGXIAO_PREF_KEY, p.shengxiao);
+            else localStorage.removeItem(SHENGXIAO_PREF_KEY);
+            restoredPrefs = true;
+          }
+          if (p.ziweiProfile && typeof p.ziweiProfile === 'object') {
+            localStorage.setItem(ZIWEI_PROFILE_KEY, JSON.stringify(p.ziweiProfile));
+            restoredPrefs = true;
+          }
+        }
+
         closeBackupModal();
         renderAll();
-        showToast(`已导入 ${added} 条新记事`);
+        showToast(isFull
+          ? `已导入 ${addedNotes} 条记事、${addedCds} 项倒计时${restoredPrefs ? '，已恢复偏好' : ''}`
+          : `已导入 ${addedNotes} 条新记事`);
       } catch (_) {
         showToast('JSON 格式有误，请检查后重试');
       }
@@ -3625,7 +3711,15 @@
   } catch (_) {}
 
   function saveCountdowns() {
-    try { localStorage.setItem(CD_KEY, JSON.stringify(countdowns)); } catch (_) {}
+    try {
+      const json = JSON.stringify(countdowns);
+      localStorage.setItem(CD_KEY, json);
+      if (bridge && bridge.saveCountdowns) { bridge.saveCountdowns(json); }
+    } catch (_) {}
+  }
+  // 启动时将本地倒计时同步给桌面小组件
+  if (bridge && bridge.saveCountdowns) {
+    try { bridge.saveCountdowns(JSON.stringify(countdowns)); } catch (_) {}
   }
 
   function isOffDay(d) {
