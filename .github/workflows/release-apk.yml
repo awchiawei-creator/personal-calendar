@@ -22,16 +22,25 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Verify version.properties matches Tag
+        id: ver
         run: |
           set -e
-          TAG_RAW="${GITHUB_REF_NAME:-}"
-          TAG_VER="${TAG_RAW#v}"
           PROP_VER=$(grep -E '^VERSION_NAME=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          echo "Tag version: $TAG_VER | version.properties: $PROP_VER"
-          if [ -n "$TAG_VER" ] && [ "$TAG_VER" != "$PROP_VER" ]; then
-            echo "Version mismatch between tag ($TAG_VER) and version.properties ($PROP_VER)"
-            exit 1
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            TAG_RAW="${GITHUB_REF_NAME:-}"
+            TAG_VER="${TAG_RAW#v}"
+            echo "Tag version: $TAG_VER | version.properties: $PROP_VER"
+            if [ -n "$TAG_VER" ] && [ "$TAG_VER" != "$PROP_VER" ]; then
+              echo "Version mismatch between tag ($TAG_VER) and version.properties ($PROP_VER)"
+              exit 1
+            fi
+            RESOLVED_TAG="$TAG_RAW"
+          else
+            RESOLVED_TAG="v${PROP_VER}"
+            echo "Branch/manual build (${GITHUB_REF_NAME:-}): using version.properties -> $RESOLVED_TAG"
           fi
+          echo "tag_name=$RESOLVED_TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$PROP_VER" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -47,7 +56,7 @@ jobs:
         run: |
           python3 - << 'PY'
           import os, re
-          tag = os.environ.get("GITHUB_REF_NAME", "").strip()
+          tag = "${{ steps.ver.outputs.tag_name }}".strip()
           ver = tag.lstrip("vV")
           out = []
           if os.path.exists("CHANGELOG.md"):
@@ -96,7 +105,7 @@ jobs:
           set -e
           OUT_DIR="app/build/outputs/apk/release"
           UNSIGNED_APK=$(find "$OUT_DIR" -name "*.apk" | head -n 1)
-          TAG_NAME="${GITHUB_REF_NAME:-v12.2}"
+          TAG_NAME="${{ steps.ver.outputs.tag_name }}"
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
 
           if [ -n "$RELEASE_KS_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
@@ -135,6 +144,7 @@ jobs:
       - name: Upload APK and SHA256SUMS to Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag_name }}
           body_path: release_notes.md
           files: |
             ${{ steps.sign.outputs.apk_path }}
