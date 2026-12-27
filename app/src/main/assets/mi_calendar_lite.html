@@ -1116,6 +1116,96 @@
   .sx-bar-fill.health { background: #059669; }
 
 
+  /* v13.11: 双人速配 / 卡片分享 / 配色与字号 */
+  .accent-swatches {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .accent-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.65);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .accent-dot.active {
+    border-color: var(--text);
+    transform: scale(1.1);
+  }
+  .card-share-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .card-share-bar .fortune-btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .match-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .match-person-box {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .match-person-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .match-score-hero {
+    text-align: center;
+    padding: 14px 10px;
+    margin-top: 10px;
+    border-radius: 14px;
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+  }
+  .match-score-num {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.1;
+  }
+  .match-score-tag {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .match-detail-box {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .match-detail-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
   /* v13.9: 农历/每年重复倒计时 & 黄历吉日反查 */
   .cd-opts-row {
     display: flex;
@@ -1495,6 +1585,7 @@
     <button type="button" class="sub-tab-btn" data-subtab="lot">每日一签</button>
     <button type="button" class="sub-tab-btn" data-subtab="ziwei">紫微斗数</button>
     <button type="button" class="sub-tab-btn" data-subtab="tarot">塔罗牌</button>
+    <button type="button" class="sub-tab-btn" data-subtab="match">速配</button>
   </div>
 
   <!-- 子页 1: 星座 -->
@@ -1513,6 +1604,10 @@
       </div>
       <div class="horo-period-tabs" id="horoPagePeriodTabs"></div>
       <div class="horo-stack" id="horoPageBody"></div>
+      <div class="card-share-bar">
+        <button type="button" class="fortune-btn" id="horoSaveCardBtn">保存运势卡片</button>
+        <button type="button" class="fortune-btn primary" id="horoShareCardBtn">分享卡片</button>
+      </div>
     </div>
   </div>
 
@@ -1536,6 +1631,10 @@
   <div class="fortune-pane" id="paneFortuneLot">
     <div class="fortune-dirs" id="fortuneDirs"></div>
     <div class="stick-card" id="stickCard"></div>
+    <div class="card-share-bar">
+      <button type="button" class="fortune-btn" id="lotSaveCardBtn">保存签文卡片</button>
+      <button type="button" class="fortune-btn primary" id="lotShareCardBtn">分享签文</button>
+    </div>
   </div>
 
   <!-- 子页 2: 紫微斗数（全离线排盘） -->
@@ -1632,13 +1731,40 @@
       <div class="tarot-history-list" id="tarotHistoryList"></div>
     </div>
   </div>
+  <!-- 子页 6: 双人速配 / 缘分合盘（v13.11 全离线） -->
+  <div class="fortune-pane" id="paneFortuneMatch">
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title">双人速配 · 缘分合盘</span>
+        <span class="fortune-badge offline">离线合盘</span>
+      </div>
+      <div class="match-form-grid">
+        <div class="match-person-box">
+          <div class="match-person-title">TA / 我（甲方）</div>
+          <input class="zw-input" type="text" id="matchNameA" placeholder="昵称（可选）" value="我">
+          <select class="fortune-select" id="matchZodiacA" aria-label="甲方星座"></select>
+          <select class="fortune-select" id="matchSxA" aria-label="甲方生肖"></select>
+        </div>
+        <div class="match-person-box">
+          <div class="match-person-title">对方（乙方）</div>
+          <input class="zw-input" type="text" id="matchNameB" placeholder="昵称（可选）" value="TA">
+          <select class="fortune-select" id="matchZodiacB" aria-label="乙方星座"></select>
+          <select class="fortune-select" id="matchSxB" aria-label="乙方生肖"></select>
+        </div>
+      </div>
+      <div id="matchResultBox"></div>
+      <div class="card-share-bar">
+        <button type="button" class="fortune-btn" id="matchSaveCardBtn">保存合盘卡片</button>
+        <button type="button" class="fortune-btn primary" id="matchShareCardBtn">分享合盘</button>
+      </div>
+    </div>
+  </div>
 </section>
 
-<!-- Tab 4: 设置 -->
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.10</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.11</span>
   </div>
 
   <div class="settings-group">
@@ -1649,6 +1775,25 @@
         <button type="button" class="seg-btn" data-theme-val="auto">自动</button>
         <button type="button" class="seg-btn" data-theme-val="light">浅色</button>
         <button type="button" class="seg-btn" data-theme-val="dark">深色</button>
+      </div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <span class="setting-label">字体大小</span>
+      <div class="seg-group" id="fontScaleSeg">
+        <button type="button" class="seg-btn" data-scale-val="1">标准</button>
+        <button type="button" class="seg-btn" data-scale-val="1.1">偏大</button>
+        <button type="button" class="seg-btn" data-scale-val="1.2">大号</button>
+      </div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <span class="setting-label">主题配色</span>
+      <div class="accent-swatches" id="accentSwatches">
+        <button type="button" class="accent-dot" data-accent-val="blue" style="background:#0d84ff;" aria-label="天空蓝" title="天空蓝"></button>
+        <button type="button" class="accent-dot" data-accent-val="red" style="background:#dc2626;" aria-label="新春红" title="新春红"></button>
+        <button type="button" class="accent-dot" data-accent-val="teal" style="background:#0d9488;" aria-label="青瓷绿" title="青瓷绿"></button>
+        <button type="button" class="accent-dot" data-accent-val="purple" style="background:#7c3aed;" aria-label="暮光紫" title="暮光紫"></button>
       </div>
     </div>
     <div class="settings-divider"></div>
@@ -1730,7 +1875,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.10 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.11 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -2365,7 +2510,7 @@
 
   function switchFortuneSubtab(sub) {
     if (sub === 'daily') sub = 'zodiac';
-    if (!['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot'].includes(sub)) sub = 'zodiac';
+    if (!['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot', 'match'].includes(sub)) sub = 'zodiac';
     activeFortuneSubtab = sub;
     document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.subtab === sub);
@@ -2375,7 +2520,8 @@
       shengxiao: 'paneFortuneShengxiao',
       lot: 'paneFortuneLot',
       ziwei: 'paneFortuneZiwei',
-      tarot: 'paneFortuneTarot'
+      tarot: 'paneFortuneTarot',
+      match: 'paneFortuneMatch'
     };
     document.querySelectorAll('.fortune-pane').forEach(p => p.classList.remove('active'));
     const targetPane = $(paneMap[sub]);
@@ -2385,6 +2531,7 @@
     if (sub === 'lot') renderFortunePage();
     if (sub === 'ziwei') renderZiweiChart(false);
     if (sub === 'tarot') renderTarotSection();
+    if (sub === 'match') renderMatchPane();
   }
   document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
@@ -3594,7 +3741,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.10';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.11';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3803,7 +3950,374 @@
   });
 
   function renderAll() {
-    renderControls();
+    // === v13.11: 字号缩放 & 主题配色 ===
+  const FONT_SCALE_KEY = 'mi_cal_v1311_font_scale';
+  const ACCENT_KEY = 'mi_cal_v1311_accent';
+  const ACCENT_MAP = {
+    blue:   { name: '天空蓝', light: '#0d84ff', dark: '#3b9eff', softL: 'rgba(13,132,255,0.12)', softD: 'rgba(59,158,255,0.22)' },
+    red:    { name: '新春红', light: '#dc2626', dark: '#f87171', softL: 'rgba(220,38,38,0.12)', softD: 'rgba(248,113,113,0.22)' },
+    teal:   { name: '青瓷绿', light: '#0d9488', dark: '#2dd4bf', softL: 'rgba(13,148,136,0.12)', softD: 'rgba(45,212,191,0.22)' },
+    purple: { name: '暮光紫', light: '#7c3aed', dark: '#a78bfa', softL: 'rgba(124,58,237,0.12)', softD: 'rgba(167,139,250,0.22)' }
+  };
+  let fontScale = localStorage.getItem(FONT_SCALE_KEY) || '1';
+  let accentKey = localStorage.getItem(ACCENT_KEY) || 'blue';
+  if (!ACCENT_MAP[accentKey]) accentKey = 'blue';
+
+  function applyFontScale() {
+    const val = ['1', '1.1', '1.2'].includes(fontScale) ? fontScale : '1';
+    fontScale = val;
+    document.body.style.zoom = val === '1' ? '' : val;
+    document.querySelectorAll('#fontScaleSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.scaleVal === val);
+    });
+  }
+  function isCurrentlyDark() {
+    if (theme === 'dark') return true;
+    if (theme === 'light') return false;
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function applyAccent() {
+    const cfg = ACCENT_MAP[accentKey] || ACCENT_MAP.blue;
+    const dk = isCurrentlyDark();
+    const root = document.documentElement;
+    root.style.setProperty('--primary', dk ? cfg.dark : cfg.light);
+    root.style.setProperty('--primary-soft', dk ? cfg.softD : cfg.softL);
+    root.style.setProperty('--weekend', dk ? cfg.dark : cfg.light);
+    document.querySelectorAll('#accentSwatches .accent-dot').forEach(b => {
+      b.classList.toggle('active', b.dataset.accentVal === accentKey);
+    });
+  }
+  document.querySelectorAll('#fontScaleSeg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      fontScale = btn.dataset.scaleVal || '1';
+      localStorage.setItem(FONT_SCALE_KEY, fontScale);
+      applyFontScale();
+      showToast('字体大小已更新');
+    });
+  });
+  document.querySelectorAll('#accentSwatches .accent-dot').forEach(btn => {
+    btn.addEventListener('click', () => {
+      accentKey = btn.dataset.accentVal || 'blue';
+      localStorage.setItem(ACCENT_KEY, accentKey);
+      applyAccent();
+      showToast(`已切换至「${ACCENT_MAP[accentKey].name}」`);
+    });
+  });
+  applyFontScale();
+  applyAccent();
+
+  // Re-apply accent whenever theme changes
+  const _origApplyTheme = applyTheme;
+  applyTheme = function() {
+    _origApplyTheme();
+    applyAccent();
+  };
+
+  // === v13.11: 双人速配 / 缘分合盘 ===
+  const MATCH_ZODIACS = [
+    { name: '白羊座', el: '火' }, { name: '金牛座', el: '土' }, { name: '双子座', el: '风' },
+    { name: '巨蟹座', el: '水' }, { name: '狮子座', el: '火' }, { name: '处女座', el: '土' },
+    { name: '天秤座', el: '风' }, { name: '天蝎座', el: '水' }, { name: '射手座', el: '火' },
+    { name: '摩羯座', el: '土' }, { name: '水瓶座', el: '风' }, { name: '双鱼座', el: '水' }
+  ];
+  const MATCH_SX = ['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  const SX_LIUHE = { '鼠':'牛','牛':'鼠','虎':'猪','猪':'虎','兔':'狗','狗':'兔','龙':'鸡','鸡':'龙','蛇':'猴','猴':'蛇','马':'羊','羊':'马' };
+  const SX_SANHE = [['申','子','辰'],['猴','鼠','龙'],['猪','兔','羊'],['虎','马','狗'],['蛇','鸡','牛']];
+  const SX_CHONG = { '鼠':'马','马':'鼠','牛':'羊','羊':'牛','虎':'猴','猴':'虎','兔':'鸡','鸡':'兔','龙':'狗','狗':'龙','蛇':'猪','猪':'蛇' };
+  const SX_HAI   = { '鼠':'羊','羊':'鼠','牛':'马','马':'牛','虎':'蛇','蛇':'虎','兔':'龙','龙':'兔','猴':'猪','猪':'猴','鸡':'狗','狗':'鸡' };
+
+  let lastMatchData = null;
+
+  function calcMatchResult() {
+    const nameA = ($('matchNameA') && $('matchNameA').value.trim()) || '我';
+    const nameB = ($('matchNameB') && $('matchNameB').value.trim()) || 'TA';
+    const zIdxA = $('matchZodiacA') ? Number($('matchZodiacA').value) : 0;
+    const zIdxB = $('matchZodiacB') ? Number($('matchZodiacB').value) : 4;
+    const sA = ($('matchSxA') && $('matchSxA').value) || '猴';
+    const sB = ($('matchSxB') && $('matchSxB').value) || '龙';
+
+    const zA = MATCH_ZODIACS[zIdxA] || MATCH_ZODIACS[0];
+    const zB = MATCH_ZODIACS[zIdxB] || MATCH_ZODIACS[4];
+
+    // 星座契合计算
+    const elPair = [zA.el, zB.el].sort().join('');
+    let zScore = 76;
+    let zDesc = '';
+    if (zA.el === zB.el) {
+      zScore = zIdxA === zIdxB ? 84 : 92;
+      zDesc = zIdxA === zIdxB
+        ? `同属${zA.el}象且同星座，彼此非常懂对方，但也要留意避免固执在同一件事上。`
+        : `同属${zA.el}象星座，频率相近、相处轻松，很容易产生共鸣。`;
+    } else if (elPair === '火风' || elPair === '土水') {
+      zScore = 88;
+      zDesc = `${zA.el}象与${zB.el}象属于天然互补组合，一方带动节奏，一方稳住方向。`;
+    } else if (elPair === '火土' || elPair === '水风') {
+      zScore = 70;
+      zDesc = `${zA.el}象与${zB.el}象节奏不同，多一点耐心倾听与表达，反而能学到彼此优点。`;
+    } else {
+      zScore = 66;
+      zDesc = `${zA.el}象与${zB.el}象性格反差明显，新鲜感强，相处的关键是尊重各自边界。`;
+    }
+    const diff = Math.min(Math.abs(zIdxA - zIdxB), 12 - Math.abs(zIdxA - zIdxB));
+    if (diff === 6) { zScore = Math.min(96, zScore + 6); zDesc += '（对宫吸引，互补张力十足）'; }
+
+    // 生肖合冲计算
+    let sScore = 78;
+    let sRel = '平和';
+    let sDesc = `生肖「${sA}」与「${sB}」无明显合冲，相处靠日常用心经营即可，细水长流。`;
+    if (SX_LIUHE[sA] === sB) {
+      sScore = 96; sRel = '六合吉配';
+      sDesc = `生肖「${sA}」与「${sB}」属于六合贵人组合，沟通顺畅、互助性强，容易心有灵犀。`;
+    } else if (SX_SANHE.some(g => g.includes(sA) && g.includes(sB)) && sA !== sB) {
+      sScore = 92; sRel = '三合良缘';
+      sDesc = `生肖「${sA}」与「${sB}」属于三合，观念与步调容易一致，合作与陪伴都很合拍。`;
+    } else if (SX_CHONG[sA] === sB) {
+      sScore = 60; sRel = '六冲需磨合';
+      sDesc = `生肖「${sA}」与「${sB}」属于相冲，观点碰撞较多，遇到分歧建议冷静后再沟通。`;
+    } else if (SX_HAI[sA] === sB) {
+      sScore = 64; sRel = '相害宜包容';
+      sDesc = `生肖「${sA}」与「${sB}」容易有小误会，平时有话直说、少猜心思会更稳妥。`;
+    } else if (sA === sB) {
+      sScore = 82; sRel = '同生肖';
+      sDesc = `同属「${sA}」，脾性相似、容易互相理解，适当给对方一点个人空间会更舒服。`;
+    }
+
+    const total = Math.round(zScore * 0.52 + sScore * 0.48);
+    const vibe = total >= 90 ? '天作之合' : (total >= 80 ? '默契佳偶' : (total >= 70 ? '互补搭档' : '欢喜冤家'));
+    const tip = total >= 85
+      ? '适合多一起规划小目标或旅行，你们的默契会让彼此更有力量。'
+      : '建议遇到分歧时先表达感受再讨论对错，留出彼此调整的缓冲时间。';
+
+    return { nameA, nameB, zA: zA.name, zB: zB.name, sA, sB, zScore, zDesc, sScore, sRel, sDesc, total, vibe, tip };
+  }
+
+  function initMatchSelectors() {
+    const zA = $('matchZodiacA'), zB = $('matchZodiacB');
+    const sA = $('matchSxA'), sB = $('matchSxB');
+    if (!zA || !zB || !sA || !sB || zA.options.length > 0) return;
+    MATCH_ZODIACS.forEach((z, idx) => {
+      zA.add(new Option(z.name, idx));
+      zB.add(new Option(z.name, idx));
+    });
+    zA.value = '0'; zB.value = '4';
+    MATCH_SX.forEach(s => {
+      sA.add(new Option('属' + s, s));
+      sB.add(new Option('属' + s, s));
+    });
+    sA.value = '猴'; sB.value = '龙';
+    ['matchNameA', 'matchNameB', 'matchZodiacA', 'matchZodiacB', 'matchSxA', 'matchSxB'].forEach(id => {
+      const el = $(id);
+      if (el) el.addEventListener(id.includes('Name') ? 'input' : 'change', renderMatchPane);
+    });
+  }
+
+  function renderMatchPane() {
+    initMatchSelectors();
+    const box = $('matchResultBox');
+    if (!box) return;
+    const r = calcMatchResult();
+    lastMatchData = r;
+    box.innerHTML = `
+      <div class="match-score-hero">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:2px;">${escapeHtml(r.nameA)} × ${escapeHtml(r.nameB)} 综合缘分</div>
+        <div class="match-score-num">${r.total}%</div>
+        <span class="match-score-tag">${escapeHtml(r.vibe)}</span>
+      </div>
+      <div class="match-detail-box">
+        <div class="match-detail-head"><span>星座 · ${escapeHtml(r.zA)} × ${escapeHtml(r.zB)}</span><span style="color:var(--primary);">${r.zScore} 分</span></div>
+        <div style="color:var(--sub);">${escapeHtml(r.zDesc)}</div>
+      </div>
+      <div class="match-detail-box">
+        <div class="match-detail-head"><span>生肖 · 属${escapeHtml(r.sA)} × 属${escapeHtml(r.sB)}（${escapeHtml(r.sRel)}）</span><span style="color:var(--primary);">${r.sScore} 分</span></div>
+        <div style="color:var(--sub);">${escapeHtml(r.sDesc)}</div>
+      </div>
+      <div class="match-detail-box">
+        <div class="match-detail-head"><span>相处小贴士</span></div>
+        <div style="color:var(--sub);">${escapeHtml(r.tip)}</div>
+      </div>`;
+  }
+
+  // === v13.11: 运势卡片一键保存/分享 (Canvas PNG) ===
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const chars = Array.from(String(text || ''));
+    let line = '';
+    let lines = 0;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === '\n') {
+        ctx.fillText(line, x, y + lines * lineHeight);
+        line = '';
+        lines++;
+        if (maxLines && lines >= maxLines) return y + lines * lineHeight;
+        continue;
+      }
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        ctx.fillText(line, x, y + lines * lineHeight);
+        line = ch;
+        lines++;
+        if (maxLines && lines >= maxLines) return y + lines * lineHeight;
+      } else {
+        line = test;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, y + lines * lineHeight);
+      lines++;
+    }
+    return y + lines * lineHeight;
+  }
+
+  function buildShareCardDataUrl(opts) {
+    const W = 900, H = 1200;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const dk = isCurrentlyDark();
+    const acc = (ACCENT_MAP[accentKey] || ACCENT_MAP.blue)[dk ? 'dark' : 'light'];
+
+    // Background
+    ctx.fillStyle = dk ? '#0f1014' : '#f4f6fa';
+    ctx.fillRect(0, 0, W, H);
+
+    // Inner Card
+    ctx.fillStyle = dk ? '#181a20' : '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(48, 48, W - 96, H - 96, 36);
+    ctx.fill();
+
+    // Accent header bar
+    ctx.fillStyle = acc;
+    ctx.beginPath();
+    ctx.roundRect(48, 48, W - 96, 210, [36, 36, 0, 0]);
+    ctx.fill();
+
+    // Header text
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(opts.kicker || '个人万年历 · 每日运势', 96, 118);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 52px sans-serif';
+    ctx.fillText(opts.title || '今日运势', 96, 188);
+
+    // Date subtitle
+    const lInfo = getLunarInfo(selectedDate);
+    ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
+    ctx.font = '26px sans-serif';
+    ctx.fillText(`${fmtKey(selectedDate)}  ·  农历${lInfo.monthText}${lInfo.dayText}`, 96, 316);
+
+    // Highlight hero metric if provided
+    let cy = 370;
+    if (opts.hero) {
+      ctx.fillStyle = dk ? 'rgba(255,255,255,0.06)' : 'rgba(13,132,255,0.07)';
+      ctx.beginPath();
+      ctx.roundRect(96, cy, W - 192, 130, 22);
+      ctx.fill();
+      ctx.fillStyle = acc;
+      ctx.font = 'bold 58px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.hero, W / 2, cy + 72);
+      ctx.fillStyle = dk ? '#d1d5db' : '#374151';
+      ctx.font = '26px sans-serif';
+      ctx.fillText(opts.heroSub || '', W / 2, cy + 112);
+      ctx.textAlign = 'left';
+      cy += 170;
+    }
+
+    // Body sections
+    (opts.sections || []).forEach(sec => {
+      if (cy > H - 180) return;
+      ctx.fillStyle = acc;
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(sec.heading, 96, cy + 28);
+      cy += 44;
+      ctx.fillStyle = dk ? '#e5e7eb' : '#1f2937';
+      ctx.font = '26px sans-serif';
+      cy = wrapCanvasText(ctx, sec.text, 96, cy + 24, W - 192, 40, 5) + 28;
+    });
+
+    // Footer
+    ctx.strokeStyle = dk ? '#2a2d36' : '#e5e7eb';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(96, H - 128);
+    ctx.lineTo(W - 96, H - 128);
+    ctx.stroke();
+    ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('仅作娱乐参考 · 个人万年历 v13.11', 96, H - 84);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  function exportCard(dataUrl, fileName, action) {
+    if (action === 'share' && bridge && bridge.shareCardImage) {
+      bridge.shareCardImage(dataUrl, fileName);
+      return;
+    }
+    if (action === 'save' && bridge && bridge.saveCardImage) {
+      bridge.saveCardImage(dataUrl, fileName);
+      return;
+    }
+    // Browser fallback download
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = fileName;
+    a.click();
+    showToast('已下载卡片图片');
+  }
+
+  function handleHoroCard(action) {
+    const titleEl = $('horoPageTitle');
+    const bodyEl = $('horoPageBody');
+    const raw = (bodyEl ? bodyEl.innerText : '').trim().replace(/\n{2,}/g, '\n');
+    const snippet = raw.length > 260 ? raw.slice(0, 260) + '…' : (raw || '今日运势顺遂，保持好心情。');
+    const url = buildShareCardDataUrl({
+      kicker: '个人万年历 · 星座运势',
+      title: (titleEl ? titleEl.textContent : '星座运势').trim(),
+      sections: [{ heading: '今日运势摘录', text: snippet }]
+    });
+    exportCard(url, `horoscope_${fmtKey(selectedDate)}.png`, action);
+  }
+
+  function handleLotCard(action) {
+    const stickEl = $('stickCard');
+    const raw = (stickEl ? stickEl.innerText : '').trim().replace(/\n{2,}/g, '\n');
+    const snippet = raw.length > 300 ? raw.slice(0, 300) + '…' : (raw || '平安顺遂，心诚则灵。');
+    const url = buildShareCardDataUrl({
+      kicker: '个人万年历 · 每日一签',
+      title: '今日灵签',
+      sections: [{ heading: '签文与解签', text: snippet }]
+    });
+    exportCard(url, `daily_lot_${fmtKey(selectedDate)}.png`, action);
+  }
+
+  function handleMatchCard(action) {
+    if (!lastMatchData) renderMatchPane();
+    const r = lastMatchData || calcMatchResult();
+    const url = buildShareCardDataUrl({
+      kicker: '个人万年历 · 缘分合盘',
+      title: `${r.nameA} × ${r.nameB}`,
+      hero: `${r.total}%`,
+      heroSub: r.vibe,
+      sections: [
+        { heading: `星座 · ${r.zA} × ${r.zB}（${r.zScore} 分）`, text: r.zDesc },
+        { heading: `生肖 · 属${r.sA} × 属${r.sB}（${r.sRel} · ${r.sScore} 分）`, text: r.sDesc },
+        { heading: '相处小贴士', text: r.tip }
+      ]
+    });
+    exportCard(url, `match_${fmtKey(selectedDate)}.png`, action);
+  }
+
+  if ($('horoSaveCardBtn')) $('horoSaveCardBtn').addEventListener('click', () => handleHoroCard('save'));
+  if ($('horoShareCardBtn')) $('horoShareCardBtn').addEventListener('click', () => handleHoroCard('share'));
+  if ($('lotSaveCardBtn')) $('lotSaveCardBtn').addEventListener('click', () => handleLotCard('save'));
+  if ($('lotShareCardBtn')) $('lotShareCardBtn').addEventListener('click', () => handleLotCard('share'));
+  if ($('matchSaveCardBtn')) $('matchSaveCardBtn').addEventListener('click', () => handleMatchCard('save'));
+  if ($('matchShareCardBtn')) $('matchShareCardBtn').addEventListener('click', () => handleMatchCard('share'));
+
+  renderControls();
     renderGrid();
     renderDetail();
     renderCountdowns();

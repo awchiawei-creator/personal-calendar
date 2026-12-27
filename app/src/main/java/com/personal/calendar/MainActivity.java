@@ -23,6 +23,16 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.widget.Toast;
+import androidx.core.content.FileProvider;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -365,6 +375,94 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void showCurrentWhatsNew() {
             showWhatsNewDialog();
+        }
+
+        @JavascriptInterface
+        public void saveCardImage(String dataUrl, String fileName) {
+            try {
+                byte[] png = decodeDataUrl(dataUrl);
+                if (png == null || png.length == 0) {
+                    toastUi("图片生成失败，请重试");
+                    return;
+                }
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                        ? fileName.replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : ("fortune_" + System.currentTimeMillis() + ".png");
+                if (!safeName.endsWith(".png")) safeName += ".png";
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Images.Media.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                    cv.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/PersonalCalendar");
+                    cv.put(MediaStore.Images.Media.IS_PENDING, 1);
+                    Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                    if (uri == null) {
+                        toastUi("保存失败：无法创建相册文件");
+                        return;
+                    }
+                    try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                        if (os != null) os.write(png);
+                    }
+                    cv.clear();
+                    cv.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, cv, null, null);
+                    toastUi("已保存至相册 / PersonalCalendar");
+                } else {
+                    File picDir = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "PersonalCalendar");
+                    if (!picDir.exists()) picDir.mkdirs();
+                    File outFile = new File(picDir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                        fos.write(png);
+                    }
+                    toastUi("已保存：" + outFile.getName());
+                }
+            } catch (Exception e) {
+                toastUi("保存失败：" + e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public void shareCardImage(String dataUrl, String fileName) {
+            try {
+                byte[] png = decodeDataUrl(dataUrl);
+                if (png == null || png.length == 0) {
+                    toastUi("图片生成失败，请重试");
+                    return;
+                }
+                String safeName = (fileName != null && !fileName.trim().isEmpty())
+                        ? fileName.replaceAll("[^a-zA-Z0-9._-]", "_")
+                        : ("fortune_" + System.currentTimeMillis() + ".png");
+                if (!safeName.endsWith(".png")) safeName += ".png";
+
+                File cacheDir = new File(getCacheDir(), "shared_cards");
+                if (!cacheDir.exists()) cacheDir.mkdirs();
+                File outFile = new File(cacheDir, safeName);
+                try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                    fos.write(png);
+                }
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", outFile);
+                runOnUiThread(() -> {
+                    Intent intent = new Intent(Intent.ACTION_SEND);
+                    intent.setType("image/png");
+                    intent.putExtra(Intent.EXTRA_STREAM, uri);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(intent, "分享运势卡片"));
+                });
+            } catch (Exception e) {
+                toastUi("分享失败：" + e.getMessage());
+            }
+        }
+
+        private byte[] decodeDataUrl(String dataUrl) {
+            if (dataUrl == null) return null;
+            int comma = dataUrl.indexOf(',');
+            String b64 = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
+            return Base64.decode(b64, Base64.DEFAULT);
+        }
+
+        private void toastUi(String msg) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
         }
 
         @JavascriptInterface

@@ -2,6 +2,29 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.11（VERSION_CODE=27）
+### 新增与优化
+- **双人速配 / 缘分合盘**：
+  - 运势页新增「速配」子标签，支持输入双方昵称、选择星座与生肖，全离线计算星座契合度、生肖六合/三合/相冲/相害提示与相处小贴士。
+- **运势卡片一键保存 / 分享**：
+  - 星座运势、每日一签、双人速配均新增「保存卡片」与「分享卡片」按钮，使用 Canvas 生成 900×1200 竖版 PNG 卡片，支持保存至相册（`Pictures/PersonalCalendar`）或调用系统分享菜单发送给好友。
+  - `MainActivity.java` 新增 `saveCardImage` / `shareCardImage` 原生桥接方法，`file_paths.xml` 新增 `shared_cards` 共享目录。
+- **字号缩放与主题配色**：
+  - 设置页「外观与显示」新增 **字体大小**（标准 / 偏大 / 大号）与 **主题配色**（天空蓝 / 新春红 / 青瓷绿 / 暮光紫），均保存在本机并即时生效。
+- **恢复自动构建工作流触发条件**：
+  - `.github/workflows/release-apk.yml` 已补回 `push.branches: [main]` 与 `workflow_dispatch:`，恢复上传到 `main` 自动构建与手动运行能力。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/MainActivity.java`
+6. `app/src/main/res/xml/file_paths.xml`
+7. `.github/workflows/release-apk.yml`（**务必覆盖上传此文件**，已补回 `main` 分支自动构建与手动触发）
+
+---
+
 ## v13.10（VERSION_CODE=26）
 ### 新增与优化
 - **更新安装后首次打开弹窗**：覆盖升级到新版本后，首次启动 App 自动弹窗展示本版更新要点（读取随包内置的 `whats_new.txt`，离线可用）；全新首次安装静默跳过，不打扰新用户。
