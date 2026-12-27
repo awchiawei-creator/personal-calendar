@@ -3,6 +3,7 @@ package com.personal.calendar;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
@@ -26,6 +27,11 @@ public class MainActivity extends Activity {
     private volatile String pendingShaUrl;
     private volatile String pendingTagName;
 
+    private static final String UPDATE_PREFS = "update_prefs";
+    private static final String KEY_LAST_AUTO_CHECK = "last_auto_check_ms";
+    private static final String KEY_IGNORED_TAG = "ignored_update_tag";
+    private static final long AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -47,6 +53,51 @@ public class MainActivity extends Activity {
 
         // 每次启动刷新一次桌面卡片，确保升级后旧缓存立刻按最新逻辑重绘
         notifyWidgetRefresh();
+
+        // 启动时自动清理已安装/残留的旧 APK 安装包
+        updateManager.cleanupOldApks(this);
+
+        // 每天最多自动静默检查一次新版本
+        autoCheckUpdateIfNeeded();
+    }
+
+    private void autoCheckUpdateIfNeeded() {
+        SharedPreferences sp = getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE);
+        long lastCheck = sp.getLong(KEY_LAST_AUTO_CHECK, 0L);
+        long now = System.currentTimeMillis();
+        if (now - lastCheck < AUTO_CHECK_INTERVAL_MS) {
+            return;
+        }
+        sp.edit().putLong(KEY_LAST_AUTO_CHECK, now).apply();
+        updateManager.checkLatest(BuildConfig.APP_VERSION_NAME, new UpdateManager.Callback() {
+            @Override
+            public void onStatus(String message) {
+            }
+
+            @Override
+            public void onNoUpdate(String currentVersion) {
+            }
+
+            @Override
+            public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl) {
+                String ignoredTag = sp.getString(KEY_IGNORED_TAG, "");
+                if (latestTag != null && latestTag.equals(ignoredTag)) {
+                    return;
+                }
+                pendingTagName = latestTag;
+                pendingApkUrl = apkUrl;
+                pendingApkName = apkName;
+                pendingShaUrl = shaUrl;
+                String msg = "发现新版本 " + latestTag + "（" + apkName + "）";
+                emitUpdateEvent("available", msg, latestTag, apkName);
+                showUpdateDialog("发现新版本", msg + "\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true, true);
+            }
+
+            @Override
+            public void onError(String error) {
+                // 自动检测失败时保持静默，不打扰使用
+            }
+        });
     }
 
     private boolean isEffectiveDark(String mode) {
@@ -129,6 +180,10 @@ public class MainActivity extends Activity {
     }
 
     private void showUpdateDialog(String title, String message, boolean canInstall) {
+        showUpdateDialog(title, message, canInstall, false);
+    }
+
+    private void showUpdateDialog(String title, String message, boolean canInstall, boolean allowIgnore) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             AlertDialog.Builder b = new AlertDialog.Builder(MainActivity.this)
@@ -161,6 +216,15 @@ public class MainActivity extends Activity {
                     });
                 });
                 b.setNegativeButton("稍后", null);
+                if (allowIgnore && pendingTagName != null && !pendingTagName.isEmpty()) {
+                    final String tagToIgnore = pendingTagName;
+                    b.setNeutralButton("忽略此版本", (d, w) -> {
+                        getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE)
+                                .edit()
+                                .putString(KEY_IGNORED_TAG, tagToIgnore)
+                                .apply();
+                    });
+                }
             } else {
                 b.setPositiveButton("确定", null);
             }
@@ -236,6 +300,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void checkAppUpdate() {
+            getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE)
+                    .edit()
+                    .putLong(KEY_LAST_AUTO_CHECK, System.currentTimeMillis())
+                    .apply();
             emitUpdateEvent("checking", "正在检查 GitHub 最新版本...", null, null);
             updateManager.checkLatest(BuildConfig.APP_VERSION_NAME, new UpdateManager.Callback() {
                 @Override

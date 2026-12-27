@@ -1,6 +1,7 @@
 package com.personalcalendar.update;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -46,6 +47,30 @@ public class UpdateManager {
         conn.setConnectTimeout(connectMs);
         conn.setReadTimeout(readMs);
         return conn;
+    }
+
+    public void cleanupOldApks(Context context) {
+        if (context == null) return;
+        final Context appCtx = context.getApplicationContext();
+        io.execute(() -> {
+            try {
+                File dir = appCtx.getExternalFilesDir("updates");
+                deleteApksInDir(dir);
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    private static void deleteApksInDir(File dir) {
+        if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (f != null && f.isFile() && f.getName().toLowerCase(Locale.US).endsWith(".apk")) {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }
     }
 
     public void checkLatest(String currentVersionName, Callback cb) {
@@ -107,6 +132,8 @@ public class UpdateManager {
                     cb.onError("无法创建更新目录");
                     return;
                 }
+                // 下载新安装包前，先清理残留的旧 APK
+                deleteApksInDir(dir);
 
                 cb.onStatus("正在下载校验清单...");
                 String sumsText = fetchText(shaUrl);
@@ -157,7 +184,7 @@ public class UpdateManager {
     }
 
     private static String fetchText(String urlStr) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.5", 12000, 12000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.6", 12000, 12000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
@@ -178,7 +205,7 @@ public class UpdateManager {
     }
 
     private static void downloadToFile(String urlStr, File out) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.5", 15000, 35000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.6", 15000, 35000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
