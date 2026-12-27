@@ -1287,7 +1287,7 @@
         </div>
         <div class="zw-field">
           <label class="zw-label" for="zwBirthDate">公历出生日期</label>
-          <input class="zw-input" type="date" id="zwBirthDate" value="1992-01-13">
+          <input class="zw-input" type="date" id="zwBirthDate">
         </div>
         <div class="zw-field">
           <label class="zw-label" for="zwHour">出生时辰</label>
@@ -1366,7 +1366,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.2</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.3</span>
   </div>
 
   <div class="settings-group">
@@ -1447,7 +1447,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.2 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.3 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -2068,7 +2068,8 @@
       renderFortunePage();
       if (activeFortuneSubtab === 'shengxiao') renderShengxiaoPane();
       if (activeFortuneSubtab === 'zodiac' || activeFortuneSubtab === 'daily') {
-        const savedSlug = localStorage.getItem(HOROSCOPE_PREF_KEY) || 'capricorn';
+        const savedSlug = getZodiacSlug();
+        if (savedSlug)
         fetchHoroscopeIfNeeded(savedSlug, activeHoroPeriod, false);
       }
     }
@@ -2368,12 +2369,12 @@
 
   // 运势模块（每日一签 + 星座运势）
   const ZODIAC_SIGNS = [
-    { slug: 'aries', name: '白羊座' }, { slug: 'taurus', name: '金牛座' },
-    { slug: 'gemini', name: '双子座' }, { slug: 'cancer', name: '巨蟹座' },
-    { slug: 'leo', name: '狮子座' }, { slug: 'virgo', name: '处女座' },
-    { slug: 'libra', name: '天秤座' }, { slug: 'scorpio', name: '天蝎座' },
-    { slug: 'sagittarius', name: '射手座' }, { slug: 'capricorn', name: '摩羯座' },
-    { slug: 'aquarius', name: '水瓶座' }, { slug: 'pisces', name: '双鱼座' }
+    { slug: 'aries', name: '白羊座', range: '3/21-4/19' }, { slug: 'taurus', name: '金牛座', range: '4/20-5/20' },
+    { slug: 'gemini', name: '双子座', range: '5/21-6/21' }, { slug: 'cancer', name: '巨蟹座', range: '6/22-7/22' },
+    { slug: 'leo', name: '狮子座', range: '7/23-8/22' }, { slug: 'virgo', name: '处女座', range: '8/23-9/22' },
+    { slug: 'libra', name: '天秤座', range: '9/23-10/23' }, { slug: 'scorpio', name: '天蝎座', range: '10/24-11/22' },
+    { slug: 'sagittarius', name: '射手座', range: '11/23-12/21' }, { slug: 'capricorn', name: '摩羯座', range: '12/22-1/19' },
+    { slug: 'aquarius', name: '水瓶座', range: '1/20-2/18' }, { slug: 'pisces', name: '双鱼座', range: '2/19-3/20' }
   ];
   const HORO_PERIODS = [
     { id: 'today', label: '今日', full: '今日运势' },
@@ -2559,14 +2560,20 @@
       : (period === 'month' ? `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}` : `${today.getFullYear()}`));
     return buildOfflineHoroscope(slug, refKey, period);
   }
-  function getZodiacSlug() { return localStorage.getItem(HOROSCOPE_PREF_KEY) || 'capricorn'; }
+  function getZodiacSlug() {
+    const saved = localStorage.getItem(HOROSCOPE_PREF_KEY) || '';
+    return ZODIAC_SIGNS.some(z => z.slug === saved) ? saved : '';
+  }
   function setZodiacSlug(slug) {
-    localStorage.setItem(HOROSCOPE_PREF_KEY, slug);
-    const pSel = $('horoPageZodiacSel'); if (pSel) pSel.value = slug;
-    const sSel = $('settingsZodiacSel'); if (sSel) sSel.value = slug;
+    const valid = ZODIAC_SIGNS.some(z => z.slug === slug) ? slug : '';
+    if (valid) localStorage.setItem(HOROSCOPE_PREF_KEY, valid);
+    else localStorage.removeItem(HOROSCOPE_PREF_KEY);
+    const pSel = $('horoPageZodiacSel'); if (pSel) pSel.value = valid;
+    const sSel = $('settingsZodiacSel'); if (sSel) sSel.value = valid;
   }
   function populateZodiacSelects() {
-    const opts = ZODIAC_SIGNS.map(z => `<option value="${z.slug}">${z.name}</option>`).join('');
+    const opts = `<option value="">请选择星座</option>` +
+      ZODIAC_SIGNS.map(z => `<option value="${z.slug}">${z.name}（${z.range}）</option>`).join('');
     $('horoPageZodiacSel').innerHTML = opts;
     $('settingsZodiacSel').innerHTML = opts;
     setZodiacSlug(getZodiacSlug());
@@ -2673,7 +2680,7 @@
     const isNonTodayView = activeHoroPeriod === 'today' && fmtKey(selectedDate) !== fmtKey(today);
     $('horoModalTitle').textContent = `${data.name} · 运势详解`;
     const badgeCls = data.source === '在线接口' ? 'fortune-badge' : 'fortune-badge offline';
-    const opts = ZODIAC_SIGNS.map(z => `<option value="${z.slug}"${z.slug === slug ? ' selected' : ''}>${z.name}</option>`).join('');
+    const opts = `<option value=""${!slug ? ' selected' : ''}>请选择星座</option>` + ZODIAC_SIGNS.map(z => `<option value="${z.slug}"${z.slug === slug ? ' selected' : ''}>${z.name}（${z.range}）</option>`).join('');
     const periodTabsHtml = HORO_PERIODS.map(p =>
       `<button type="button" class="horo-period-tab${p.id === activeHoroPeriod ? ' active' : ''}" data-period="${p.id}">${p.label}</button>`
     ).join('');
@@ -2706,6 +2713,15 @@
   function closeHoroscopeModal() { $('horoscopeModal').classList.remove('open'); }
 
   function fetchHoroscopeIfNeeded(slug, period, force) {
+    if (!slug) {
+      const body = $('horoPageBody');
+      if (body) body.innerHTML = `<div class="horo-hero"><div class="horo-short" style="text-align:center;">请先在上方下拉菜单中选择你的星座（已标注对应日期），即可查看运势。</div></div>`;
+      const mBody = $('horoModalBody');
+      if (mBody) mBody.innerHTML = `<div class="horo-hero"><div class="horo-short" style="text-align:center;">请先在上方选择你的星座。</div></div>`;
+      const srcEl = $('horoPageSource');
+      if (srcEl) { srcEl.textContent = '待选择'; srcEl.className = 'fortune-badge offline'; }
+      return;
+    }
     const p = period || 'today';
     const cache = loadHoroCache();
     const cacheKey = getPeriodCacheKey(slug, p, today);
@@ -2768,8 +2784,8 @@
       if (saved.hourIdx != null) $('zwHour').value = String(saved.hourIdx);
       if (saved.leapRule) $('zwLeapRule').value = saved.leapRule;
     } else {
-      $('zwBirthDate').value = '1992-01-13';
-      $('zwHour').value = '6';
+      $('zwBirthDate').value = '';
+      $('zwHour').value = '0';
       $('zwGender').value = 'male';
       $('zwLeapRule').value = 'half';
     }
@@ -2852,10 +2868,12 @@
   function renderZiweiChart(saveToast) {
     const zw = window.ZiweiEngine;
     if (!zw) return;
-    const rawDate = $('zwBirthDate').value || '1992-01-13';
-    const parts = rawDate.split('-').map(Number);
+    const rawDate = ($('zwBirthDate').value || '').trim();
+    const parts = rawDate ? rawDate.split('-').map(Number) : [];
     if (parts.length !== 3 || !parts[0]) {
-      if (saveToast) showToast('请选择有效的出生日期');
+      const board = $('zwBoard');
+      if (board) board.innerHTML = `<div style="grid-column:1 / -1;padding:24px 12px;text-align:center;color:var(--sub);font-size:13px;">请在上方填写公历出生日期与时辰，点击「保存并排盘」生成个人命盘。</div>`;
+      if (saveToast) showToast('请先选择出生日期');
       return;
     }
     const profile = {
@@ -3196,7 +3214,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.2';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.3';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3849,7 +3867,7 @@
       const saved = localStorage.getItem(SHENGXIAO_PREF_KEY);
       if (saved && se && se.ZODIACS.some(z => z.id === saved)) return saved;
     } catch (_) {}
-    // 默认按已保存紫微生辰年份推断，否则默认猴(1992)或当年
+    // 若用户已保存紫微生辰年份，则自动推断生肖；否则留空由用户自选
     try {
       const zwProf = JSON.parse(localStorage.getItem(ZIWEI_PROFILE_KEY) || 'null');
       if (zwProf && zwProf.birthDate && se) {
@@ -3857,7 +3875,7 @@
         if (yr >= 1900 && yr <= 2100) return se.getZodiacByYear(yr).id;
       }
     } catch (_) {}
-    return 'monkey';
+    return '';
   }
 
   function setSelectedShengxiao(id) {
@@ -3895,13 +3913,13 @@
     }
     const setSel = $('settingsShengxiaoSel');
     if (setSel) {
-      setSel.innerHTML = se.ZODIACS.map(z =>
+      setSel.innerHTML = `<option value="">请选择生肖</option>` + se.ZODIACS.map(z =>
         `<option value="${z.id}">${z.icon} 生肖${z.name}（${z.branch}·${z.elem}）</option>`
       ).join('');
       setSel.value = getSelectedShengxiao();
       setSel.addEventListener('change', () => {
         setSelectedShengxiao(setSel.value);
-        showToast('已更新默认生肖');
+        showToast(setSel.value ? '已更新默认生肖' : '已清空默认生肖');
       });
     }
   }
@@ -3911,6 +3929,14 @@
     const body = $('sxBody');
     if (!se || !body) return;
     const sxId = getSelectedShengxiao();
+    if (!sxId) {
+      const grid = $('sxGrid');
+      if (grid) grid.querySelectorAll('.sx-chip').forEach(btn => btn.classList.remove('active'));
+      const titleEl = $('sxTitle');
+      if (titleEl) titleEl.textContent = '十二生肖运势';
+      body.innerHTML = `<div class="horo-hero"><div class="horo-short" style="text-align:center;">请点击上方任意生肖查看今日 / 本周 / 本月 / 本年运势。</div></div>`;
+      return;
+    }
     const res = se.getFortune(sxId, activeSxPeriod, selectedDate);
     const z = res.zodiac;
 

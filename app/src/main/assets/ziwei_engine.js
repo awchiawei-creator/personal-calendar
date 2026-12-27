@@ -203,7 +203,7 @@
    * @param {Object} opts { year, month(1-12), day(1-31), hourIdx(0-12; 12为晚子时按次日排), gender('male'|'female'), leapRule('curr'|'next'|'half'), currentYear }
    */
   function generateChart(opts) {
-    const year = Number(opts.year) || 1992;
+    const year = Number(opts.year) || 2000;
     const month = Math.max(1, Math.min(12, Number(opts.month) || 1));
     const maxD = new Date(year, month, 0).getDate();
     const day = Math.max(1, Math.min(maxD, Number(opts.day) || 1));
