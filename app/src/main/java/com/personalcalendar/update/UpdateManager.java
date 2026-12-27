@@ -157,7 +157,7 @@ public class UpdateManager {
     }
 
     private static String fetchText(String urlStr) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.1", 12000, 12000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.2", 12000, 12000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
@@ -178,7 +178,7 @@ public class UpdateManager {
     }
 
     private static void downloadToFile(String urlStr, File out) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.1", 15000, 35000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.2", 15000, 35000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);

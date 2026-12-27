@@ -1039,6 +1039,82 @@
     opacity: 0.88;
   }
 
+
+  /* v13.2: 单行可滚动运势子标签 + 十二生肖运势 */
+  .sub-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    gap: 4px;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tab-btn {
+    flex: 1 0 auto;
+    white-space: nowrap;
+    padding: 8px 11px;
+    font-size: 12.5px;
+  }
+  .sx-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .sx-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 1px solid var(--border);
+    background: var(--inset);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 6px 2px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+  .sx-chip:active { transform: scale(0.95); }
+  .sx-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .sx-chip .sx-ico { font-size: 16px; line-height: 1.15; }
+  .sx-chip .sx-nm { font-size: 11.5px; font-weight: 700; }
+  .sx-rel-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .sx-rel-badge.good { background: rgba(16,185,129,0.16); color: #059669; }
+  .sx-rel-badge.warn { background: rgba(217,119,6,0.16); color: #b45309; }
+  .sx-rel-badge.neutral { background: var(--primary-soft); color: var(--primary); }
+  .sx-lucky-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .sx-bar-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 12px;
+    margin-top: 10px;
+  }
+  .sx-bar-item { display: flex; flex-direction: column; gap: 3px; }
+  .sx-bar-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--sub); }
+  .sx-bar-head b { color: var(--text); }
+  .sx-bar-track { height: 6px; border-radius: 999px; background: var(--inset); overflow: hidden; }
+  .sx-bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+  .sx-bar-fill.work { background: #2563eb; }
+  .sx-bar-fill.money { background: #d97706; }
+  .sx-bar-fill.love { background: #e11d48; }
+  .sx-bar-fill.health { background: #059669; }
+
 </style>
 </head>
 <body>
@@ -1143,6 +1219,7 @@
 
   <div class="sub-tabs" id="fortuneSubTabs">
     <button type="button" class="sub-tab-btn active" data-subtab="zodiac">星座</button>
+    <button type="button" class="sub-tab-btn" data-subtab="shengxiao">生肖</button>
     <button type="button" class="sub-tab-btn" data-subtab="lot">每日一签</button>
     <button type="button" class="sub-tab-btn" data-subtab="ziwei">紫微斗数</button>
     <button type="button" class="sub-tab-btn" data-subtab="tarot">塔罗牌</button>
@@ -1164,6 +1241,22 @@
       </div>
       <div class="horo-period-tabs" id="horoPagePeriodTabs"></div>
       <div class="horo-stack" id="horoPageBody"></div>
+    </div>
+  </div>
+
+
+  <!-- 子页 1.5: 十二生肖运势 -->
+  <div class="fortune-pane" id="paneFortuneShengxiao">
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title" id="sxTitle">十二生肖运势</span>
+        <div class="fortune-head-right">
+          <span class="fortune-badge offline">离线推演</span>
+        </div>
+      </div>
+      <div class="sx-grid" id="sxGrid"></div>
+      <div class="horo-period-tabs" id="sxPeriodTabs" style="margin-top:10px;"></div>
+      <div class="horo-stack" id="sxBody" style="margin-top:10px;"></div>
     </div>
   </div>
 
@@ -1273,7 +1366,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.1</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.2</span>
   </div>
 
   <div class="settings-group">
@@ -1307,6 +1400,11 @@
     <div class="setting-row">
       <span class="setting-label">默认星座</span>
       <select class="fortune-select" id="settingsZodiacSel" aria-label="默认星座"></select>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <span class="setting-label">默认生肖</span>
+      <select class="fortune-select" id="settingsShengxiaoSel" aria-label="默认生肖"></select>
     </div>
     <div class="settings-divider"></div>
     <div class="setting-row">
@@ -1349,7 +1447,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.1 · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.2 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -1447,6 +1545,7 @@
 </div>
 
 <script src="ziwei_engine.js"></script>
+<script src="shengxiao_engine.js"></script>
 <script src="tarot_engine.js"></script>
 <script>
 (() => {
@@ -1967,6 +2066,7 @@
     if (tab === 'almanac') renderAlmanacPage();
     if (tab === 'fortune') {
       renderFortunePage();
+      if (activeFortuneSubtab === 'shengxiao') renderShengxiaoPane();
       if (activeFortuneSubtab === 'zodiac' || activeFortuneSubtab === 'daily') {
         const savedSlug = localStorage.getItem(HOROSCOPE_PREF_KEY) || 'capricorn';
         fetchHoroscopeIfNeeded(savedSlug, activeHoroPeriod, false);
@@ -1981,13 +2081,14 @@
 
   function switchFortuneSubtab(sub) {
     if (sub === 'daily') sub = 'zodiac';
-    if (!['zodiac', 'lot', 'ziwei', 'tarot'].includes(sub)) sub = 'zodiac';
+    if (!['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot'].includes(sub)) sub = 'zodiac';
     activeFortuneSubtab = sub;
     document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.subtab === sub);
     });
     const paneMap = {
       zodiac: 'paneFortuneZodiac',
+      shengxiao: 'paneFortuneShengxiao',
       lot: 'paneFortuneLot',
       ziwei: 'paneFortuneZiwei',
       tarot: 'paneFortuneTarot'
@@ -1996,6 +2097,7 @@
     const targetPane = $(paneMap[sub]);
     if (targetPane) targetPane.classList.add('active');
     if (sub === 'zodiac') fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
+    if (sub === 'shengxiao') renderShengxiaoPane();
     if (sub === 'lot') renderFortunePage();
     if (sub === 'ziwei') renderZiweiChart(false);
     if (sub === 'tarot') renderTarotSection();
@@ -3094,7 +3196,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.1';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.2';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3736,11 +3838,137 @@
 
   // 初始化（全部模块与事件绑定均在 IIFE 内完成）
   populateZodiacSelects();
+
+  // ==================== v13.2: 十二生肖运势 ====================
+  const SHENGXIAO_PREF_KEY = 'mi_cal_v132_shengxiao_pref';
+  let activeSxPeriod = 'today';
+
+  function getSelectedShengxiao() {
+    const se = window.ShengxiaoEngine;
+    try {
+      const saved = localStorage.getItem(SHENGXIAO_PREF_KEY);
+      if (saved && se && se.ZODIACS.some(z => z.id === saved)) return saved;
+    } catch (_) {}
+    // 默认按已保存紫微生辰年份推断，否则默认猴(1992)或当年
+    try {
+      const zwProf = JSON.parse(localStorage.getItem(ZIWEI_PROFILE_KEY) || 'null');
+      if (zwProf && zwProf.birthDate && se) {
+        const yr = Number(String(zwProf.birthDate).split('-')[0]);
+        if (yr >= 1900 && yr <= 2100) return se.getZodiacByYear(yr).id;
+      }
+    } catch (_) {}
+    return 'monkey';
+  }
+
+  function setSelectedShengxiao(id) {
+    try { localStorage.setItem(SHENGXIAO_PREF_KEY, id); } catch (_) {}
+    const setSel = $('settingsShengxiaoSel');
+    if (setSel) setSel.value = id;
+    renderShengxiaoPane();
+  }
+
+  function initShengxiaoUI() {
+    const se = window.ShengxiaoEngine;
+    if (!se) return;
+    const grid = $('sxGrid');
+    if (grid) {
+      grid.innerHTML = se.ZODIACS.map(z =>
+        `<button type="button" class="sx-chip" data-sx="${z.id}"><span class="sx-ico">${z.icon}</span><span class="sx-nm">${z.name}</span></button>`
+      ).join('');
+      grid.querySelectorAll('.sx-chip').forEach(btn => {
+        btn.addEventListener('click', () => setSelectedShengxiao(btn.dataset.sx));
+      });
+    }
+    const tabs = $('sxPeriodTabs');
+    if (tabs) {
+      const periods = [['today', '今日'], ['week', '本周'], ['month', '本月'], ['year', '本年']];
+      tabs.innerHTML = periods.map(([k, lbl]) =>
+        `<button type="button" class="horo-period-btn${activeSxPeriod === k ? ' active' : ''}" data-sx-p="${k}">${lbl}</button>`
+      ).join('');
+      tabs.querySelectorAll('.horo-period-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSxPeriod = btn.dataset.sxP;
+          tabs.querySelectorAll('.horo-period-btn').forEach(b => b.classList.toggle('active', b.dataset.sxP === activeSxPeriod));
+          renderShengxiaoPane();
+        });
+      });
+    }
+    const setSel = $('settingsShengxiaoSel');
+    if (setSel) {
+      setSel.innerHTML = se.ZODIACS.map(z =>
+        `<option value="${z.id}">${z.icon} 生肖${z.name}（${z.branch}·${z.elem}）</option>`
+      ).join('');
+      setSel.value = getSelectedShengxiao();
+      setSel.addEventListener('change', () => {
+        setSelectedShengxiao(setSel.value);
+        showToast('已更新默认生肖');
+      });
+    }
+  }
+
+  function renderShengxiaoPane() {
+    const se = window.ShengxiaoEngine;
+    const body = $('sxBody');
+    if (!se || !body) return;
+    const sxId = getSelectedShengxiao();
+    const res = se.getFortune(sxId, activeSxPeriod, selectedDate);
+    const z = res.zodiac;
+
+    const grid = $('sxGrid');
+    if (grid) {
+      grid.querySelectorAll('.sx-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sx === z.id);
+      });
+    }
+    const periodMap = { today: '今日', week: '本周', month: '本月', year: '本年' };
+    const titleEl = $('sxTitle');
+    if (titleEl) titleEl.textContent = `${z.icon} 生肖${z.name} · ${periodMap[activeSxPeriod] || '今日'}运势`;
+
+    const bar = (label, val, cls) =>
+      `<div class="sx-bar-item">
+        <div class="sx-bar-head"><span>${label}</span><b>${val}</b></div>
+        <div class="sx-bar-track"><div class="sx-bar-fill ${cls}" style="width:${val}%;"></div></div>
+      </div>`;
+
+    body.innerHTML = `
+      <div class="horo-hero">
+        <div class="horo-hero-meta" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+          <div>
+            <span class="horo-sign-big">${z.icon} ${z.name}</span>
+            <span class="fortune-sub" style="margin-left:6px;">${z.branch} · ${z.elem} · ${res.stars}</span>
+          </div>
+          <span class="sx-rel-badge ${res.relation.tone}">${escapeHtml(res.relation.tag)}</span>
+        </div>
+        <div class="fortune-sub" style="margin-top:6px;">参考年份：${escapeHtml(z.years)}</div>
+        <div class="horo-short" style="margin-top:6px;">${escapeHtml(res.summary)}</div>
+        <div class="sx-bar-list">
+          ${bar('事业工作', res.scores.work, 'work')}
+          ${bar('财运收支', res.scores.money, 'money')}
+          ${bar('感情人际', res.scores.love, 'love')}
+          ${bar('健康作息', res.scores.health, 'health')}
+        </div>
+        <div class="sx-lucky-row">
+          <span class="fortune-dir-chip">幸运色<b>${escapeHtml(res.lucky.color)}</b></span>
+          <span class="fortune-dir-chip">幸运数字<b>${escapeHtml(res.lucky.numbers)}</b></span>
+          <span class="fortune-dir-chip">吉利方位<b>${escapeHtml(res.lucky.direction)}</b></span>
+          <span class="fortune-dir-chip">贵人生肖<b>${escapeHtml(res.lucky.ally)}</b></span>
+          <span class="fortune-dir-chip">留意生肖<b>${escapeHtml(res.lucky.clash)}</b></span>
+        </div>
+      </div>
+      <div class="horo-text-card"><div class="horo-text-head"><span>事业与学业</span><b>${res.scores.work} 分</b></div><div class="horo-text-body">${escapeHtml(res.texts.work)}</div></div>
+      <div class="horo-text-card"><div class="horo-text-head"><span>财运与消费</span><b>${res.scores.money} 分</b></div><div class="horo-text-body">${escapeHtml(res.texts.money)}</div></div>
+      <div class="horo-text-card"><div class="horo-text-head"><span>感情与人际</span><b>${res.scores.love} 分</b></div><div class="horo-text-body">${escapeHtml(res.texts.love)}</div></div>
+      <div class="horo-text-card"><div class="horo-text-head"><span>健康与作息</span><b>${res.scores.health} 分</b></div><div class="horo-text-body">${escapeHtml(res.texts.health)}</div></div>
+    `;
+  }
+
   initZiweiForm();
+  initShengxiaoUI();
   initTarotUI();
   syncPrefsToBridge();
   renderAll();
   renderCountdowns();
+  renderShengxiaoPane();
   setTimeout(() => syncAllHolidays(false), 1000);
 })();
 </script>
