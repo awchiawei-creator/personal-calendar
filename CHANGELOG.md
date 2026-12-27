@@ -2,6 +2,25 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.9（VERSION_CODE=25）
+### 新增与优化
+- **更新弹窗摘录要点，不再显示网页链接**：
+  - `.github/workflows/release-apk.yml` 自动从 `CHANGELOG.md` 提取当前版本要点（过滤掉开发者上传说明），写入 Release 的 `body_path`。
+  - `UpdateManager.java` 新增客户端清洗逻辑，自动移除 `Full Changelog` 行、裸 URL 及 Markdown 符号，统一格式化为 `• ` 要点列表。
+- **农历 / 每年重复倒计时**：
+  - 重要日期倒计时新增「公历 / 农历」选择与「每年重复」勾选项，添加农历日期时自动换算记录月日。
+  - 列表与桌面小组件均自动计算下一次到期公历日期，并显示「农历」「每年」标签。
+- **黄历吉日反查**：
+  - 黄历页新增「吉日反查」工具，支持选择常见事项（入宅、嫁娶、开市、出行、动土等）与查询范围（未来 30 天 / 60 天 / 当前月份），自动标出周末与黄道/黑道，点击结果直接跳转对应日期。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `app/src/main/assets/mi_calendar_lite.html`
+3. `app/src/main/java/com/personalcalendar/update/UpdateManager.java`
+4. `.github/workflows/release-apk.yml`（需**手动更新**此工作流文件，自动摘录更新要点才会生效）
+
+---
+
 ## v13.8（VERSION_CODE=24）
 ### 新增与优化
 - **黄历页 & 运势页双栏适配（宽屏 / 折叠屏内屏 `>= 600px`）**：

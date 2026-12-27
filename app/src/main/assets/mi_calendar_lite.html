@@ -1116,6 +1116,92 @@
   .sx-bar-fill.health { background: #059669; }
 
 
+  /* v13.9: 农历/每年重复倒计时 & 黄历吉日反查 */
+  .cd-opts-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .cd-opts-row select {
+    border: 1px solid var(--border);
+    background: var(--inset);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .cd-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cd-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--inset);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    margin-left: 4px;
+    vertical-align: middle;
+    font-weight: 600;
+  }
+  .ji-finder-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .ji-finder-controls select {
+    flex: 1 1 120px;
+    border: 1px solid var(--border);
+    background: var(--inset);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .ji-finder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .ji-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--inset);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .ji-row:active { opacity: 0.75; }
+  .ji-row-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ji-row-date { font-weight: 600; color: var(--text); }
+  .ji-row-sub { font-size: 11px; color: var(--sub); }
+  .ji-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ji-badge.wknd { background: rgba(13,132,255,0.12); color: var(--primary); }
+  .ji-badge.good { background: rgba(16,185,129,0.14); color: #059669; }
+  .ji-badge.norm { background: var(--card); color: var(--sub); border: 1px solid var(--border); }
+
   /* v13.8: 记事搜索栏 */
   .notes-search-row {
     display: flex;
@@ -1330,9 +1416,16 @@
       <span class="notes-count" id="countdownCount">0 项</span>
     </div>
     <div class="cd-form">
-      <input type="text" id="cdTitleInput" placeholder="例如：纪念日 / 发薪 / 出国">
+      <input type="text" id="cdTitleInput" placeholder="例如：生日 / 纪念日 / 出国">
       <input type="date" id="cdDateInput" aria-label="目标日期">
       <button type="button" id="addCdBtn">添加</button>
+      <div class="cd-opts-row">
+        <select id="cdCalType" aria-label="历法">
+          <option value="solar">公历</option>
+          <option value="lunar">农历（按所选日期换算）</option>
+        </select>
+        <label class="cd-check"><input type="checkbox" id="cdRepeatYearly"> 每年重复</label>
+      </div>
     </div>
     <div class="cd-list" id="countdownList"></div>
   </div>
@@ -1353,6 +1446,34 @@
   </div>
   <div class="card pad">
     <div class="almanac-stack" id="almanacPageBody"></div>
+  </div>
+  <div class="card pad" id="jiFinderCard" style="margin-top:12px;">
+    <div class="fortune-head">
+      <span class="fortune-title">黄历吉日反查</span>
+      <span class="fortune-badge" id="jiFinderCount">0 天</span>
+    </div>
+    <div class="ji-finder-controls">
+      <select id="jiActivitySel" aria-label="选择事项">
+        <option value="入宅">搬家 / 入宅</option>
+        <option value="嫁娶">嫁娶</option>
+        <option value="开市">开市</option>
+        <option value="出行">出行</option>
+        <option value="动土">动土</option>
+        <option value="祈福">祈福</option>
+        <option value="纳财">纳财</option>
+        <option value="祭祀">祭祀</option>
+        <option value="订盟">订盟</option>
+        <option value="修造">修造</option>
+        <option value="安床">安床</option>
+        <option value="求医">求医</option>
+      </select>
+      <select id="jiRangeSel" aria-label="选择范围">
+        <option value="30">未来 30 天</option>
+        <option value="60">未来 60 天</option>
+        <option value="month">当前月份</option>
+      </select>
+    </div>
+    <div class="ji-finder-list" id="jiFinderList"></div>
   </div>
 </section>
 
@@ -1517,7 +1638,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.8</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.9</span>
   </div>
 
   <div class="settings-group">
@@ -2486,10 +2607,80 @@
     `;
   }
 
+  function renderJiFinder() {
+    const listEl = $('jiFinderList');
+    const countEl = $('jiFinderCount');
+    const actEl = $('jiActivitySel');
+    const rangeEl = $('jiRangeSel');
+    if (!listEl || !actEl || !rangeEl) return;
+
+    const act = actEl.value || '入宅';
+    const range = rangeEl.value || '30';
+    let start, end;
+    if (range === 'month') {
+      start = new Date(viewYear, viewMonth, 1);
+      end = new Date(viewYear, viewMonth + 1, 0);
+    } else {
+      const daysCount = Number(range) || 30;
+      start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysCount - 1);
+    }
+
+    const hits = [];
+    for (let d = new Date(start); d <= end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+      const al = getAlmanac(d);
+      if (al.yi && al.yi.includes(act)) {
+        const lInfo = getLunarInfo(d);
+        hits.push({
+          date: new Date(d),
+          key: fmtKey(d),
+          dow: d.getDay(),
+          isWknd: d.getDay() === 0 || d.getDay() === 6,
+          lunar: `农历${lInfo.monthText}${lInfo.dayText}`,
+          jc: al.jcName,
+          goodStar: Boolean(al.dayStar && al.dayStar.good),
+          starName: al.dayStar ? al.dayStar.name : ''
+        });
+      }
+    }
+
+    if (countEl) countEl.textContent = `${hits.length} 天`;
+    if (hits.length === 0) {
+      listEl.innerHTML = `<div class="setting-desc" style="padding:4px 2px;">该范围内暂无宜「${escapeHtml(act)}」的日期，可切换「未来 60 天」再试。</div>`;
+      return;
+    }
+    listEl.innerHTML = hits.map(h => {
+      const wkBadge = h.isWknd ? `<span class="ji-badge wknd">周末</span>` : '';
+      const starBadge = `<span class="ji-badge ${h.goodStar ? 'good' : 'norm'}">${h.goodStar ? '黄道' : '黑道'}</span>`;
+      return `<div class="ji-row" data-date="${escapeHtml(h.key)}">
+        <div class="ji-row-left">
+          <div class="ji-row-date">${escapeHtml(h.key)} 周${WEEK_NAMES[h.dow]}</div>
+          <div class="ji-row-sub">${escapeHtml(h.lunar)} · ${escapeHtml(h.jc)}日 · ${escapeHtml(h.starName)}</div>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;">${wkBadge}${starBadge}</div>
+      </div>`;
+    }).join('');
+    listEl.querySelectorAll('.ji-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const parts = row.dataset.date.split('-').map(Number);
+        if (parts.length === 3) {
+          selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+          viewYear = selectedDate.getFullYear();
+          viewMonth = selectedDate.getMonth();
+          renderAlmanacPage();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+  }
+  if ($('jiActivitySel')) $('jiActivitySel').addEventListener('change', renderJiFinder);
+  if ($('jiRangeSel')) $('jiRangeSel').addEventListener('change', renderJiFinder);
+
   function renderAlmanacPage() {
     $('almPageDatePill').textContent = `${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日 周${WEEK_NAMES[selectedDate.getDay()]}`;
     $('almanacPageBody').innerHTML = buildAlmanacHtml(selectedDate);
     updateTodayHighlights();
+    renderJiFinder();
   }
   function renderAlmanacModal() { $('almanacDetailBody').innerHTML = buildAlmanacHtml(selectedDate); }
   function openAlmanacModal() { renderAlmanacModal(); $('almanacModal').classList.add('open'); }
@@ -3396,7 +3587,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.8';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.9';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3542,7 +3733,12 @@
             if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) continue;
             const key = `${title}|${dateVal}`;
             if (!existingKeys.has(key)) {
-              countdowns.push({ id: cd.id || (String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6)), title, date: dateVal });
+              countdowns.push({
+                ...cd,
+                id: cd.id || (String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6)),
+                title,
+                date: dateVal
+              });
               existingKeys.add(key);
               addedCds++;
             }
@@ -3849,17 +4045,63 @@
     if (Array.isArray(rawCd)) countdowns = rawCd;
   } catch (_) {}
 
-  function saveCountdowns() {
+  function resolveCountdownTarget(item, todMid) {
+    const baseParts = String(item.date || '').split('-').map(Number);
+    const baseDate = baseParts.length === 3 ? new Date(baseParts[0], baseParts[1] - 1, baseParts[2]) : new Date(todMid);
+    const isLunar = Boolean(item.isLunar);
+    const repeatYearly = Boolean(item.repeatYearly);
+
+    if (!repeatYearly) {
+      return { tDate: baseDate, dateStr: fmtKey(baseDate), lunarLabel: isLunar ? (item.lunarLabel || '') : '' };
+    }
+
+    if (isLunar && item.lunarMonth && item.lunarDay) {
+      const targetM = Number(item.lunarMonth);
+      const targetD = Number(item.lunarDay);
+      const cur = new Date(todMid);
+      for (let i = 0; i <= 400; i++) {
+        const lInfo = getLunarInfo(cur);
+        const curIsLeap = lInfo.monthText.includes('闰');
+        if (lInfo.mNum === targetM && lInfo.dayNum === targetD && (!curIsLeap || item.lunarLeap)) {
+          return { tDate: new Date(cur), dateStr: fmtKey(cur), lunarLabel: `农历${lInfo.monthText.replace('闰', '')}${lInfo.dayText}` };
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      return { tDate: baseDate, dateStr: fmtKey(baseDate), lunarLabel: item.lunarLabel || '' };
+    }
+
+    // 公历每年重复
+    const m = baseDate.getMonth();
+    const d = baseDate.getDate();
+    let cand = new Date(todMid.getFullYear(), m, d);
+    if (cand.getMonth() !== m) cand = new Date(todMid.getFullYear(), m + 1, 0);
+    if (cand < todMid) {
+      cand = new Date(todMid.getFullYear() + 1, m, d);
+      if (cand.getMonth() !== m) cand = new Date(todMid.getFullYear() + 1, m + 1, 0);
+    }
+    return { tDate: cand, dateStr: fmtKey(cand), lunarLabel: '' };
+  }
+
+  function syncCountdownsToWidget() {
+    if (!bridge || !bridge.saveCountdowns) return;
     try {
-      const json = JSON.stringify(countdowns);
-      localStorage.setItem(CD_KEY, json);
-      if (bridge && bridge.saveCountdowns) { bridge.saveCountdowns(json); }
+      const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const resolved = countdowns.map(item => {
+        const r = resolveCountdownTarget(item, todMid);
+        return { id: item.id, title: item.title, date: r.dateStr };
+      });
+      bridge.saveCountdowns(JSON.stringify(resolved));
     } catch (_) {}
   }
-  // 启动时将本地倒计时同步给桌面小组件
-  if (bridge && bridge.saveCountdowns) {
-    try { bridge.saveCountdowns(JSON.stringify(countdowns)); } catch (_) {}
+
+  function saveCountdowns() {
+    try {
+      localStorage.setItem(CD_KEY, JSON.stringify(countdowns));
+      syncCountdownsToWidget();
+    } catch (_) {}
   }
+  // 启动时将本地倒计时（含农历/每年重复换算后的最近日期）同步给桌面小组件
+  syncCountdownsToWidget();
 
   function isOffDay(d) {
     const key = fmtKey(d);
@@ -3957,10 +4199,9 @@
 
     const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const enriched = countdowns.map(item => {
-      const parts = String(item.date || '').split('-').map(Number);
-      const tDate = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : todMid;
-      const dDiff = Math.round((tDate - todMid) / 86400000);
-      return { ...item, tDate, dDiff };
+      const res = resolveCountdownTarget(item, todMid);
+      const dDiff = Math.round((res.tDate - todMid) / 86400000);
+      return { ...item, tDate: res.tDate, resolvedDate: res.dateStr, lunarLabel: res.lunarLabel, dDiff };
     }).sort((a, b) => {
       const af = a.dDiff >= 0 ? 0 : 1;
       const bf = b.dDiff >= 0 ? 0 : 1;
@@ -3976,10 +4217,14 @@
     listEl.innerHTML = enriched.map(item => {
       const pillCls = item.dDiff === 0 ? 'today' : (item.dDiff < 0 ? 'past' : '');
       const pillTxt = item.dDiff === 0 ? '今天' : (item.dDiff > 0 ? `还有 ${item.dDiff} 天` : `已过 ${Math.abs(item.dDiff)} 天`);
-      return `<div class="cd-item" data-date="${escapeHtml(item.date)}" data-id="${escapeHtml(item.id)}">
+      const tags = (item.isLunar ? '<span class="cd-tag">农历</span>' : '') + (item.repeatYearly ? '<span class="cd-tag">每年</span>' : '');
+      const subDate = item.isLunar && item.lunarLabel
+        ? `${escapeHtml(item.resolvedDate)} · ${escapeHtml(item.lunarLabel)}`
+        : escapeHtml(item.resolvedDate);
+      return `<div class="cd-item" data-date="${escapeHtml(item.resolvedDate)}" data-id="${escapeHtml(item.id)}">
         <div class="cd-item-left">
-          <div class="cd-item-title">${escapeHtml(item.title)}</div>
-          <div class="cd-item-date">${escapeHtml(item.date)}</div>
+          <div class="cd-item-title">${escapeHtml(item.title)}${tags}</div>
+          <div class="cd-item-date">${subDate}</div>
         </div>
         <div class="cd-item-right">
           <span class="cd-pill ${pillCls}">${pillTxt}</span>
@@ -4016,13 +4261,30 @@
     $('addCdBtn').addEventListener('click', () => {
       const title = ($('cdTitleInput').value || '').trim();
       const dateVal = ($('cdDateInput').value || '').trim() || fmtKey(selectedDate);
+      const isLunar = $('cdCalType') ? $('cdCalType').value === 'lunar' : false;
+      const repeatYearly = $('cdRepeatYearly') ? Boolean($('cdRepeatYearly').checked) : false;
       if (!title) { showToast('请先输入倒计时标题'); return; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) { showToast('请选择有效日期'); return; }
-      countdowns.push({ id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6), title, date: dateVal });
+      const entry = {
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        date: dateVal,
+        isLunar,
+        repeatYearly
+      };
+      if (isLunar) {
+        const parts = dateVal.split('-').map(Number);
+        const lInfo = getLunarInfo(new Date(parts[0], parts[1] - 1, parts[2]));
+        entry.lunarMonth = lInfo.mNum;
+        entry.lunarDay = lInfo.dayNum;
+        entry.lunarLeap = lInfo.monthText.includes('闰');
+        entry.lunarLabel = `农历${lInfo.monthText}${lInfo.dayText}`;
+      }
+      countdowns.push(entry);
       saveCountdowns();
       $('cdTitleInput').value = '';
       renderCountdowns();
-      showToast('已添加倒计时');
+      showToast(isLunar ? `已添加农历倒计时（${entry.lunarLabel}）` : '已添加倒计时');
     });
   }
 

@@ -115,10 +115,7 @@ public class UpdateManager {
                     cb.onError("Release 缺少 APK 或 SHA256SUMS.txt");
                     return;
                 }
-                String releaseNotes = obj.optString("body", "").trim();
-                if (releaseNotes.length() > 600) {
-                    releaseNotes = releaseNotes.substring(0, 600).trim() + "...";
-                }
+                String releaseNotes = sanitizeReleaseNotes(obj.optString("body", ""));
                 cb.onUpdateAvailable(tagName, apkUrl, apkName, shaUrl, releaseNotes);
             } catch (Exception e) {
                 cb.onError("检查更新失败：" + e.getMessage());
@@ -188,7 +185,7 @@ public class UpdateManager {
     }
 
     private static String fetchText(String urlStr) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.7", 12000, 12000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.9", 12000, 12000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
@@ -209,7 +206,7 @@ public class UpdateManager {
     }
 
     private static void downloadToFile(String urlStr, File out) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.7", 15000, 35000);
+        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.9", 15000, 35000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
@@ -268,5 +265,46 @@ public class UpdateManager {
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    private static String sanitizeReleaseNotes(String raw) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return "• 优化使用体验并修复已知问题。";
+        }
+        String[] lines = raw.replace("\r\n", "\n").split("\n");
+        StringBuilder sb = new StringBuilder();
+        for (String line : lines) {
+            String s = line.trim();
+            if (s.isEmpty()) continue;
+            if (s.startsWith("本次上传") || s.startsWith("### 本次上传")) break;
+            String lower = s.toLowerCase(Locale.US);
+            if (lower.contains("full changelog") || lower.contains("what's changed")
+                    || lower.contains("compare/") || s.startsWith("http://") || s.startsWith("https://")) {
+                continue;
+            }
+            // Strip inline markdown links/URLs
+            s = s.replaceAll("https?://\\S+", "").trim();
+            if (s.isEmpty()) continue;
+            // Strip markdown headings & bold
+            s = s.replaceAll("^#{1,6}\\s*", "");
+            s = s.replace("**", "").trim();
+            if (s.isEmpty() || s.equals("---") || s.equals("更新内容：")) continue;
+            if (s.startsWith("- ") || s.startsWith("* ")) {
+                s = "• " + s.substring(2).trim();
+            } else if (!s.startsWith("•")) {
+                s = "• " + s;
+            }
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(s);
+            if (sb.length() >= 580) break;
+        }
+        String out = sb.toString().trim();
+        if (out.isEmpty()) {
+            return "• 优化使用体验并修复已知问题。";
+        }
+        if (out.length() > 600) {
+            out = out.substring(0, 600).trim() + "...";
+        }
+        return out;
     }
 }
