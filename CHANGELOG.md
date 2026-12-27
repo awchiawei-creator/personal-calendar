@@ -2,6 +2,32 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.12（VERSION_CODE=28）
+### 新增与优化
+- **双人速配 / 缘分合盘优化**：
+  - 修复首次进入「速配」页面时星座与生肖下拉框未初始化的问题。
+  - 新增「开始配对」与「一键清除」按钮，选完再点击配对出结果，清除后需重新点击配对。
+- **倒计时 & 记事本地通知提醒**：
+  - 倒计时支持选择「不提醒 / 当天 09:00 / 提前1天 09:00」，记事支持选择「不提醒 / 当天 09:00」。
+  - 设置页新增「测试提醒」按钮，方便授权与验证通知效果。
+- **数据备份体验优化**：
+  - 导入备份 JSON 时实时预览记事天数/条数、倒计时项数与偏好项数。
+  - 新增「自动本地快照」：导入前自动备份当前数据，也支持手动创建快照与一键恢复。
+- **精简更新弹窗与发布说明**：
+  - `release-apk.yml` 不再把冗长的 `CHANGELOG.md` 覆盖到 `whats_new.txt`，仅保留简短的用户向功能说明。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/MainActivity.java`
+6. `app/src/main/java/com/personal/calendar/ReminderReceiver.java`（**新增文件**）
+7. `app/src/main/AndroidManifest.xml`
+8. `.github/workflows/release-apk.yml`
+
+---
+
 ## v13.11（VERSION_CODE=27）
 ### 新增与优化
 - **双人速配 / 缘分合盘**：

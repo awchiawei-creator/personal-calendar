@@ -1116,6 +1116,59 @@
   .sx-bar-fill.health { background: #059669; }
 
 
+  /* v13.12: 速配操作按钮 / 提醒选项 / 备份预览 */
+  .match-action-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .match-action-bar .fortune-btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .match-empty-tip {
+    margin-top: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--sub);
+    background: var(--inset);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .backup-preview-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--inset);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--sub);
+    display: none;
+  }
+  .backup-preview-box.ok {
+    color: var(--text);
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .note-remind-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .note-remind-row select {
+    background: var(--inset);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
   /* v13.11: 双人速配 / 卡片分享 / 配色与字号 */
   .accent-swatches {
     display: flex;
@@ -1497,6 +1550,13 @@
         <input type="text" id="noteInput" placeholder="输入备忘或日程...">
         <button type="button" id="addNoteBtn">添加</button>
       </div>
+      <div class="note-remind-row">
+        <span>本地提醒：</span>
+        <select id="noteRemindMode" aria-label="记事提醒">
+          <option value="none">不提醒</option>
+          <option value="day">当天 09:00</option>
+        </select>
+      </div>
       <ul class="note-list" id="noteList"></ul>
     </div>
   </div>
@@ -1513,6 +1573,11 @@
         <select id="cdCalType" aria-label="历法">
           <option value="solar">公历</option>
           <option value="lunar">农历（按所选日期换算）</option>
+        </select>
+        <select id="cdRemindMode" aria-label="倒计时提醒">
+          <option value="none">不提醒</option>
+          <option value="day">当天 09:00</option>
+          <option value="prev">提前1天 09:00</option>
         </select>
         <label class="cd-check"><input type="checkbox" id="cdRepeatYearly"> 每年重复</label>
       </div>
@@ -1752,6 +1817,10 @@
           <select class="fortune-select" id="matchSxB" aria-label="乙方生肖"></select>
         </div>
       </div>
+      <div class="match-action-bar">
+        <button type="button" class="fortune-btn primary" id="matchRunBtn">开始配对</button>
+        <button type="button" class="fortune-btn" id="matchClearBtn">一键清除</button>
+      </div>
       <div id="matchResultBox"></div>
       <div class="card-share-bar">
         <button type="button" class="fortune-btn" id="matchSaveCardBtn">保存合盘卡片</button>
@@ -1764,7 +1833,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.11</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.12</span>
   </div>
 
   <div class="settings-group">
@@ -1851,6 +1920,23 @@
       <button type="button" class="fortune-btn" id="exportNotesBtn">导出全量备份 JSON</button>
       <button type="button" class="fortune-btn" id="importNotesBtn">导入全量备份 JSON</button>
     </div>
+    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <div style="min-width:0;flex:1;padding-right:8px;">
+        <div class="setting-label">自动本地快照</div>
+        <div class="setting-desc" id="snapshotStatusText">导入备份前会自动保存一份快照，方便一键撤回。</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="fortune-btn" id="createSnapshotBtn">创建快照</button>
+        <button type="button" class="fortune-btn" id="restoreSnapshotBtn">恢复</button>
+      </div>
+    </div>
+    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <div style="min-width:0;flex:1;padding-right:8px;">
+        <div class="setting-label">本地通知提醒</div>
+        <div class="setting-desc">如收不到倒计时或记事提醒，可点此授权或测试。</div>
+      </div>
+      <button type="button" class="fortune-btn" id="testRemindBtn">测试提醒</button>
+    </div>
   </div>
 
   <div class="settings-group">
@@ -1875,7 +1961,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.11 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.12 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -1965,6 +2051,7 @@
     <h3 id="notesBackupTitle">导出记事 JSON</h3>
     <p class="setting-desc" id="notesBackupDesc" style="margin:0 0 10px;">点击下方复制全部记事 JSON，可保存到备忘录或云盘。</p>
     <textarea class="backup-textarea" id="notesBackupText" spellcheck="false"></textarea>
+      <div class="backup-preview-box" id="backupPreviewBox"></div>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" id="closeBackupModal">关闭</button>
       <button type="button" class="btn-ok" id="confirmBackupAction">复制 JSON</button>
@@ -2531,7 +2618,7 @@
     if (sub === 'lot') renderFortunePage();
     if (sub === 'ziwei') renderZiweiChart(false);
     if (sub === 'tarot') renderTarotSection();
-    if (sub === 'match') renderMatchPane();
+    if (sub === 'match') { initMatchSelectors(); renderMatchEmptyIfNeeded(); }
   }
   document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
@@ -3741,7 +3828,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.11';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.12';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3837,6 +3924,11 @@
       ta.value = '';
       ta.readOnly = false;
     }
+    if ($('backupPreviewBox')) {
+      $('backupPreviewBox').style.display = 'none';
+      $('backupPreviewBox').className = 'backup-preview-box';
+      $('backupPreviewBox').textContent = '';
+    }
     $('notesBackupModal').classList.add('open');
   }
   function closeBackupModal() { $('notesBackupModal').classList.remove('open'); }
@@ -3856,6 +3948,7 @@
     } else {
       try {
         const parsed = JSON.parse(ta.value || '{}');
+        saveAutoSnapshot('导入前自动备份');
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式无效');
         const isFull = parsed.backupType === 'personal-calendar-full-v1'
           || (parsed.notes && typeof parsed.notes === 'object')
@@ -4105,10 +4198,7 @@
       sB.add(new Option('属' + s, s));
     });
     sA.value = '猴'; sB.value = '龙';
-    ['matchNameA', 'matchNameB', 'matchZodiacA', 'matchZodiacB', 'matchSxA', 'matchSxB'].forEach(id => {
-      const el = $(id);
-      if (el) el.addEventListener(id.includes('Name') ? 'input' : 'change', renderMatchPane);
-    });
+    // 选项变更后不自动出结果，等待点击「开始配对」
   }
 
   function renderMatchPane() {
@@ -4294,8 +4384,11 @@
   }
 
   function handleMatchCard(action) {
-    if (!lastMatchData) renderMatchPane();
-    const r = lastMatchData || calcMatchResult();
+    if (!lastMatchData) {
+      showToast('请先点击「开始配对」生成结果');
+      return;
+    }
+    const r = lastMatchData;
     const url = buildShareCardDataUrl({
       kicker: '个人万年历 · 缘分合盘',
       title: `${r.nameA} × ${r.nameB}`,
@@ -4314,8 +4407,162 @@
   if ($('horoShareCardBtn')) $('horoShareCardBtn').addEventListener('click', () => handleHoroCard('share'));
   if ($('lotSaveCardBtn')) $('lotSaveCardBtn').addEventListener('click', () => handleLotCard('save'));
   if ($('lotShareCardBtn')) $('lotShareCardBtn').addEventListener('click', () => handleLotCard('share'));
+  function renderMatchEmptyIfNeeded() {
+    const box = $('matchResultBox');
+    if (box && !lastMatchData) {
+      box.innerHTML = '<div class="match-empty-tip">选好双方星座与生肖后，点击「开始配对」查看结果。</div>';
+    }
+  }
+  function clearMatchResult() {
+    lastMatchData = null;
+    const box = $('matchResultBox');
+    if (box) box.innerHTML = '<div class="match-empty-tip">已清除结果，重新点击「开始配对」即可再次测算。</div>';
+    showToast('已清除速配结果');
+  }
+  initMatchSelectors();
+  renderMatchEmptyIfNeeded();
+  if ($('matchRunBtn')) $('matchRunBtn').addEventListener('click', () => {
+    renderMatchPane();
+    showToast('配对完成');
+  });
+  if ($('matchClearBtn')) $('matchClearBtn').addEventListener('click', clearMatchResult);
   if ($('matchSaveCardBtn')) $('matchSaveCardBtn').addEventListener('click', () => handleMatchCard('save'));
   if ($('matchShareCardBtn')) $('matchShareCardBtn').addEventListener('click', () => handleMatchCard('share'));
+
+  // === v13.12: 本地通知提醒辅助函数 ===
+  function computeReminderMillis(dateStr, mode) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return 0;
+    const p = dateStr.split('-').map(Number);
+    const dt = new Date(p[0], p[1] - 1, p[2], 9, 0, 0, 0);
+    if (mode === 'prev') dt.setDate(dt.getDate() - 1);
+    return dt.getTime();
+  }
+
+  if ($('testRemindBtn')) {
+    $('testRemindBtn').addEventListener('click', () => {
+      if (bridge && bridge.requestNotificationPermission) {
+        try { bridge.requestNotificationPermission(); } catch (_) {}
+      }
+      if (bridge && bridge.scheduleReminder) {
+        const triggerMs = Date.now() + 5000;
+        try {
+          bridge.scheduleReminder('test_remind', '个人万年历 · 测试提醒', '通知提醒功能已正常开启', triggerMs);
+          showToast('已安排 5 秒后发送测试通知');
+          return;
+        } catch (_) {}
+      }
+      showToast('请在 Android App 中测试本地通知');
+    });
+  }
+
+  // === v13.12: 自动本地快照 & 导入前条数预览 ===
+  const AUTO_SNAPSHOT_KEY = 'mi_cal_v1312_auto_snapshot';
+
+  function countNotesEntries(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { days: 0, items: 0 };
+    let days = 0, items = 0;
+    for (const [k, v] of Object.entries(obj)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && v.length > 0) {
+        days++;
+        items += v.length;
+      }
+    }
+    return { days, items };
+  }
+
+  function saveAutoSnapshot(reason) {
+    try {
+      const payload = buildFullBackupPayload();
+      const nc = countNotesEntries(payload.notes);
+      const snap = {
+        savedAt: new Date().toLocaleString('zh-CN'),
+        reason: reason || '手动快照',
+        noteDays: nc.days,
+        noteItems: nc.items,
+        cdCount: Array.isArray(payload.countdowns) ? payload.countdowns.length : 0,
+        payload
+      };
+      localStorage.setItem(AUTO_SNAPSHOT_KEY, JSON.stringify(snap));
+      renderSnapshotStatus();
+      return snap;
+    } catch (_) { return null; }
+  }
+
+  function renderSnapshotStatus() {
+    const el = $('snapshotStatusText');
+    if (!el) return;
+    try {
+      const raw = localStorage.getItem(AUTO_SNAPSHOT_KEY);
+      if (!raw) {
+        el.textContent = '暂无快照。导入备份前会自动保存一份，方便一键撤回。';
+        return;
+      }
+      const snap = JSON.parse(raw);
+      el.textContent = `最近快照：${snap.savedAt}（${snap.noteItems || 0} 条记事 · ${snap.cdCount || 0} 项倒计时）`;
+    } catch (_) {
+      el.textContent = '暂无可用快照。';
+    }
+  }
+
+  if ($('createSnapshotBtn')) {
+    $('createSnapshotBtn').addEventListener('click', () => {
+      const s = saveAutoSnapshot('手动快照');
+      showToast(s ? `已创建快照（${s.noteItems} 条记事 · ${s.cdCount} 项倒计时）` : '创建快照失败');
+    });
+  }
+
+  if ($('restoreSnapshotBtn')) {
+    $('restoreSnapshotBtn').addEventListener('click', () => {
+      try {
+        const raw = localStorage.getItem(AUTO_SNAPSHOT_KEY);
+        if (!raw) { showToast('还没有可恢复的快照'); return; }
+        const snap = JSON.parse(raw);
+        if (!snap || !snap.payload) { showToast('快照数据无效'); return; }
+        notes = snap.payload.notes || {};
+        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+        countdowns = Array.isArray(snap.payload.countdowns) ? snap.payload.countdowns : [];
+        saveCountdowns();
+        renderAll();
+        renderCountdowns();
+        renderAllNotesSection();
+        showToast(`已恢复快照（${snap.noteItems || 0} 条记事 · ${snap.cdCount || 0} 项倒计时）`);
+      } catch (_) {
+        showToast('恢复快照失败');
+      }
+    });
+  }
+
+  function updateBackupPreview() {
+    const box = $('backupPreviewBox');
+    const ta = $('notesBackupText');
+    if (!box || !ta || backupMode !== 'import') return;
+    const raw = (ta.value || '').trim();
+    if (!raw) {
+      box.style.display = 'none';
+      box.className = 'backup-preview-box';
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('bad');
+      const isFull = parsed.backupType === 'personal-calendar-full-v1'
+        || (parsed.notes && typeof parsed.notes === 'object')
+        || Array.isArray(parsed.countdowns)
+        || (parsed.prefs && typeof parsed.prefs === 'object');
+      const nc = countNotesEntries(isFull ? (parsed.notes || {}) : parsed);
+      const cdCnt = (isFull && Array.isArray(parsed.countdowns)) ? parsed.countdowns.length : 0;
+      const prefCnt = (isFull && parsed.prefs && typeof parsed.prefs === 'object') ? Object.keys(parsed.prefs).length : 0;
+      box.style.display = 'block';
+      box.className = 'backup-preview-box ok';
+      box.textContent = `预览：将检测 ${nc.days} 天共 ${nc.items} 条记事、${cdCnt} 项倒计时${prefCnt ? ` 及 ${prefCnt} 项偏好设置` : ''}（导入前会自动保存本机快照）。`;
+    } catch (_) {
+      box.style.display = 'block';
+      box.className = 'backup-preview-box';
+      box.textContent = 'JSON 格式暂未识别，请检查是否完整粘贴。';
+    }
+  }
+  if ($('notesBackupText')) $('notesBackupText').addEventListener('input', updateBackupPreview);
+  renderSnapshotStatus();
 
   renderControls();
     renderGrid();
@@ -4354,7 +4601,21 @@
     renderGrid();
     renderDetail();
     renderAllNotesSection();
-    showToast('已添加记事');
+    const nRemind = $('noteRemindMode') ? $('noteRemindMode').value : 'none';
+    if (nRemind === 'day') {
+      const targetMs = computeReminderMillis(key, 'day');
+      if (targetMs > Date.now()) {
+        if (bridge && bridge.requestNotificationPermission) { try { bridge.requestNotificationPermission(); } catch (_) {} }
+        if (bridge && bridge.scheduleReminder) {
+          try { bridge.scheduleReminder('note_' + key + '_' + notes[key].length, '今日记事提醒', val, targetMs); } catch (_) {}
+        }
+        showToast('已添加记事并设置提醒');
+      } else {
+        showToast('已添加记事（所选提醒时间已过）');
+      }
+    } else {
+      showToast('已添加记事');
+    }
   }
   $('addNoteBtn').addEventListener('click', addNote);
   $('noteInput').addEventListener('keydown', e => { if (e.key === 'Enter') addNote(); });
@@ -4770,6 +5031,7 @@
       btn.addEventListener('click', e => {
         e.stopPropagation();
         const delId = btn.dataset.delId;
+        if (bridge && bridge.cancelReminder) { try { bridge.cancelReminder('cd_' + delId); } catch (_) {} }
         countdowns = countdowns.filter(x => x.id !== delId);
         saveCountdowns();
         renderCountdowns();
@@ -4802,7 +5064,19 @@
         entry.lunarLabel = `农历${lInfo.monthText}${lInfo.dayText}`;
       }
       countdowns.push(entry);
+      const cdRemind = $('cdRemindMode') ? $('cdRemindMode').value : 'none';
+      entry.remindMode = cdRemind;
       saveCountdowns();
+      if (cdRemind !== 'none') {
+        const targetMs = computeReminderMillis(dateVal, cdRemind);
+        if (targetMs > Date.now()) {
+          if (bridge && bridge.requestNotificationPermission) { try { bridge.requestNotificationPermission(); } catch (_) {} }
+          if (bridge && bridge.scheduleReminder) {
+            const label = cdRemind === 'prev' ? '明天就是：' : '今天就是：';
+            try { bridge.scheduleReminder('cd_' + entry.id, '倒计时提醒', label + title, targetMs); } catch (_) {}
+          }
+        }
+      }
       $('cdTitleInput').value = '';
       renderCountdowns();
       showToast(isLunar ? `已添加农历倒计时（${entry.lunarLabel}）` : '已添加倒计时');

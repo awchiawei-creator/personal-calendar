@@ -33,6 +33,12 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
+import android.Manifest;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.pm.PackageManager;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -51,6 +57,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        ReminderReceiver.ensureChannel(nm);
         webView = new WebView(this);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(webView);
@@ -375,6 +383,62 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void showCurrentWhatsNew() {
             showWhatsNewDialog();
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                runOnUiThread(() -> {
+                    if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
+                    }
+                });
+            }
+        }
+
+        @JavascriptInterface
+        public void scheduleReminder(String id, String title, String body, double triggerAtMillis) {
+            try {
+                long when = (long) triggerAtMillis;
+                if (when <= System.currentTimeMillis() + 1000L) return;
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return;
+                Intent intent = new Intent(MainActivity.this, ReminderReceiver.class);
+                intent.putExtra(ReminderReceiver.EXTRA_ID, id);
+                intent.putExtra(ReminderReceiver.EXTRA_TITLE, title);
+                intent.putExtra(ReminderReceiver.EXTRA_BODY, body);
+                int reqCode = (id != null ? id.hashCode() : title.hashCode());
+                PendingIntent pi = PendingIntent.getBroadcast(
+                        MainActivity.this,
+                        reqCode,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                );
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, when, pi);
+                }
+            } catch (Exception e) {
+                toastUi("提醒设置失败：" + e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public void cancelReminder(String id) {
+            try {
+                if (id == null) return;
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return;
+                Intent intent = new Intent(MainActivity.this, ReminderReceiver.class);
+                PendingIntent pi = PendingIntent.getBroadcast(
+                        MainActivity.this,
+                        id.hashCode(),
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                );
+                am.cancel(pi);
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
