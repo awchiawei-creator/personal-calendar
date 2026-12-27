@@ -562,9 +562,7 @@ public class MainActivity extends Activity {
             return Base64.decode(b64, Base64.DEFAULT);
         }
 
-        private void toastUi(String msg) {
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
-        }
+
 
         @JavascriptInterface
         public void checkAppUpdate() {
@@ -641,6 +639,10 @@ public class MainActivity extends Activity {
                 }
             });
         }
+    }
+
+    private void toastUi(String msg) {
+        runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
     }
 
     @Override
