@@ -1116,7 +1116,42 @@
   .sx-bar-fill.health { background: #059669; }
 
 
-  /* v13.5: 平板 / 折叠屏展开双栏自适应布局（断点降至 600px，适配折叠屏内屏） */
+  /* v13.8: 记事搜索栏 */
+  .notes-search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .notes-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+  .notes-search-input:focus {
+    border-color: var(--accent);
+  }
+  .notes-search-clear {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--sub);
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .notes-search-clear:active {
+    opacity: 0.7;
+  }
+
+  /* v13.5 / v13.8: 平板 / 折叠屏展开双栏自适应布局（断点 600px，适配折叠屏内屏） */
   @media (min-width: 600px) {
     body {
       max-width: 1120px;
@@ -1158,9 +1193,64 @@
     }
     #pageAlmanac,
     #pageFortune {
-      max-width: 860px;
+      max-width: 1120px;
       width: 100%;
       margin-inline: auto;
+    }
+    #pageAlmanac .almanac-stack {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 14px;
+      align-items: start;
+    }
+    #pageAlmanac .hl-hero,
+    #pageAlmanac .hl-pillars,
+    #pageAlmanac .almanac-stack > .hl-section:last-child {
+      grid-column: 1 / -1;
+    }
+    #pageAlmanac .hl-hours-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    #pageFortune .horo-stack {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      align-items: start;
+    }
+    #paneFortuneLot.active {
+      display: grid;
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+      gap: 12px 14px;
+      align-items: start;
+    }
+    #paneFortuneZiwei.active {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 12px 14px;
+      align-items: start;
+    }
+    #paneFortuneZiwei.active > .card,
+    #paneFortuneTarot.active > .card {
+      margin-top: 0;
+      min-width: 0;
+    }
+    #paneFortuneTarot.active {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 12px 14px;
+      align-items: start;
+    }
+    #paneFortuneTarot.active > .card:nth-child(1) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    #paneFortuneTarot.active > #tarotResultCard {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    #paneFortuneTarot.active > .card:nth-child(3) {
+      grid-column: 1;
+      grid-row: 2;
     }
     #pageSettings.active {
       display: grid;
@@ -1427,7 +1517,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.7</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.8</span>
   </div>
 
   <div class="settings-group">
@@ -1485,6 +1575,10 @@
         <div class="setting-desc" id="allNotesSummary">共 0 天 · 0 条记事</div>
       </div>
       <button type="button" class="fortune-btn" id="toggleAllNotesBtn">展开列表</button>
+    </div>
+    <div class="notes-search-row">
+      <input type="search" class="notes-search-input" id="notesSearchInput" placeholder="搜索记事关键词或日期（如：2026-12 / 生日）" aria-label="搜索记事">
+      <button type="button" class="notes-search-clear" id="clearNotesSearchBtn" style="display:none;">清除</button>
     </div>
     <div class="all-notes-list" id="allNotesList" style="display:none;"></div>
     <div class="settings-btn-row">
@@ -3239,20 +3333,47 @@
 
   // 设置页 & 全部记事管理 & 备份/导入
   function renderAllNotesSection() {
-    const keys = Object.keys(notes).filter(k => Array.isArray(notes[k]) && notes[k].length > 0).sort().reverse();
-    const totalItems = keys.reduce((sum, k) => sum + notes[k].length, 0);
-    $('allNotesSummary').textContent = `共 ${keys.length} 天 · ${totalItems} 条记事`;
-    const listEl = $('allNotesList');
-    $('toggleAllNotesBtn').textContent = allNotesExpanded ? '收起列表' : '展开列表';
-    listEl.style.display = allNotesExpanded ? 'flex' : 'none';
-    if (!allNotesExpanded) return;
+    const allKeys = Object.keys(notes).filter(k => Array.isArray(notes[k]) && notes[k].length > 0).sort().reverse();
+    const totalAllItems = allKeys.reduce((sum, k) => sum + notes[k].length, 0);
+    const searchEl = $('notesSearchInput');
+    const clearBtn = $('clearNotesSearchBtn');
+    const rawQuery = searchEl ? (searchEl.value || '').trim() : '';
+    const q = rawQuery.toLowerCase();
+    if (clearBtn) clearBtn.style.display = rawQuery ? 'inline-block' : 'none';
 
-    if (keys.length === 0) {
+    const matched = [];
+    if (q) {
+      for (const k of allKeys) {
+        const arr = notes[k];
+        if (k.toLowerCase().includes(q)) {
+          matched.push({ key: k, items: arr });
+        } else {
+          const hits = arr.filter(item => String(item || '').toLowerCase().includes(q));
+          if (hits.length > 0) matched.push({ key: k, items: hits });
+        }
+      }
+      const matchedCount = matched.reduce((sum, m) => sum + m.items.length, 0);
+      $('allNotesSummary').textContent = `找到 ${matched.length} 天 · ${matchedCount} 条匹配记事（共 ${totalAllItems} 条）`;
+    } else {
+      for (const k of allKeys) matched.push({ key: k, items: notes[k] });
+      $('allNotesSummary').textContent = `共 ${allKeys.length} 天 · ${totalAllItems} 条记事`;
+    }
+
+    const listEl = $('allNotesList');
+    const shouldShow = allNotesExpanded || !!q;
+    $('toggleAllNotesBtn').textContent = shouldShow ? '收起列表' : '展开列表';
+    listEl.style.display = shouldShow ? 'flex' : 'none';
+    if (!shouldShow) return;
+
+    if (allKeys.length === 0) {
       listEl.innerHTML = `<div class="setting-desc" style="padding:6px 2px;">暂无任何记事，可在「日历」页选中日期后添加。</div>`;
       return;
     }
-    listEl.innerHTML = keys.map(k => {
-      const arr = notes[k];
+    if (matched.length === 0) {
+      listEl.innerHTML = `<div class="setting-desc" style="padding:6px 2px;">未找到包含「${escapeHtml(rawQuery)}」的记事。</div>`;
+      return;
+    }
+    listEl.innerHTML = matched.map(({ key: k, items: arr }) => {
       const preview = arr[0] + (arr.length > 1 ? ` …等${arr.length}条` : '');
       return `<div class="all-note-row" data-date-key="${escapeHtml(k)}">
         <span class="all-note-date">${escapeHtml(k)}</span>
@@ -3275,7 +3396,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.7';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.8';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3316,7 +3437,25 @@
     }
     showToast('请在 Android App 中使用桌面小组件');
   });
-  $('toggleAllNotesBtn').addEventListener('click', () => { allNotesExpanded = !allNotesExpanded; renderAllNotesSection(); });
+  $('toggleAllNotesBtn').addEventListener('click', () => {
+    if ($('notesSearchInput') && $('notesSearchInput').value.trim()) {
+      $('notesSearchInput').value = '';
+      allNotesExpanded = false;
+    } else {
+      allNotesExpanded = !allNotesExpanded;
+    }
+    renderAllNotesSection();
+  });
+  if ($('notesSearchInput')) {
+    $('notesSearchInput').addEventListener('input', () => renderAllNotesSection());
+  }
+  if ($('clearNotesSearchBtn')) {
+    $('clearNotesSearchBtn').addEventListener('click', () => {
+      $('notesSearchInput').value = '';
+      renderAllNotesSection();
+      $('notesSearchInput').focus();
+    });
+  }
 
   function buildFullBackupPayload() {
     let zwProfile = null;
