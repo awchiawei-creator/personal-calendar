@@ -1115,6 +1115,64 @@
   .sx-bar-fill.love { background: #e11d48; }
   .sx-bar-fill.health { background: #059669; }
 
+
+  /* v13.4: 平板 / 折叠屏展开双栏自适应布局 */
+  @media (min-width: 768px) {
+    body {
+      max-width: 1120px;
+      padding: max(14px, env(safe-area-inset-top)) 20px calc(86px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav {
+      max-width: 760px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.08);
+    }
+    #pageCalendar.active {
+      display: grid;
+      grid-template-columns: minmax(380px, 1.15fr) minmax(320px, 0.85fr);
+      gap: 14px 16px;
+      align-items: start;
+    }
+    #pageCalendar > .header {
+      grid-column: 1 / -1;
+    }
+    #pageCalendar > #calCard {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    #pageCalendar > #countdownCard {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    #pageCalendar > .detail {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+    }
+    #pageCalendar .cell {
+      min-height: 62px;
+    }
+    #pageAlmanac,
+    #pageFortune {
+      max-width: 860px;
+      width: 100%;
+      margin-inline: auto;
+    }
+    #pageSettings.active {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 16px;
+      align-items: start;
+      max-width: 960px;
+      width: 100%;
+      margin-inline: auto;
+    }
+    #pageSettings > .page-header {
+      grid-column: 1 / -1;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1366,7 +1424,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.3</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.4</span>
   </div>
 
   <div class="settings-group">
@@ -1447,7 +1505,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.3 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.4 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -3214,7 +3272,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.3';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.4';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
