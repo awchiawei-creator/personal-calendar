@@ -47,6 +47,9 @@ public class MainActivity extends Activity {
     private volatile String pendingApkName;
     private volatile String pendingShaUrl;
     private volatile String pendingTagName;
+    private volatile String pendingBackupJson;
+    private static final int REQ_EXPORT_BACKUP = 2001;
+    private static final int REQ_IMPORT_BACKUP = 2002;
 
     private static final String UPDATE_PREFS = "update_prefs";
     private static final String KEY_LAST_AUTO_CHECK = "last_auto_check_ms";
@@ -386,6 +389,40 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void exportBackupFile(String jsonContent, String fileName) {
+            pendingBackupJson = (jsonContent != null) ? jsonContent : "{}";
+            final String safeName = (fileName != null && !fileName.trim().isEmpty())
+                    ? fileName.trim()
+                    : "PersonalCalendar-backup.json";
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                    startActivityForResult(intent, REQ_EXPORT_BACKUP);
+                } catch (Exception e) {
+                    toastUi("无法打开文件保存窗口：" + e.getMessage());
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void importBackupFile() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+                    startActivityForResult(intent, REQ_IMPORT_BACKUP);
+                } catch (Exception e) {
+                    toastUi("无法打开文件选择窗口：" + e.getMessage());
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void requestNotificationPermission() {
             if (Build.VERSION.SDK_INT >= 33) {
                 runOnUiThread(() -> {
@@ -603,6 +640,48 @@ public class MainActivity extends Activity {
                     emitUpdateEvent("error", error, pendingTagName, pendingApkName);
                 }
             });
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        Uri uri = data.getData();
+        if (requestCode == REQ_EXPORT_BACKUP) {
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                if (os == null) throw new Exception("输出流为空");
+                String payload = (pendingBackupJson != null) ? pendingBackupJson : "{}";
+                os.write(payload.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                pendingBackupJson = null;
+                toastUi("备份文件已保存");
+                if (webView != null) {
+                    webView.post(() -> webView.evaluateJavascript("if(window.__onBackupExported) window.__onBackupExported(true);", null));
+                }
+            } catch (Exception e) {
+                toastUi("保存备份文件失败：" + e.getMessage());
+                if (webView != null) {
+                    webView.post(() -> webView.evaluateJavascript("if(window.__onBackupExported) window.__onBackupExported(false);", null));
+                }
+            }
+        } else if (requestCode == REQ_IMPORT_BACKUP) {
+            try (InputStream is = getContentResolver().openInputStream(uri);
+                 BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    sb.append(line).append('\n');
+                }
+                final String quoted = JSONObject.quote(sb.toString());
+                if (webView != null) {
+                    webView.post(() -> webView.evaluateJavascript("if(window.__onBackupFileLoaded) window.__onBackupFileLoaded(" + quoted + ");", null));
+                }
+            } catch (Exception e) {
+                toastUi("读取备份文件失败：" + e.getMessage());
+            }
         }
     }
 

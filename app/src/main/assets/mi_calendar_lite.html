@@ -1116,6 +1116,117 @@
   .sx-bar-fill.health { background: #059669; }
 
 
+  /* v13.13: 穿搭指南 / 周易 / 塔罗日记 / 八字简盘 */
+  .lucky-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .lucky-item {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .lucky-label { color: var(--sub); font-size: 11px; margin-bottom: 3px; }
+  .lucky-val { font-weight: 700; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .color-swatch {
+    width: 12px; height: 12px; border-radius: 50%; display: inline-block;
+    border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0;
+  }
+  .energy-bar-wrap {
+    margin-top: 10px;
+    background: var(--inset);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .energy-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+  .yj-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px auto;
+    max-width: 180px;
+  }
+  .yj-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 12px;
+  }
+  .yj-bar {
+    flex: 1;
+    height: 10px;
+    background: var(--text);
+    border-radius: 3px;
+  }
+  .yj-line.moving .yj-bar {
+    background: var(--primary);
+  }
+  .yj-line.yin .yj-bar-gap {
+    width: 24px;
+    height: 10px;
+    flex-shrink: 0;
+  }
+  .yj-mark {
+    font-size: 11px;
+    color: var(--primary);
+    width: 18px;
+    text-align: left;
+    font-weight: 700;
+  }
+  .yj-mode-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .yj-mode-row .fortune-btn { flex: 1; justify-content: center; }
+  .bazi-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .bazi-pillar {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .bazi-pillar-lbl { font-size: 11px; color: var(--sub); margin-bottom: 4px; }
+  .bazi-stem { font-size: 20px; font-weight: 800; color: var(--primary); line-height: 1.25; }
+  .bazi-branch { font-size: 20px; font-weight: 800; line-height: 1.25; }
+  .bazi-el-tag { font-size: 11px; color: var(--sub); margin-top: 3px; }
+  .wuxing-bars { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .wuxing-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .wuxing-name { width: 28px; font-weight: 700; }
+  .wuxing-track { flex: 1; height: 8px; background: var(--inset); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .wuxing-fill { height: 100%; border-radius: 999px; }
+  .wuxing-cnt { width: 28px; text-align: right; color: var(--sub); }
+  .tarot-diary-box { margin-top: 10px; display: flex; gap: 6px; }
+  .tarot-diary-box input { flex: 1; }
+  .tarot-diary-item {
+    background: var(--inset);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  .tarot-diary-meta { color: var(--sub); font-size: 11px; margin-bottom: 3px; display: flex; justify-content: space-between; }
+
   /* v13.12: 速配操作按钮 / 提醒选项 / 备份预览 */
   .match-action-bar {
     display: flex;
@@ -1651,6 +1762,8 @@
     <button type="button" class="sub-tab-btn" data-subtab="ziwei">紫微斗数</button>
     <button type="button" class="sub-tab-btn" data-subtab="tarot">塔罗牌</button>
     <button type="button" class="sub-tab-btn" data-subtab="match">速配</button>
+    <button type="button" class="sub-tab-btn" data-subtab="yijing">周易</button>
+    <button type="button" class="sub-tab-btn" data-subtab="bazi">八字</button>
   </div>
 
   <!-- 子页 1: 星座 -->
@@ -1673,6 +1786,15 @@
         <button type="button" class="fortune-btn" id="horoSaveCardBtn">保存运势卡片</button>
         <button type="button" class="fortune-btn primary" id="horoShareCardBtn">分享卡片</button>
       </div>
+    </div>
+    <div class="card pad" id="horoLuckyGuideCard" style="margin-top:10px;">
+      <div class="fortune-head">
+        <span class="fortune-title">每日穿搭 & 幸运指南</span>
+        <span class="fortune-badge offline" id="luckyEnergyBadge">能量 --</span>
+      </div>
+      <div class="energy-bar-wrap"><div class="energy-bar-fill" id="luckyEnergyFill" style="width:75%;"></div></div>
+      <div class="lucky-grid" id="luckyGuideGrid"></div>
+      <div class="fortune-sub" id="luckyGuideTip" style="margin-top:8px;"></div>
     </div>
   </div>
 
@@ -1773,10 +1895,13 @@
         </div>
       </div>
       <div class="fortune-sub" id="tarotSpreadDesc" style="margin-top:8px;"></div>
-      <div class="fortune-actions">
+      <div class="fortune-actions" style="flex-wrap:wrap;gap:6px;">
+        <button type="button" class="fortune-btn" id="tarotDailyCheckinBtn">每日一牌打卡</button>
+        <button type="button" class="fortune-btn" id="tarotThreeCardBtn">三牌阵（过/现/未）</button>
         <button type="button" class="fortune-btn" id="tarotRevealAllBtn">全部翻牌</button>
         <button type="button" class="fortune-btn primary" id="tarotDrawBtn">洗牌抽牌</button>
       </div>
+      <div class="fortune-sub" id="tarotCheckinStatus" style="margin-top:6px;"></div>
     </div>
 
     <div class="card pad" id="tarotResultCard">
@@ -1788,6 +1913,17 @@
       <div class="tarot-result-list" id="tarotResultList"></div>
     </div>
 
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title">抽牌日记（本机保存）</span>
+        <button type="button" class="fortune-btn" id="tarotClearDiaryBtn">清空日记</button>
+      </div>
+      <div class="tarot-diary-box">
+        <input class="zw-input" type="text" id="tarotDiaryInput" placeholder="记录此刻的感悟或后续应验...">
+        <button type="button" class="fortune-btn primary" id="tarotSaveDiaryBtn">保存</button>
+      </div>
+      <div id="tarotDiaryList"></div>
+    </div>
     <div class="card pad">
       <div class="fortune-head">
         <span class="fortune-title">最近抽牌记录（本机保存）</span>
@@ -1828,12 +1964,60 @@
       </div>
     </div>
   </div>
+
+  <!-- 子页 7: 周易起卦 / 梅花易数（v13.13 全离线） -->
+  <div class="fortune-pane" id="paneFortuneYijing">
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title">周易起卦 · 梅花易数</span>
+        <span class="fortune-badge offline">64 卦离线</span>
+      </div>
+      <div class="zw-field full" style="margin-top:8px;">
+        <label class="zw-label" for="yjQuestionInput">心中所问之事（可选）</label>
+        <input class="zw-input" type="text" id="yjQuestionInput" placeholder="例如：近期合作或出行是否顺利？">
+      </div>
+      <div class="yj-mode-row">
+        <button type="button" class="fortune-btn primary" id="yjTimeBtn">时间起卦</button>
+        <button type="button" class="fortune-btn" id="yjCoinBtn">摇铜钱起卦</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px;align-items:center;">
+        <input class="zw-input" type="number" id="yjNum1" placeholder="上卦数字 (如 3)" style="flex:1;">
+        <input class="zw-input" type="number" id="yjNum2" placeholder="下卦数字 (如 8)" style="flex:1;">
+        <button type="button" class="fortune-btn" id="yjNumBtn">数字起卦</button>
+      </div>
+      <div id="yjResultBox" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- 子页 8: 八字简盘与五行喜忌（v13.13 全离线） -->
+  <div class="fortune-pane" id="paneFortuneBazi">
+    <div class="card pad">
+      <div class="fortune-head">
+        <span class="fortune-title">八字简盘 · 五行喜忌</span>
+        <span class="fortune-badge offline">全离线</span>
+      </div>
+      <div class="zw-form-grid" style="margin-top:8px;">
+        <div class="zw-field">
+          <label class="zw-label" for="baziBirthDate">出生公历日期</label>
+          <input class="zw-input" type="date" id="baziBirthDate">
+        </div>
+        <div class="zw-field">
+          <label class="zw-label" for="baziBirthHour">出生时辰</label>
+          <select class="zw-select" id="baziBirthHour"></select>
+        </div>
+      </div>
+      <div class="fortune-actions" style="margin-top:10px;">
+        <button type="button" class="fortune-btn primary" id="baziCalcBtn" style="width:100%;justify-content:center;">排盘分析五行</button>
+      </div>
+      <div id="baziResultBox" style="margin-top:12px;"></div>
+    </div>
+  </div>
 </section>
 
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.12</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.13</span>
   </div>
 
   <div class="settings-group">
@@ -1884,6 +2068,14 @@
     </div>
     <div class="settings-divider"></div>
     <div class="setting-row">
+      <span class="setting-label">语言（简 / 繁）</span>
+      <div class="seg-group" id="langSeg">
+        <button type="button" class="seg-btn" data-lang-val="hans">简体</button>
+        <button type="button" class="seg-btn" data-lang-val="hant">繁體</button>
+      </div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
       <span class="setting-label">默认星座</span>
       <select class="fortune-select" id="settingsZodiacSel" aria-label="默认星座"></select>
     </div>
@@ -1917,9 +2109,10 @@
     </div>
     <div class="all-notes-list" id="allNotesList" style="display:none;"></div>
     <div class="settings-btn-row">
-      <button type="button" class="fortune-btn" id="exportNotesBtn">导出全量备份 JSON</button>
-      <button type="button" class="fortune-btn" id="importNotesBtn">导入全量备份 JSON</button>
+      <button type="button" class="fortune-btn primary" id="exportNotesBtn">导出备份文件</button>
+      <button type="button" class="fortune-btn" id="importNotesBtn">导入备份文件</button>
     </div>
+    <input type="file" id="importBackupFileInput" accept=".json,application/json" style="display:none;">
     <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <div style="min-width:0;flex:1;padding-right:8px;">
         <div class="setting-label">自动本地快照</div>
@@ -1961,7 +2154,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.12 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.13 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -2045,16 +2238,15 @@
   </div>
 </div>
 
-<!-- 记事备份/导入居中弹窗 -->
+<!-- 导入备份文件确认弹窗（仅文件备份） -->
 <div class="modal-backdrop" id="notesBackupModal">
-  <div class="modal" style="max-width:400px;">
-    <h3 id="notesBackupTitle">导出记事 JSON</h3>
-    <p class="setting-desc" id="notesBackupDesc" style="margin:0 0 10px;">点击下方复制全部记事 JSON，可保存到备忘录或云盘。</p>
-    <textarea class="backup-textarea" id="notesBackupText" spellcheck="false"></textarea>
-      <div class="backup-preview-box" id="backupPreviewBox"></div>
+  <div class="modal" style="max-width:360px;">
+    <h3 id="notesBackupTitle">确认导入备份文件</h3>
+    <p class="setting-desc" id="notesBackupDesc" style="margin:0 0 8px;">已读取备份文件，确认后将合并恢复（导入前会自动保存本机快照）。</p>
+    <div class="backup-preview-box ok" id="backupPreviewBox" style="display:block;"></div>
     <div class="modal-actions">
-      <button type="button" class="btn-cancel" id="closeBackupModal">关闭</button>
-      <button type="button" class="btn-ok" id="confirmBackupAction">复制 JSON</button>
+      <button type="button" class="btn-cancel" id="closeBackupModal">取消</button>
+      <button type="button" class="btn-ok" id="confirmBackupAction">确认导入</button>
     </div>
   </div>
 </div>
@@ -2597,7 +2789,7 @@
 
   function switchFortuneSubtab(sub) {
     if (sub === 'daily') sub = 'zodiac';
-    if (!['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot', 'match'].includes(sub)) sub = 'zodiac';
+    if (!['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot', 'match', 'yijing', 'bazi'].includes(sub)) sub = 'zodiac';
     activeFortuneSubtab = sub;
     document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.subtab === sub);
@@ -2608,7 +2800,9 @@
       lot: 'paneFortuneLot',
       ziwei: 'paneFortuneZiwei',
       tarot: 'paneFortuneTarot',
-      match: 'paneFortuneMatch'
+      match: 'paneFortuneMatch',
+      yijing: 'paneFortuneYijing',
+      bazi: 'paneFortuneBazi'
     };
     document.querySelectorAll('.fortune-pane').forEach(p => p.classList.remove('active'));
     const targetPane = $(paneMap[sub]);
@@ -2619,6 +2813,8 @@
     if (sub === 'ziwei') renderZiweiChart(false);
     if (sub === 'tarot') renderTarotSection();
     if (sub === 'match') { initMatchSelectors(); renderMatchEmptyIfNeeded(); }
+    if (sub === 'yijing') { renderYijingEmptyIfNeeded(); }
+    if (sub === 'bazi') { initBaziForm(); }
   }
   document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
@@ -3828,7 +4024,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.12';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.13';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -3908,142 +4104,185 @@
     };
   }
 
-  function openBackupModal(mode) {
-    backupMode = mode;
-    const ta = $('notesBackupText');
-    if (mode === 'export') {
-      $('notesBackupTitle').textContent = '导出全量备份 JSON';
-      $('notesBackupDesc').textContent = '包含记事、重要日期倒计时与偏好设置。点击「复制 JSON」可保存到备忘录或云盘。';
-      $('confirmBackupAction').textContent = '复制 JSON';
-      ta.value = JSON.stringify(buildFullBackupPayload(), null, 2);
-      ta.readOnly = true;
-    } else {
-      $('notesBackupTitle').textContent = '导入全量备份 JSON';
-      $('notesBackupDesc').textContent = '粘贴全量备份 JSON 或旧版纯记事 JSON，将自动合并去重并恢复倒计时与偏好。';
-      $('confirmBackupAction').textContent = '合并导入';
-      ta.value = '';
-      ta.readOnly = false;
-    }
-    if ($('backupPreviewBox')) {
-      $('backupPreviewBox').style.display = 'none';
-      $('backupPreviewBox').className = 'backup-preview-box';
-      $('backupPreviewBox').textContent = '';
-    }
-    $('notesBackupModal').classList.add('open');
+  let pendingImportParsed = null;
+
+  function closeBackupModal() {
+    $('notesBackupModal').classList.remove('open');
+    pendingImportParsed = null;
   }
-  function closeBackupModal() { $('notesBackupModal').classList.remove('open'); }
-  $('exportNotesBtn').addEventListener('click', () => openBackupModal('export'));
-  $('importNotesBtn').addEventListener('click', () => openBackupModal('import'));
+
+  function exportBackupAsFile() {
+    const jsonStr = JSON.stringify(buildFullBackupPayload(), null, 2);
+    const fileName = `PersonalCalendar-backup-${fmtKey(new Date()).replace(/-/g, '')}.json`;
+    if (bridge && bridge.exportBackupFile) {
+      try { bridge.exportBackupFile(jsonStr, fileName); return; } catch (_) {}
+    }
+    try {
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已开始下载备份文件');
+    } catch (_) {
+      showToast('导出备份文件失败');
+    }
+  }
+
+  function handleLoadedBackupText(rawText) {
+    try {
+      const parsed = JSON.parse(rawText || '');
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式无效');
+      const isFull = parsed.backupType === 'personal-calendar-full-v1'
+        || (parsed.notes && typeof parsed.notes === 'object')
+        || Array.isArray(parsed.countdowns)
+        || (parsed.prefs && typeof parsed.prefs === 'object');
+      const nc = countNotesEntries(isFull ? (parsed.notes || {}) : parsed);
+      const cdCnt = (isFull && Array.isArray(parsed.countdowns)) ? parsed.countdowns.length : 0;
+      const prefCnt = (isFull && parsed.prefs && typeof parsed.prefs === 'object') ? Object.keys(parsed.prefs).length : 0;
+      pendingImportParsed = parsed;
+      $('notesBackupTitle').textContent = '确认导入备份文件';
+      $('notesBackupDesc').textContent = '确认后将自动合并去重并恢复（导入前会自动保存本机快照）。';
+      $('backupPreviewBox').style.display = 'block';
+      $('backupPreviewBox').className = 'backup-preview-box ok';
+      $('backupPreviewBox').textContent = `检测到 ${nc.days} 天共 ${nc.items} 条记事、${cdCnt} 项倒计时${prefCnt ? ` 及 ${prefCnt} 项偏好设置` : ''}。`;
+      $('notesBackupModal').classList.add('open');
+    } catch (_) {
+      pendingImportParsed = null;
+      showToast('所选文件不是有效的备份 JSON');
+    }
+  }
+
+  window.__onBackupExported = function(ok) {
+    if (ok) showToast('备份文件已保存');
+  };
+  window.__onBackupFileLoaded = function(rawText) {
+    handleLoadedBackupText(rawText);
+  };
+
+  function triggerImportBackupFile() {
+    if (bridge && bridge.importBackupFile) {
+      try { bridge.importBackupFile(); return; } catch (_) {}
+    }
+    const fi = $('importBackupFileInput');
+    if (fi) { fi.value = ''; fi.click(); }
+  }
+
+  if ($('importBackupFileInput')) {
+    $('importBackupFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => handleLoadedBackupText(String(reader.result || ''));
+      reader.onerror = () => showToast('读取文件失败');
+      reader.readAsText(file, 'UTF-8');
+    });
+  }
+
+  $('exportNotesBtn').addEventListener('click', exportBackupAsFile);
+  $('importNotesBtn').addEventListener('click', triggerImportBackupFile);
   $('closeBackupModal').addEventListener('click', closeBackupModal);
   $('notesBackupModal').addEventListener('click', e => { if (e.target === $('notesBackupModal')) closeBackupModal(); });
   $('confirmBackupAction').addEventListener('click', () => {
-    const ta = $('notesBackupText');
-    if (backupMode === 'export') {
-      ta.focus(); ta.select();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(ta.value).then(() => showToast('已复制全量备份 JSON')).catch(() => showToast('请长按文本框手动复制'));
-      } else {
-        try { document.execCommand('copy'); showToast('已复制全量备份 JSON'); } catch (_) { showToast('请长按文本框手动复制'); }
+    const parsed = pendingImportParsed;
+    if (!parsed) { closeBackupModal(); return; }
+    try {
+      saveAutoSnapshot('导入前自动备份');
+      const isFull = parsed.backupType === 'personal-calendar-full-v1'
+        || (parsed.notes && typeof parsed.notes === 'object')
+        || Array.isArray(parsed.countdowns)
+        || (parsed.prefs && typeof parsed.prefs === 'object');
+
+      const noteSource = isFull ? (parsed.notes || {}) : parsed;
+      let addedNotes = 0;
+      if (noteSource && typeof noteSource === 'object' && !Array.isArray(noteSource)) {
+        for (const [k, v] of Object.entries(noteSource)) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(v)) continue;
+          if (!Array.isArray(notes[k])) notes[k] = [];
+          for (const item of v) {
+            const text = String(item || '').trim();
+            if (text && !notes[k].includes(text)) { notes[k].push(text); addedNotes++; }
+          }
+          if (notes[k].length === 0) delete notes[k];
+        }
+        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
       }
-    } else {
-      try {
-        const parsed = JSON.parse(ta.value || '{}');
-        saveAutoSnapshot('导入前自动备份');
-        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式无效');
-        const isFull = parsed.backupType === 'personal-calendar-full-v1'
-          || (parsed.notes && typeof parsed.notes === 'object')
-          || Array.isArray(parsed.countdowns)
-          || (parsed.prefs && typeof parsed.prefs === 'object');
 
-        const noteSource = isFull ? (parsed.notes || {}) : parsed;
-        let addedNotes = 0;
-        if (noteSource && typeof noteSource === 'object' && !Array.isArray(noteSource)) {
-          for (const [k, v] of Object.entries(noteSource)) {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !Array.isArray(v)) continue;
-            if (!Array.isArray(notes[k])) notes[k] = [];
-            for (const item of v) {
-              const text = String(item || '').trim();
-              if (text && !notes[k].includes(text)) { notes[k].push(text); addedNotes++; }
-            }
-            if (notes[k].length === 0) delete notes[k];
-          }
-          localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-        }
-
-        let addedCds = 0;
-        if (isFull && Array.isArray(parsed.countdowns)) {
-          const existingKeys = new Set(countdowns.map(x => `${x.title}|${x.date}`));
-          for (const cd of parsed.countdowns) {
-            if (!cd || typeof cd !== 'object') continue;
-            const title = String(cd.title || '').trim();
-            const dateVal = String(cd.date || '').trim();
-            if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) continue;
-            const key = `${title}|${dateVal}`;
-            if (!existingKeys.has(key)) {
-              countdowns.push({
-                ...cd,
-                id: cd.id || (String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6)),
-                title,
-                date: dateVal
-              });
-              existingKeys.add(key);
-              addedCds++;
-            }
-          }
-          saveCountdowns();
-        }
-
-        let restoredPrefs = false;
-        if (isFull && parsed.prefs && typeof parsed.prefs === 'object') {
-          const p = parsed.prefs;
-          if (p.theme === 'auto' || p.theme === 'light' || p.theme === 'dark') {
-            theme = p.theme;
-            localStorage.setItem(THEME_KEY, theme);
-            if (bridge && bridge.saveThemeMode) { try { bridge.saveThemeMode(theme); } catch (_) {} }
-            applyTheme();
-            restoredPrefs = true;
-          }
-          if (p.region === 'both' || p.region === 'my' || p.region === 'cn') {
-            region = p.region;
-            localStorage.setItem(REGION_KEY, region);
-            if (bridge && bridge.saveRegionMode) { try { bridge.saveRegionMode(region); } catch (_) {} }
-            restoredPrefs = true;
-          }
-          if (p.weekStart === 0 || p.weekStart === 1) {
-            weekStart = p.weekStart;
-            localStorage.setItem(WEEK_KEY, String(weekStart));
-            if (bridge && bridge.saveWeekStart) { try { bridge.saveWeekStart(weekStart); } catch (_) {} }
-            restoredPrefs = true;
-          }
-          if (typeof p.horoscope === 'string') {
-            if (p.horoscope) localStorage.setItem(HOROSCOPE_PREF_KEY, p.horoscope);
-            else localStorage.removeItem(HOROSCOPE_PREF_KEY);
-            restoredPrefs = true;
-          }
-          if (typeof p.shengxiao === 'string') {
-            if (p.shengxiao) localStorage.setItem(SHENGXIAO_PREF_KEY, p.shengxiao);
-            else localStorage.removeItem(SHENGXIAO_PREF_KEY);
-            restoredPrefs = true;
-          }
-          if (p.ziweiProfile && typeof p.ziweiProfile === 'object') {
-            localStorage.setItem(ZIWEI_PROFILE_KEY, JSON.stringify(p.ziweiProfile));
-            restoredPrefs = true;
+      let addedCds = 0;
+      if (isFull && Array.isArray(parsed.countdowns)) {
+        const existingKeys = new Set(countdowns.map(x => `${x.title}|${x.date}`));
+        for (const cd of parsed.countdowns) {
+          if (!cd || typeof cd !== 'object') continue;
+          const title = String(cd.title || '').trim();
+          const dateVal = String(cd.date || '').trim();
+          if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) continue;
+          const key = `${title}|${dateVal}`;
+          if (!existingKeys.has(key)) {
+            countdowns.push({
+              ...cd,
+              id: cd.id || (String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6)),
+              title,
+              date: dateVal
+            });
+            existingKeys.add(key);
+            addedCds++;
           }
         }
-
-        closeBackupModal();
-        renderAll();
-        showToast(isFull
-          ? `已导入 ${addedNotes} 条记事、${addedCds} 项倒计时${restoredPrefs ? '，已恢复偏好' : ''}`
-          : `已导入 ${addedNotes} 条新记事`);
-      } catch (_) {
-        showToast('JSON 格式有误，请检查后重试');
+        saveCountdowns();
       }
+
+      let restoredPrefs = false;
+      if (isFull && parsed.prefs && typeof parsed.prefs === 'object') {
+        const p = parsed.prefs;
+        if (p.theme === 'auto' || p.theme === 'light' || p.theme === 'dark') {
+          theme = p.theme;
+          localStorage.setItem(THEME_KEY, theme);
+          if (bridge && bridge.saveThemeMode) { try { bridge.saveThemeMode(theme); } catch (_) {} }
+          applyTheme();
+          restoredPrefs = true;
+        }
+        if (p.region === 'both' || p.region === 'my' || p.region === 'cn') {
+          region = p.region;
+          localStorage.setItem(REGION_KEY, region);
+          if (bridge && bridge.saveRegionMode) { try { bridge.saveRegionMode(region); } catch (_) {} }
+          restoredPrefs = true;
+        }
+        if (p.weekStart === 0 || p.weekStart === 1) {
+          weekStart = p.weekStart;
+          localStorage.setItem(WEEK_KEY, String(weekStart));
+          if (bridge && bridge.saveWeekStart) { try { bridge.saveWeekStart(weekStart); } catch (_) {} }
+          restoredPrefs = true;
+        }
+        if (typeof p.horoscope === 'string' && p.horoscope) {
+          localStorage.setItem(HOROSCOPE_PREF_KEY, p.horoscope);
+          restoredPrefs = true;
+        }
+        if (typeof p.shengxiao === 'string' && p.shengxiao) {
+          localStorage.setItem(SHENGXIAO_PREF_KEY, p.shengxiao);
+          restoredPrefs = true;
+        }
+        if (p.ziweiProfile && typeof p.ziweiProfile === 'object') {
+          localStorage.setItem(ZIWEI_PROFILE_KEY, JSON.stringify(p.ziweiProfile));
+          restoredPrefs = true;
+        }
+      }
+
+      closeBackupModal();
+      renderAll();
+      renderCountdowns();
+      renderAllNotesSection();
+      showToast(`导入成功：记事 +${addedNotes}、倒计时 +${addedCds}${restoredPrefs ? '，已恢复偏好' : ''}`);
+    } catch (_) {
+      showToast('导入失败，请检查备份文件');
     }
   });
 
   function renderAll() {
-    // === v13.11: 字号缩放 & 主题配色 ===
+  // === v13.11: 字号缩放 & 主题配色 ===
   const FONT_SCALE_KEY = 'mi_cal_v1311_font_scale';
   const ACCENT_KEY = 'mi_cal_v1311_accent';
   const ACCENT_MAP = {
@@ -4561,8 +4800,500 @@
       box.textContent = 'JSON 格式暂未识别，请检查是否完整粘贴。';
     }
   }
-  if ($('notesBackupText')) $('notesBackupText').addEventListener('input', updateBackupPreview);
   renderSnapshotStatus();
+
+  // === v13.13: 1) 每日运势 + 穿搭幸运指南 ===
+  const LUCKY_COLORS = [
+    { name: '海盐蓝', hex: '#4a90e2', tip: '清爽理性，适合谈事与专注工作。' },
+    { name: '米杏白', hex: '#e8dcc4', tip: '柔和减压，拉近人与人之间的距离。' },
+    { name: '松柏绿', hex: '#3d8b6f', tip: '生机满满，利财运与灵感发挥。' },
+    { name: '暖珊瑚', hex: '#e56b55', tip: '提升气场与行动力，适合主动出击。' },
+    { name: '暮光紫', hex: '#7c62b8', tip: '沉稳优雅，适合思考规划与创作。' },
+    { name: '琥珀黄', hex: '#d99b26', tip: '温暖明亮，有助于聚气与提升好心情。' },
+    { name: '曜石黑', hex: '#3b4252', tip: '干练稳重，适合处理重要决策。' }
+  ];
+  const LUCKY_DIRS = ['正东', '东南', '正南', '西南', '正西', '西北', '正北', '东北'];
+  const LUCKY_HOURS = ['辰时 (07-09)', '巳时 (09-11)', '午时 (11-13)', '未时 (13-15)', '申时 (15-17)', '酉时 (17-19)'];
+
+  function renderLuckyGuide() {
+    const grid = $('luckyGuideGrid');
+    if (!grid) return;
+    const zSlug = (typeof getZodiacSlug === 'function' ? getZodiacSlug() : 'aries') || 'aries';
+    const dKey = fmtKey(selectedDate);
+    let h = 2166136261;
+    const seedStr = dKey + '|' + zSlug;
+    for (let i = 0; i < seedStr.length; i++) {
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h = Math.abs(h);
+    const energy = 68 + (h % 31);
+    const color = LUCKY_COLORS[h % LUCKY_COLORS.length];
+    const dir = LUCKY_DIRS[(h >> 3) % LUCKY_DIRS.length];
+    const num = ((h >> 5) % 9) + 1;
+    const num2 = (((h >> 7) % 9) + 1 === num) ? ((num % 9) + 1) : (((h >> 7) % 9) + 1);
+    const hour = LUCKY_HOURS[(h >> 9) % LUCKY_HOURS.length];
+
+    if ($('luckyEnergyBadge')) $('luckyEnergyBadge').textContent = `能量 ${energy}/100`;
+    if ($('luckyEnergyFill')) $('luckyEnergyFill').style.width = `${energy}%`;
+    grid.innerHTML = `
+      <div class="lucky-item">
+        <div class="lucky-label">宜穿颜色</div>
+        <div class="lucky-val"><span class="color-swatch" style="background:${color.hex};"></span>${color.name}</div>
+      </div>
+      <div class="lucky-item">
+        <div class="lucky-label">财神方位</div>
+        <div class="lucky-val">${dir}</div>
+      </div>
+      <div class="lucky-item">
+        <div class="lucky-label">吉利数字</div>
+        <div class="lucky-val">${num}、${num2}</div>
+      </div>
+      <div class="lucky-item">
+        <div class="lucky-label">吉利时辰</div>
+        <div class="lucky-val">${hour}</div>
+      </div>
+    `;
+    if ($('luckyGuideTip')) $('luckyGuideTip').textContent = `穿搭建议：今日搭配「${color.name}」系单品，${color.tip}`;
+  }
+  if ($('horoPageZodiacSel')) $('horoPageZodiacSel').addEventListener('change', renderLuckyGuide);
+  if ($('horoPageRefresh')) $('horoPageRefresh').addEventListener('click', renderLuckyGuide);
+  renderLuckyGuide();
+
+  // === v13.13: 2) 周易起卦 / 梅花易数 ===
+  // 8 trigrams indexed 0..7 in binary (bottom to top: bit0=初爻, bit1=二爻, bit2=三爻)
+  // Using Xiantian order 1..8 mapping: 1乾(111) 2兑(011) 3离(101) 4震(001) 5巽(110) 6坎(010) 7艮(100) 8坤(000)
+  const YJ_TRIGRAMS = [
+    { name: '乾', sym: '☰', el: '金', bits: [1,1,1] },
+    { name: '兑', sym: '☱', el: '金', bits: [1,1,0] },
+    { name: '离', sym: '☲', el: '火', bits: [1,0,1] },
+    { name: '震', sym: '☳', el: '木', bits: [1,0,0] },
+    { name: '巽', sym: '☴', el: '木', bits: [0,1,1] },
+    { name: '坎', sym: '☵', el: '水', bits: [0,1,0] },
+    { name: '艮', sym: '☶', el: '土', bits: [0,0,1] },
+    { name: '坤', sym: '☷', el: '土', bits: [0,0,0] }
+  ];
+  // 64 hexagram names indexed [upperIdx][lowerIdx] where idx follows YJ_TRIGRAMS (0乾 1兑 2离 3震 4巽 5坎 6艮 7坤)
+  const YJ_HEX_NAMES = [
+    ['乾为天','天泽履','天火同人','天雷无妄','天风姤','天水讼','天山遁','天地否'],
+    ['泽天夬','兑为泽','泽火革','泽雷随','泽风大过','泽水困','泽山咸','泽地萃'],
+    ['火天大有','火泽睽','离为火','火雷噬嗑','火风鼎','火水未济','火山旅','火地晋'],
+    ['雷天大壮','雷泽归妹','雷火丰','震为雷','雷风恒','雷水解','雷山小过','雷地豫'],
+    ['风天小畜','风泽中孚','风火家人','风雷益','巽为风','风水涣','风山渐','风地观'],
+    ['水天需','水泽节','水火既济','水雷屯','水风井','坎为水','水山蹇','水地比'],
+    ['山天大畜','山泽损','山火贲','山雷颐','山风蛊','山水蒙','艮为山','山地剥'],
+    ['地天泰','地泽临','地火明夷','地雷复','地风升','地水师','地山谦','坤为地']
+  ];
+  const YJ_SUMMARIES = {
+    '乾为天': '刚健自强，利主动推进与定下长远目标。',
+    '坤为地': '厚德载物，宜稳扎稳打、顺势而为。',
+    '地天泰': '阴阳交融，诸事通达，适合合作与拓展。',
+    '天地否': '暂有阻隔，宜守不宜攻，积蓄力量等待时机。',
+    '水火既济': '事情已趋完成，留意善后与守成细节。',
+    '火水未济': '仍有转机与变化，保持耐心逐步推进。',
+    '火天大有': '运势明朗，收获渐显，宜分享成果结善缘。',
+    '地山谦': '谦虚受益，低调行事更容易得到贵人相助。'
+  };
+
+  function getYijingSummary(name, upper, lower) {
+    if (YJ_SUMMARIES[name]) return YJ_SUMMARIES[name];
+    const rel = upper.el === lower.el
+      ? `上下同属${upper.el}，气场一致，宜顺势深化。`
+      : `上${upper.name}(${upper.el})下${lower.name}(${lower.el})，动静交错，留意节奏平衡与沟通。`;
+    return `${rel} 遇事保持冷静，先谋后动更为稳妥。`;
+  }
+
+  function renderYijingResult(modeName, upperIdx, lowerIdx, movingLine) {
+    const box = $('yjResultBox');
+    if (!box) return;
+    const upper = YJ_TRIGRAMS[upperIdx];
+    const lower = YJ_TRIGRAMS[lowerIdx];
+    const hexName = YJ_HEX_NAMES[upperIdx][lowerIdx];
+    const lines = [...lower.bits, ...upper.bits]; // index 0=初爻 .. 5=上爻
+
+    // Changed hexagram
+    const changed = lines.slice();
+    changed[movingLine - 1] = changed[movingLine - 1] ? 0 : 1;
+    const findTri = (b) => YJ_TRIGRAMS.findIndex(t => t.bits[0]===b[0] && t.bits[1]===b[1] && t.bits[2]===b[2]);
+    const cLowerIdx = findTri(changed.slice(0, 3));
+    const cUpperIdx = findTri(changed.slice(3, 6));
+    const changedName = (cUpperIdx >= 0 && cLowerIdx >= 0) ? YJ_HEX_NAMES[cUpperIdx][cLowerIdx] : '';
+
+    const q = ($('yjQuestionInput') && $('yjQuestionInput').value.trim()) || '';
+    const lineHtml = lines.slice().reverse().map((bit, revIdx) => {
+      const pos = 6 - revIdx;
+      const isMov = pos === movingLine;
+      return `<div class="yj-line ${bit ? 'yang' : 'yin'} ${isMov ? 'moving' : ''}">
+        <div class="yj-bar"></div>
+        ${bit ? '' : '<div class="yj-bar-gap"></div><div class="yj-bar"></div>'}
+        <span class="yj-mark">${isMov ? '动' : ''}</span>
+      </div>`;
+    }).join('');
+
+    box.innerHTML = `
+      <div class="match-score-hero">
+        <div style="font-size:12px;color:var(--sub);margin-bottom:2px;">${escapeHtml(modeName)}${q ? ' · ' + escapeHtml(q) : ''}</div>
+        <div style="font-size:24px;font-weight:800;color:var(--primary);margin:2px 0;">${upper.sym}${lower.sym} ${escapeHtml(hexName)}</div>
+        <span class="match-score-tag">动爻：第 ${movingLine} 爻${changedName ? ' → 变卦「' + escapeHtml(changedName) + '」' : ''}</span>
+        <div class="yj-lines">${lineHtml}</div>
+      </div>
+      <div class="match-detail-box">
+        <div class="match-detail-head"><span>卦象解读与建议</span></div>
+        <div style="color:var(--sub);">${escapeHtml(getYijingSummary(hexName, upper, lower))}</div>
+      </div>
+    `;
+  }
+
+  function renderYijingEmptyIfNeeded() {
+    const box = $('yjResultBox');
+    if (box && !box.innerHTML.trim()) {
+      box.innerHTML = '<div class="match-empty-tip">默念所问之事，选择「时间起卦」「摇铜钱」或输入数字起卦。</div>';
+    }
+  }
+
+  if ($('yjTimeBtn')) $('yjTimeBtn').addEventListener('click', () => {
+    const now = new Date();
+    const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate(), h = now.getHours();
+    const shichen = Math.floor((h + 1) / 2) % 12 + 1;
+    const sum1 = y + m + d;
+    const sum2 = sum1 + shichen;
+    renderYijingResult('时间起卦（梅花）', ((sum1 - 1) % 8), ((sum2 - 1) % 8), ((sum2 - 1) % 6) + 1);
+  });
+  if ($('yjCoinBtn')) $('yjCoinBtn').addEventListener('click', () => {
+    const u = Math.floor(Math.random() * 8);
+    const l = Math.floor(Math.random() * 8);
+    const mov = Math.floor(Math.random() * 6) + 1;
+    renderYijingResult('摇铜钱起卦', u, l, mov);
+  });
+  if ($('yjNumBtn')) $('yjNumBtn').addEventListener('click', () => {
+    const n1 = Math.abs(parseInt($('yjNum1').value, 10) || 1);
+    const n2 = Math.abs(parseInt($('yjNum2').value, 10) || 1);
+    renderYijingResult(`数字起卦 (${n1}, ${n2})`, (n1 - 1) % 8, (n2 - 1) % 8, ((n1 + n2 - 1) % 6) + 1);
+  });
+
+  // === v13.13: 3) 塔罗每日一牌打卡 + 三牌阵 + 抽牌日记 ===
+  const TAROT_CHECKIN_KEY = 'mi_cal_v1313_tarot_checkin';
+  const TAROT_DIARY_KEY = 'mi_cal_v1313_tarot_diary';
+
+  function loadTarotCheckin() {
+    try { return JSON.parse(localStorage.getItem(TAROT_CHECKIN_KEY) || '{}'); } catch (_) { return {}; }
+  }
+  function renderTarotCheckinStatus() {
+    const el = $('tarotCheckinStatus');
+    if (!el) return;
+    const st = loadTarotCheckin();
+    const todayKey = fmtKey(new Date());
+    if (st.lastDate === todayKey) {
+      el.textContent = `今日已完成打卡 · 连续打卡 ${st.streak || 1} 天`;
+    } else if (st.streak) {
+      el.textContent = `已累计连续打卡 ${st.streak} 天，点击「每日一牌打卡」抽取今日牌面。`;
+    } else {
+      el.textContent = '每日一牌可记录你的直觉打卡与抽牌日记。';
+    }
+  }
+  if ($('tarotDailyCheckinBtn')) $('tarotDailyCheckinBtn').addEventListener('click', () => {
+    if ($('tarotSpreadSel')) $('tarotSpreadSel').value = 'daily';
+    if (typeof drawTarotCards === 'function') drawTarotCards();
+    const todayKey = fmtKey(new Date());
+    const st = loadTarotCheckin();
+    if (st.lastDate !== todayKey) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yKey = fmtKey(y);
+      st.streak = (st.lastDate === yKey) ? ((st.streak || 0) + 1) : 1;
+      st.lastDate = todayKey;
+      localStorage.setItem(TAROT_CHECKIN_KEY, JSON.stringify(st));
+    }
+    renderTarotCheckinStatus();
+    showToast('今日一牌打卡完成');
+  });
+  if ($('tarotThreeCardBtn')) $('tarotThreeCardBtn').addEventListener('click', () => {
+    const sel = $('tarotSpreadSel');
+    if (sel) {
+      const opt = Array.from(sel.options).find(o => o.value === 'three' || o.textContent.includes('三牌') || o.textContent.includes('过去'));
+      if (opt) sel.value = opt.value;
+    }
+    if (typeof drawTarotCards === 'function') drawTarotCards();
+    showToast('已切换三牌阵并抽牌');
+  });
+
+  function loadTarotDiary() {
+    try { const arr = JSON.parse(localStorage.getItem(TAROT_DIARY_KEY) || '[]'); return Array.isArray(arr) ? arr : []; } catch (_) { return []; }
+  }
+  function renderTarotDiary() {
+    const box = $('tarotDiaryList');
+    if (!box) return;
+    const list = loadTarotDiary();
+    if (!list.length) {
+      box.innerHTML = '<div class="fortune-sub" style="margin-top:8px;">暂无日记，写下你的抽牌感悟吧。</div>';
+      return;
+    }
+    box.innerHTML = list.slice(0, 15).map(item => `
+      <div class="tarot-diary-item">
+        <div class="tarot-diary-meta"><span>${escapeHtml(item.date)}</span><span>${escapeHtml(item.cards || '')}</span></div>
+        <div>${escapeHtml(item.note)}</div>
+      </div>
+    `).join('');
+  }
+  if ($('tarotSaveDiaryBtn')) $('tarotSaveDiaryBtn').addEventListener('click', () => {
+    const inp = $('tarotDiaryInput');
+    const note = inp ? inp.value.trim() : '';
+    if (!note) { showToast('请先输入日记内容'); return; }
+    const list = loadTarotDiary();
+    const cardsLabel = (typeof tarotState !== 'undefined' && tarotState && Array.isArray(tarotState.drawn) && tarotState.drawn.length)
+      ? tarotState.drawn.map(c => c.name || c.title || '').filter(Boolean).slice(0, 3).join(' / ')
+      : '';
+    list.unshift({ date: fmtKey(new Date()), cards: cardsLabel, note });
+    localStorage.setItem(TAROT_DIARY_KEY, JSON.stringify(list.slice(0, 50)));
+    if (inp) inp.value = '';
+    renderTarotDiary();
+    showToast('已保存抽牌日记');
+  });
+  if ($('tarotClearDiaryBtn')) $('tarotClearDiaryBtn').addEventListener('click', () => {
+    localStorage.removeItem(TAROT_DIARY_KEY);
+    renderTarotDiary();
+    showToast('已清空抽牌日记');
+  });
+  renderTarotCheckinStatus();
+  renderTarotDiary();
+
+  // === v13.13: 4) 八字简盘与五行喜忌 ===
+  const BAZI_PREF_KEY = 'mi_cal_v1313_bazi_birth';
+  const BZ_STEMS = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const BZ_BRANCHES = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  const BZ_STEM_EL = ['木','木','火','火','土','土','金','金','水','水'];
+  const BZ_BRANCH_EL = ['水','土','木','木','土','火','火','土','金','金','土','水'];
+  const BZ_EL_COLOR = { '金': '#d4af37', '木': '#3d8b6f', '水': '#4a90e2', '火': '#e56b55', '土': '#b68952' };
+  const BZ_EL_TIPS = {
+    '金': '可多接触清爽简约环境，穿搭偏向白、金、浅灰系，做事重在条理果断。',
+    '木': '适合多亲近自然与植物，穿搭偏向绿、青色系，培养阅读与持续成长习惯。',
+    '水': '留意作息与补水，穿搭偏向蓝、黑系，遇事多保持灵活变通。',
+    '火': '适合多晒太阳与适度运动，穿搭偏向红、暖橙、紫系，多表达热情与行动力。',
+    '土': '注重饮食规律与稳健节奏，穿搭偏向米黄、大地色系，做事脚踏实地。'
+  };
+
+  function julianDayNumber(y, m, d) {
+    const a = Math.floor((14 - m) / 12);
+    const yy = y + 4800 - a;
+    const mm = m + 12 * a - 3;
+    return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  }
+
+  function initBaziForm() {
+    const hrSel = $('baziBirthHour');
+    if (hrSel && hrSel.options.length === 0) {
+      const labels = [
+        '子时 (23:00-00:59)', '丑时 (01:00-02:59)', '寅时 (03:00-04:59)', '卯时 (05:00-06:59)',
+        '辰时 (07:00-08:59)', '巳时 (09:00-10:59)', '午时 (11:00-12:59)', '未时 (13:00-14:59)',
+        '申时 (15:00-16:59)', '酉时 (17:00-18:59)', '戌时 (19:00-20:59)', '亥时 (21:00-22:59)'
+      ];
+      labels.forEach((lbl, idx) => hrSel.add(new Option(lbl, String(idx))));
+      hrSel.value = '6';
+    }
+    const dtInp = $('baziBirthDate');
+    if (dtInp && !dtInp.value) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BAZI_PREF_KEY) || 'null');
+        if (saved && saved.date) {
+          dtInp.value = saved.date;
+          if (hrSel && saved.hour !== undefined) hrSel.value = String(saved.hour);
+        } else {
+          dtInp.value = '1992-01-13';
+        }
+      } catch (_) {
+        dtInp.value = '1992-01-13';
+      }
+    }
+    if ($('baziResultBox') && !$('baziResultBox').innerHTML.trim()) {
+      calcAndRenderBazi();
+    }
+  }
+
+  function calcAndRenderBazi() {
+    const box = $('baziResultBox');
+    const dtVal = ($('baziBirthDate') && $('baziBirthDate').value) || '';
+    const hourIdx = $('baziBirthHour') ? (parseInt($('baziBirthHour').value, 10) || 0) : 0;
+    if (!box || !/^\d{4}-\d{2}-\d{2}$/.test(dtVal)) {
+      if (box) box.innerHTML = '<div class="match-empty-tip">请选择有效的出生公历日期。</div>';
+      return;
+    }
+    try { localStorage.setItem(BAZI_PREF_KEY, JSON.stringify({ date: dtVal, hour: hourIdx })); } catch (_) {}
+
+    const [y, m, d] = dtVal.split('-').map(Number);
+    // Approximate solar year adjustment for dates before Feb 4 (立春)
+    const bzYear = (m === 1 || (m === 2 && d < 4)) ? y - 1 : y;
+    const yStem = ((bzYear - 4) % 10 + 10) % 10;
+    const yBranch = ((bzYear - 4) % 12 + 12) % 12;
+
+    // Month branch roughly by solar month (Feb=寅(2), Mar=卯(3)... Jan=丑(1))
+    const mOffset = (m >= 2) ? (m - 2) : 11;
+    const mBranch = (2 + mOffset) % 12;
+    const mStemStart = ((yStem % 5) * 2 + 2) % 10; // 五虎遁
+    const mStem = (mStemStart + mOffset) % 10;
+
+    // Day pillar from JDN (1984-02-02 was 甲子日 -> JDN 2445733)
+    const jdn = julianDayNumber(y, m, d);
+    const dayCycle = ((jdn - 2445733) % 60 + 60) % 60;
+    const dStem = dayCycle % 10;
+    const dBranch = dayCycle % 12;
+
+    // Hour pillar via 五鼠遁
+    const hBranch = hourIdx % 12;
+    const hStemStart = ((dStem % 5) * 2) % 10;
+    const hStem = (hStemStart + hBranch) % 10;
+
+    const pillars = [
+      { lbl: '年柱', s: yStem, b: yBranch },
+      { lbl: '月柱', s: mStem, b: mBranch },
+      { lbl: '日柱', s: dStem, b: dBranch },
+      { lbl: '时柱', s: hStem, b: hBranch }
+    ];
+
+    const counts = { '金': 0, '木': 0, '水': 0, '火': 0, '土': 0 };
+    pillars.forEach(p => {
+      counts[BZ_STEM_EL[p.s]]++;
+      counts[BZ_BRANCH_EL[p.b]]++;
+    });
+
+    const sortedEls = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const strongest = sortedEls[0][0];
+    const weakest = sortedEls[sortedEls.length - 1][0];
+    const dayEl = BZ_STEM_EL[dStem];
+
+    box.innerHTML = `
+      <div class="bazi-pillars">
+        ${pillars.map(p => `
+          <div class="bazi-pillar">
+            <div class="bazi-pillar-lbl">${p.lbl}</div>
+            <div class="bazi-stem">${BZ_STEMS[p.s]}</div>
+            <div class="bazi-branch">${BZ_BRANCHES[p.b]}</div>
+            <div class="bazi-el-tag">${BZ_STEM_EL[p.s]}${BZ_BRANCH_EL[p.b]}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="wuxing-bars">
+        ${['金','木','水','火','土'].map(el => `
+          <div class="wuxing-row">
+            <span class="wuxing-name" style="color:${BZ_EL_COLOR[el]};">${el}</span>
+            <div class="wuxing-track"><div class="wuxing-fill" style="width:${Math.round((counts[el] / 8) * 100)}%;background:${BZ_EL_COLOR[el]};"></div></div>
+            <span class="wuxing-cnt">${counts[el]}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="match-detail-box" style="margin-top:10px;">
+        <div class="match-detail-head"><span>日主：${BZ_STEMS[dStem]}（${dayEl}）</span><span style="color:var(--primary);">喜补「${weakest}」</span></div>
+        <div style="color:var(--sub);">命局五行偏旺为「${strongest}」，相对偏弱为「${weakest}」。日常建议：${BZ_EL_TIPS[weakest]}</div>
+      </div>
+    `;
+  }
+  if ($('baziCalcBtn')) $('baziCalcBtn').addEventListener('click', calcAndRenderBazi);
+
+  // === v13.13: 中文简 / 繁离线切换 ===
+  const LANG_KEY = 'mi_cal_v1313_lang';
+  const S_CHARS = '万与业东丝两严丧个丰临为丽举么义乌乐习乡书买乱争于亏云亚产亲亿仅从仓仪们价众优伙会伟传伤伦伪体余侧侨俩俭倾偿储儿兑党兰关兴养兽内册军农况凉减几凭凯击刘则刚创删别剂剑剧劝办务动励劲劳势听启吴呐员呜响哑唤团园围国图圆场坏块坚坛坝垫壮声处备复够头夸夹夺奋妆妇妈娱婴孙学实宫宽宾写将专寻对导尔尘尝层届属岁岂岗岛峡帅师帐带帮并广庄庆库应庙废开异弃张弥弯强归当录彻径忆忧怀态怜总恋恒悦悬惊恶愿惯懒战户执扩扫扬扰抚抛抢护担拟拥拨择挂挣挡挤挥损换据摆摇敌数断无旧时旷显晋晒晓暂术杀杂权条来杨杰极构标栋栏树样桥档梦检槟横樱欢欧残毁气汤决沟没泪泻泽洁浅浆测济浏浓涂涨渐温湾湿满潜灯灵灾灿炉点炼烂烦烧热爱爷牵牺状独狭狮猎猫献环现电画畅疗监盘盖着矿码确礼祸禅离称税稳穷窝竞笔签简节类粮紧红约级纪纯纸纷纹纺线练组细织终经结绕绘给络绝统继绩绪续维综绿缓编缘缝缩网罚联聪脱脸腾艺苏荣药获莲营蓝虚虽虾虫补装裤见观规视觉览计订认讨让训议讯记讲许论设访证评识诉词译试诗诚话诞询该详语误说请读课谁调谅谈谊谋谓谐谢谣谱贝负财责贤败货质贩贫购贯贱贴贵费贺贼资赏赔赖赛赞赠赢赶跃车轨转轮软轻较载辅辆辈辉输辞辩边达迁过运还这进违连迟适选逊递逻遗遥邮邻释针钟钢钱铁铃银销锁锅锋错锦锡键镇镜长门闪闭问闲间闻阅阳阴阵阶际陆陈险随隐难雾页顶项顺须顽顾顿预领颇颈频题颜额风飘飞饭饮饰饱饼饿馆马驱驻驾验骑骗骚鱼鲁鲜鸟鸡鸣鸭黄齐齿龄龙猪龟双蝎闰历里后发周冲干制粘';
+  const T_CHARS = '萬與業東絲兩嚴喪個豐臨為麗舉麼義烏樂習鄉書買亂爭於虧雲亞產親億僅從倉儀們價眾優夥會偉傳傷倫僞體餘側僑倆儉傾償儲兒兌黨蘭關興養獸內冊軍農況涼減幾憑凱擊劉則剛創刪別劑劍劇勸辦務動勵勁勞勢聽啟吳吶員嗚響啞喚團園圍國圖圓場壞塊堅壇壩墊壯聲處備複夠頭誇夾奪奮妝婦媽娛嬰孫學實宮寬賓寫將專尋對導爾塵嘗層屆屬歲豈崗島峽帥師帳帶幫並廣莊慶庫應廟廢開異棄張彌彎強歸當錄徹徑憶憂懷態憐總戀恆悅懸驚惡願慣懶戰戶執擴掃揚擾撫拋搶護擔擬擁撥擇掛掙擋擠揮損換據擺搖敵數斷無舊時曠顯晉曬曉暫術殺雜權條來楊傑極構標棟欄樹樣橋檔夢檢檳橫櫻歡歐殘毀氣湯決溝沒淚瀉澤潔淺漿測濟瀏濃塗漲漸溫灣濕滿潛燈靈災燦爐點煉爛煩燒熱愛爺牽犧狀獨狹獅獵貓獻環現電畫暢療監盤蓋著礦碼確禮禍禪離稱稅穩窮窩競筆簽簡節類糧緊紅約級紀純紙紛紋紡線練組細織終經結繞繪給絡絕統繼績緒續維綜綠緩編緣縫縮網罰聯聰脫臉騰藝蘇榮藥獲蓮營藍虛雖蝦蟲補裝褲見觀規視覺覽計訂認討讓訓議訊記講許論設訪證評識訴詞譯試詩誠話誕詢該詳語誤說請讀課誰調諒談誼謀謂諧謝謠譜貝負財責賢敗貨質販貧購貫賤貼貴費賀賊資賞賠賴賽贊贈贏趕躍車軌轉輪軟輕較載輔輛輩輝輸辭辯邊達遷過運還這進違連遲適選遜遞邏遺遙郵鄰釋針鍾鋼錢鐵鈴銀銷鎖鍋鋒錯錦錫鍵鎮鏡長門閃閉問閑間聞閱陽陰陣階際陸陳險隨隱難霧頁頂項順須頑顧頓預領頗頸頻題顏額風飄飛飯飲飾飽餅餓館馬驅駐駕驗騎騙騷魚魯鮮鳥雞鳴鴨黃齊齒齡龍豬龜雙蠍閏曆裡後發週沖乾製黏';
+  const S2T_MAP = {};
+  const T2S_MAP = {};
+  for (let i = 0; i < S_CHARS.length; i++) {
+    S2T_MAP[S_CHARS[i]] = T_CHARS[i];
+    if (!T2S_MAP[T_CHARS[i]]) T2S_MAP[T_CHARS[i]] = S_CHARS[i];
+  }
+  let appLang = localStorage.getItem(LANG_KEY) || 'hans';
+  let langObserver = null;
+  let langApplying = false;
+
+  function convertZh(str, toTrad) {
+    if (!str) return str;
+    const map = toTrad ? S2T_MAP : T2S_MAP;
+    let out = '';
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      out += map[ch] || ch;
+    }
+    return out;
+  }
+
+  function convertSubtree(root, toTrad) {
+    if (!root || langApplying) return;
+    langApplying = true;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentNode;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          const tag = p.nodeName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') return NodeFilter.FILTER_REJECT;
+          if (p.closest && p.closest('#langSeg')) return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let n;
+      while ((n = walker.nextNode())) {
+        const next = convertZh(n.nodeValue, toTrad);
+        if (next !== n.nodeValue) n.nodeValue = next;
+      }
+    } finally {
+      langApplying = false;
+    }
+  }
+
+  function applyLang(lang, silent) {
+    appLang = (lang === 'hant') ? 'hant' : 'hans';
+    localStorage.setItem(LANG_KEY, appLang);
+    document.querySelectorAll('#langSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.langVal === appLang);
+    });
+    if (langObserver) {
+      langObserver.disconnect();
+      langObserver = null;
+    }
+    convertSubtree(document.body, appLang === 'hant');
+    if (appLang === 'hant' && typeof MutationObserver !== 'undefined') {
+      langObserver = new MutationObserver(muts => {
+        if (langApplying || appLang !== 'hant') return;
+        for (const m of muts) {
+          if (m.type === 'characterData' && m.target && m.target.nodeType === 3) {
+            const p = m.target.parentNode;
+            if (p && p.nodeName !== 'SCRIPT' && p.nodeName !== 'STYLE' && (!p.closest || !p.closest('#langSeg'))) {
+              const nv = convertZh(m.target.nodeValue, true);
+              if (nv !== m.target.nodeValue) {
+                langApplying = true;
+                m.target.nodeValue = nv;
+                langApplying = false;
+              }
+            }
+          } else if (m.addedNodes && m.addedNodes.length) {
+            m.addedNodes.forEach(node => {
+              if (node.nodeType === 1) convertSubtree(node, true);
+              else if (node.nodeType === 3 && node.nodeValue) {
+                const p = node.parentNode;
+                if (p && p.nodeName !== 'SCRIPT' && p.nodeName !== 'STYLE' && (!p.closest || !p.closest('#langSeg'))) {
+                  const nv = convertZh(node.nodeValue, true);
+                  if (nv !== node.nodeValue) {
+                    langApplying = true;
+                    node.nodeValue = nv;
+                    langApplying = false;
+                  }
+                }
+              }
+            });
+          }
+        }
+      });
+      langObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+    if (!silent) {
+      showToast(appLang === 'hant' ? '已切換為繁體中文' : '已切换为简体中文');
+    }
+  }
+
+  document.querySelectorAll('#langSeg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.dataset.langVal, false));
+  });
+  document.querySelectorAll('#langSeg .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.langVal === appLang);
+  });
+  if (appLang === 'hant') setTimeout(() => applyLang('hant', true), 0);
 
   renderControls();
     renderGrid();
