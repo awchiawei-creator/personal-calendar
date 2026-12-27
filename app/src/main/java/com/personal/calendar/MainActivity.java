@@ -19,6 +19,11 @@ import com.personalcalendar.update.UpdateManager;
 
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+
 public class MainActivity extends Activity {
     private WebView webView;
     private final UpdateManager updateManager = new UpdateManager();
@@ -30,6 +35,7 @@ public class MainActivity extends Activity {
     private static final String UPDATE_PREFS = "update_prefs";
     private static final String KEY_LAST_AUTO_CHECK = "last_auto_check_ms";
     private static final String KEY_IGNORED_TAG = "ignored_update_tag";
+    private static final String KEY_LAST_SEEN_VERSION_CODE = "last_seen_version_code";
     private static final long AUTO_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L;
 
     @Override
@@ -57,8 +63,57 @@ public class MainActivity extends Activity {
         // 启动时自动清理已安装/残留的旧 APK 安装包
         updateManager.cleanupOldApks(this);
 
+        // 覆盖升级后首次打开弹窗提示本版更新内容（全新首次安装静默跳过）
+        checkAndShowWhatsNewIfUpgraded();
+
         // 每天最多自动静默检查一次新版本
         autoCheckUpdateIfNeeded();
+    }
+
+    private void checkAndShowWhatsNewIfUpgraded() {
+        SharedPreferences sp = getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE);
+        int lastSeen = sp.getInt(KEY_LAST_SEEN_VERSION_CODE, -1);
+        int currentCode = BuildConfig.VERSION_CODE;
+        if (lastSeen == -1) {
+            // 全新首次安装：静默记录当前版本号，不弹窗
+            sp.edit().putInt(KEY_LAST_SEEN_VERSION_CODE, currentCode).apply();
+            return;
+        }
+        if (currentCode > lastSeen) {
+            sp.edit().putInt(KEY_LAST_SEEN_VERSION_CODE, currentCode).apply();
+            showWhatsNewDialog();
+        }
+    }
+
+    private String readBundledWhatsNew() {
+        StringBuilder sb = new StringBuilder();
+        try (InputStream is = getAssets().open("whats_new.txt");
+             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String s = line.trim();
+                if (!s.isEmpty()) {
+                    if (sb.length() > 0) sb.append('\n');
+                    sb.append(s);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        String res = sb.toString().trim();
+        return res.isEmpty() ? "• 优化使用体验并修复已知问题。" : res;
+    }
+
+    private void showWhatsNewDialog() {
+        final String notes = readBundledWhatsNew();
+        final String title = "已更新至 v" + BuildConfig.APP_VERSION_NAME;
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle(title)
+                    .setMessage(notes)
+                    .setPositiveButton("知道了", null)
+                    .show();
+        });
     }
 
     private void autoCheckUpdateIfNeeded() {
@@ -305,6 +360,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getAppVersion() {
             return BuildConfig.APP_VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public void showCurrentWhatsNew() {
+            showWhatsNewDialog();
         }
 
         @JavascriptInterface

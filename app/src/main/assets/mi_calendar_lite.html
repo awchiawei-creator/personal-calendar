@@ -1638,7 +1638,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.9</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.10</span>
   </div>
 
   <div class="settings-group">
@@ -1718,12 +1718,19 @@
       <button type="button" class="fortune-btn" id="checkUpdateBtn">检查更新</button>
     </div>
     <button type="button" class="fortune-btn primary" id="installUpdateBtn" style="display:none;width:100%;margin-top:8px;">下载并安装新版本</button>
+    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <div style="min-width:0;flex:1;padding-right:8px;">
+        <div class="setting-label">本版更新日志</div>
+        <div class="setting-desc">随时回看当前版本的更新要点（离线可用）。</div>
+      </div>
+      <button type="button" class="fortune-btn" id="viewWhatsNewBtn">查看本版更新</button>
+    </div>
   </div>
 
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.7 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 v13.10 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
     </div>
   </div>
 </section>
@@ -3587,7 +3594,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.9';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.10';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4314,6 +4321,14 @@
     }
   };
 
+  if ($('viewWhatsNewBtn')) {
+    $('viewWhatsNewBtn').addEventListener('click', () => {
+      if (bridge && bridge.showCurrentWhatsNew) {
+        try { bridge.showCurrentWhatsNew(); return; } catch (_) {}
+      }
+      showToast('当前为预览环境，请在 Android 应用内查看本版更新');
+    });
+  }
   if ($('checkUpdateBtn')) {
     $('checkUpdateBtn').addEventListener('click', () => {
       const statusEl = $('updateStatusText');
