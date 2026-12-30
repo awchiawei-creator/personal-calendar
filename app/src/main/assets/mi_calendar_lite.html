@@ -1609,6 +1609,67 @@
     }
   }
 
+
+  /* v13.20: 记录页分段切换、记账与经期模块 */
+  .rec-subtabs {
+    display: flex; gap: 6px; padding: 4px; border-radius: 12px;
+    background: var(--surface-2, rgba(128,128,128,0.10)); margin: 0 0 10px;
+  }
+  .rec-subtab {
+    flex: 1; min-width: 0; border: none; background: transparent; color: var(--sub);
+    font-size: 12.5px; font-weight: 600; padding: 7px 4px; border-radius: 9px;
+    cursor: pointer; white-space: nowrap; transition: background 0.14s ease, color 0.14s ease;
+  }
+  .rec-subtab.active {
+    background: var(--card); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .rec-pane { display: none; }
+  .rec-pane.active { display: block; }
+  .ledger-summary-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 6px;
+  }
+  .ledger-stat {
+    background: var(--surface-2, rgba(128,128,128,0.08)); border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .ledger-stat-label { font-size: 11px; color: var(--sub); }
+  .ledger-stat-val { font-size: 14px; font-weight: 700; margin-top: 2px; color: var(--text); word-break: break-all; }
+  .ledger-stat-val.exp { color: #ef4444; }
+  .ledger-stat-val.inc { color: #10b981; }
+  .ledger-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ledger-cat-chip {
+    border: 1px solid var(--border); background: transparent; color: var(--sub);
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .ledger-cat-chip.active {
+    background: var(--primary-soft); color: var(--primary); border-color: var(--primary);
+  }
+  .ledger-bar-wrap { padding: 4px 12px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .ledger-bar-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--sub); }
+  .ledger-bar-track { flex: 1; height: 6px; border-radius: 999px; background: var(--surface-2, rgba(128,128,128,0.14)); overflow: hidden; }
+  .ledger-bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+  .period-hero {
+    padding: 14px 12px; display: flex; flex-direction: column; gap: 8px;
+    background: linear-gradient(135deg, rgba(244,114,182,0.14), rgba(251,113,133,0.06));
+    border-radius: 14px; margin: 10px 12px;
+  }
+  .period-hero-title { font-size: 16px; font-weight: 700; color: #e11d48; }
+  .period-hero-sub { font-size: 12px; color: var(--sub); }
+  .period-btn-main {
+    border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700;
+    background: #ec4899; color: #fff; cursor: pointer;
+  }
+  .period-btn-main.active { background: #be123c; }
+  .cell .pdot {
+    position: absolute; bottom: 2px; right: 5px; width: 5px; height: 5px;
+    border-radius: 50%; background: #ec4899; pointer-events: none;
+  }
+  .cell .pdot.pred {
+    background: transparent; border: 1.2px dashed #ec4899; opacity: 0.72;
+  }
+  .tag.ledger-tag { background: rgba(16,185,129,0.12); color: #059669; }
+  .tag.ledger-exp { background: rgba(239,68,68,0.12); color: #dc2626; }
+  .tag.period-tag { background: rgba(236,72,153,0.14); color: #db2777; }
+
 </style>
 </head>
 <body>
@@ -2019,7 +2080,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.19</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.20</span>
   </div>
 
   <div class="settings-group">
@@ -2067,6 +2128,7 @@
         <div class="setting-desc">切换后将自动同步该州公共假期。</div>
       </div>
       <select class="fortune-select" id="settingsMyStateSel" aria-label="马来西亚州属">
+        <option value="ALL">全马 (全国+各州)</option>
         <option value="JHR">柔佛 (Johor)</option>
         <option value="KUL">吉隆坡 (KL)</option>
         <option value="SGR">雪兰莪 (Selangor)</option>
@@ -2150,6 +2212,52 @@
   </div>
 
   <div class="settings-group">
+    <div class="settings-group-title">记录模块（记账 / 经期）</div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">启用记账</div>
+        <div class="setting-desc">在「记录」页开启极简日常收支记账。</div>
+      </div>
+      <input type="checkbox" id="prefLedgerEnabled" checked style="width:18px;height:18px;accent-color:var(--primary);">
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <span class="setting-label">默认货币</span>
+      <div class="seg-group" id="prefLedgerCurrencySeg">
+        <button type="button" class="seg-btn active" data-cur="RM">RM</button>
+        <button type="button" class="seg-btn" data-cur="¥">¥</button>
+        <button type="button" class="seg-btn" data-cur="$">$</button>
+      </div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">启用经期记录</div>
+        <div class="setting-desc">关闭后自动隐藏经期标签与日历标记。</div>
+      </div>
+      <input type="checkbox" id="prefPeriodEnabled" checked style="width:18px;height:18px;accent-color:#ec4899;">
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">主日历显示经期标记</div>
+        <div class="setting-desc">用柔和粉点标出经期，虚线点标出预测期。</div>
+      </div>
+      <input type="checkbox" id="prefPeriodShowCal" checked style="width:18px;height:18px;accent-color:#ec4899;">
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <span class="setting-label">平均周期 / 持续天数</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input type="number" id="prefPeriodCycleLen" class="fortune-select" min="15" max="60" value="28" style="width:62px;text-align:center;">
+        <span style="font-size:12px;color:var(--sub);">/</span>
+        <input type="number" id="prefPeriodDuration" class="fortune-select" min="1" max="14" value="5" style="width:54px;text-align:center;">
+        <span style="font-size:12px;color:var(--sub);">天</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-group">
     <div class="settings-group-title">本地记事与备份</div>
     <div class="setting-row">
       <div>
@@ -2226,54 +2334,169 @@
   <div class="header">
     <div class="header-left">
       <div class="title">记录</div>
-      <div class="subtitle">倒计时 · 纪念日 · 记事</div>
+      <div class="subtitle" id="recHeaderSubtitle">倒计时 · 记事 · 记账 · 经期</div>
     </div>
     <button type="button" class="fortune-btn primary" id="recToggleFormBtn">+ 新增</button>
   </div>
 
-  <div class="settings-group" id="recAddFormCard" style="display:none;padding:12px;">
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <input type="text" id="recTitleInput" class="fortune-select" style="width:100%;text-align:left;" placeholder="输入标题（例如：发薪日 / 纪念日）" maxlength="32">
-      <div style="display:flex;gap:8px;align-items:center;">
-        <input type="date" id="recDateInput" class="fortune-select" style="flex:1;">
-        <div class="seg-group" id="recModeSeg">
-          <button type="button" class="seg-btn active" data-rec-mode="countdown">倒计时</button>
-          <button type="button" class="seg-btn" data-rec-mode="countup">纪念日</button>
+  <div class="rec-subtabs" id="recSubTabs">
+    <button type="button" class="rec-subtab active" data-rec-pane="countdown">倒计时</button>
+    <button type="button" class="rec-subtab" data-rec-pane="notes">记事</button>
+    <button type="button" class="rec-subtab" data-rec-pane="ledger" id="recTabLedger">记账</button>
+    <button type="button" class="rec-subtab" data-rec-pane="period" id="recTabPeriod">经期</button>
+  </div>
+
+  <!-- 倒计时与纪念日 -->
+  <div class="rec-pane active" id="recPaneCountdown">
+    <div class="settings-group" id="recAddFormCard" style="display:none;padding:12px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <input type="text" id="recTitleInput" class="fortune-select" style="width:100%;text-align:left;" placeholder="输入标题（例如：发薪日 / 纪念日）" maxlength="32">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="date" id="recDateInput" class="fortune-select" style="flex:1;">
+          <div class="seg-group" id="recModeSeg">
+            <button type="button" class="seg-btn active" data-rec-mode="countdown">倒计时</button>
+            <button type="button" class="seg-btn" data-rec-mode="countup">纪念日</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label style="font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap;">
+            <input type="checkbox" id="recRepeatChk"> 每年重复
+          </label>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="fortune-btn" id="recCancelBtn">取消</button>
+            <button type="button" class="fortune-btn primary" id="recSaveBtn">保存</button>
+          </div>
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <label style="font-size:12px;color:var(--text-sub);display:flex;align-items:center;gap:6px;">
-          <input type="checkbox" id="recRepeatChk"> 每年重复
-        </label>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="fortune-btn" id="recCancelBtn">取消</button>
-          <button type="button" class="fortune-btn primary" id="recSaveBtn">保存</button>
+    </div>
+
+    <div class="settings-group">
+      <div class="setting-row" style="padding-bottom:6px;">
+        <span class="settings-group-title" style="margin:0;">倒计时与纪念日</span>
+        <div class="seg-group" id="recFilterSeg">
+          <button type="button" class="seg-btn active" data-rec-filter="all">全部</button>
+          <button type="button" class="seg-btn" data-rec-filter="countdown">倒计时</button>
+          <button type="button" class="seg-btn" data-rec-filter="countup">纪念日</button>
         </div>
       </div>
+      <div id="recCdList" style="display:flex;flex-direction:column;gap:8px;padding:0 12px 12px;"></div>
     </div>
   </div>
 
-  <div class="settings-group">
-    <div class="setting-row" style="padding-bottom:6px;">
-      <span class="settings-group-title" style="margin:0;">倒计时与纪念日</span>
-      <div class="seg-group" id="recFilterSeg">
-        <button type="button" class="seg-btn active" data-rec-filter="all">全部</button>
-        <button type="button" class="seg-btn" data-rec-filter="countdown">倒计时</button>
-        <button type="button" class="seg-btn" data-rec-filter="countup">纪念日</button>
+  <!-- 日历记事 -->
+  <div class="rec-pane" id="recPaneNotes">
+    <div class="settings-group">
+      <div class="setting-row" style="padding-bottom:6px;">
+        <span class="settings-group-title" style="margin:0;">日历记事汇总</span>
+        <span id="recNotesCount" style="font-size:12px;color:var(--sub);">0 条</span>
       </div>
+      <div style="padding:0 12px 8px;">
+        <input type="search" id="recNotesSearch" class="fortune-select" style="width:100%;text-align:left;" placeholder="搜索记事内容或日期...">
+      </div>
+      <div id="recNotesList" style="display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;"></div>
     </div>
-    <div id="recCdList" style="display:flex;flex-direction:column;gap:8px;padding:0 12px 12px;"></div>
   </div>
 
-  <div class="settings-group">
-    <div class="setting-row" style="padding-bottom:6px;">
-      <span class="settings-group-title" style="margin:0;">日历记事汇总</span>
-      <span id="recNotesCount" style="font-size:12px;color:var(--text-sub);">0 条</span>
+  <!-- 轻量记账 -->
+  <div class="rec-pane" id="recPaneLedger">
+    <div class="settings-group">
+      <div class="setting-row" style="padding-bottom:2px;">
+        <span class="settings-group-title" style="margin:0;">月度收支</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="fortune-btn" id="ledgerPrevMonthBtn" style="padding:2px 8px;">‹</button>
+          <span id="ledgerMonthLabel" style="font-size:12.5px;font-weight:700;min-width:68px;text-align:center;">2026-12</span>
+          <button type="button" class="fortune-btn" id="ledgerNextMonthBtn" style="padding:2px 8px;">›</button>
+        </div>
+      </div>
+      <div class="ledger-summary-grid">
+        <div class="ledger-stat">
+          <div class="ledger-stat-label">支出</div>
+          <div class="ledger-stat-val exp" id="ledgerSumExp">RM 0.00</div>
+        </div>
+        <div class="ledger-stat">
+          <div class="ledger-stat-label">收入</div>
+          <div class="ledger-stat-val inc" id="ledgerSumInc">RM 0.00</div>
+        </div>
+        <div class="ledger-stat">
+          <div class="ledger-stat-label">结余</div>
+          <div class="ledger-stat-val" id="ledgerSumBal">RM 0.00</div>
+        </div>
+      </div>
+      <div class="ledger-bar-wrap" id="ledgerCatBars"></div>
     </div>
-    <div style="padding:0 12px 8px;">
-      <input type="search" id="recNotesSearch" class="fortune-select" style="width:100%;text-align:left;" placeholder="搜索记事内容或日期...">
+
+    <div class="settings-group" style="padding:12px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="seg-group" id="ledgerTypeSeg">
+            <button type="button" class="seg-btn active" data-ltype="expense">支出</button>
+            <button type="button" class="seg-btn" data-ltype="income">收入</button>
+          </div>
+          <input type="date" id="ledgerDateInput" class="fortune-select" style="flex:1;">
+        </div>
+        <input type="number" id="ledgerAmountInput" inputmode="decimal" step="0.01" min="0" class="fortune-select" style="width:100%;text-align:left;font-size:15px;font-weight:700;" placeholder="输入金额（例如：12.50）">
+        <div class="ledger-cats" id="ledgerCatChips"></div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="ledgerNoteInput" class="fortune-select" style="flex:1;text-align:left;" placeholder="备注（可选，例如：早餐）" maxlength="40">
+          <button type="button" class="fortune-btn primary" id="ledgerSaveBtn" style="flex-shrink:0;">记一笔</button>
+        </div>
+      </div>
     </div>
-    <div id="recNotesList" style="display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;"></div>
+
+    <div class="settings-group">
+      <div class="setting-row" style="padding-bottom:6px;">
+        <span class="settings-group-title" style="margin:0;">本月明细</span>
+        <span id="ledgerCountLabel" style="font-size:12px;color:var(--sub);">0 笔</span>
+      </div>
+      <div id="ledgerList" style="display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;"></div>
+    </div>
+  </div>
+
+  <!-- 经期记录 -->
+  <div class="rec-pane" id="recPanePeriod">
+    <div class="settings-group" style="padding:2px 0;">
+      <div class="period-hero">
+        <div class="period-hero-title" id="periodStatusTitle">尚未记录经期</div>
+        <div class="period-hero-sub" id="periodStatusSub">纯本地隐私保存 · 默认周期 28 天</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:2px;">
+          <button type="button" class="period-btn-main" id="periodQuickBtn">记录今天开始</button>
+          <span style="font-size:11.5px;color:var(--sub);" id="periodAvgText">平均周期：28 天</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group" style="padding:12px;">
+      <div class="settings-group-title" style="margin:0 0 8px;">补录 / 编辑记录</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div style="flex:1;">
+            <div style="font-size:11px;color:var(--sub);margin-bottom:2px;">开始日期</div>
+            <input type="date" id="periodStartInput" class="fortune-select" style="width:100%;">
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:11px;color:var(--sub);margin-bottom:2px;">结束日期（可选）</div>
+            <input type="date" id="periodEndInput" class="fortune-select" style="width:100%;">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="seg-group" id="periodFlowSeg">
+            <button type="button" class="seg-btn" data-flow="light">量少</button>
+            <button type="button" class="seg-btn active" data-flow="medium">量中</button>
+            <button type="button" class="seg-btn" data-flow="heavy">量多</button>
+          </div>
+          <input type="text" id="periodNoteInput" class="fortune-select" style="flex:1;text-align:left;" placeholder="备注（可选）" maxlength="32">
+        </div>
+        <button type="button" class="fortune-btn primary" id="periodSaveBtn" style="width:100%;">保存经期记录</button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="setting-row" style="padding-bottom:6px;">
+        <span class="settings-group-title" style="margin:0;">历史记录</span>
+        <span id="periodCountLabel" style="font-size:12px;color:var(--sub);">0 次</span>
+      </div>
+      <div id="periodList" style="display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;"></div>
+    </div>
   </div>
 </section>
 
@@ -2981,6 +3204,97 @@
     if (fortTodayBtn) fortTodayBtn.classList.toggle('highlight', !isSelToday);
   }
 
+
+  // === v13.20: 记账 & 经期 模块状态（置顶声明，避免 TDZ） ===
+  const LEDGER_KEY = 'pc_ledger_entries_v1';
+  const PERIOD_KEY = 'pc_period_logs_v1';
+  const REC_PREFS_KEY = 'pc_rec_modules_prefs_v1';
+
+  const LEDGER_EXP_CATS = ['餐饮', '购物', '交通', '账单', '娱乐', '其他'];
+  const LEDGER_INC_CATS = ['工资', '副业', '礼金', '其他'];
+
+  let ledgerEntries = [];
+  let periodLogs = [];
+  let recPrefs = {
+    ledgerEnabled: true,
+    ledgerCurrency: 'RM',
+    periodEnabled: true,
+    periodShowOnCal: true,
+    periodCycleLen: 28,
+    periodDuration: 5
+  };
+  try {
+    const rawL = JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]');
+    if (Array.isArray(rawL)) ledgerEntries = rawL;
+  } catch (_) {}
+  try {
+    const rawP = JSON.parse(localStorage.getItem(PERIOD_KEY) || '[]');
+    if (Array.isArray(rawP)) periodLogs = rawP;
+  } catch (_) {}
+  try {
+    const rawRP = JSON.parse(localStorage.getItem(REC_PREFS_KEY) || 'null');
+    if (rawRP && typeof rawRP === 'object') {
+      recPrefs = { ...recPrefs, ...rawRP };
+    }
+  } catch (_) {}
+
+  function saveLedgerEntries() {
+    try { localStorage.setItem(LEDGER_KEY, JSON.stringify(ledgerEntries)); } catch (_) {}
+  }
+  function savePeriodLogs() {
+    try { localStorage.setItem(PERIOD_KEY, JSON.stringify(periodLogs)); } catch (_) {}
+  }
+  function saveRecPrefs() {
+    try { localStorage.setItem(REC_PREFS_KEY, JSON.stringify(recPrefs)); } catch (_) {}
+  }
+  function fmtMoney(num) {
+    const v = Number(num) || 0;
+    const cur = recPrefs.ledgerCurrency || 'RM';
+    return `${cur} ${v.toFixed(2)}`;
+  }
+  function getPeriodAvgCycle() {
+    const sorted = [...periodLogs]
+      .filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.start))
+      .sort((a, b) => a.start.localeCompare(b.start));
+    const diffs = [];
+    for (let i = 1; i < sorted.length; i++) {
+      const d1 = new Date(sorted[i - 1].start.replace(/-/g, '/'));
+      const d2 = new Date(sorted[i].start.replace(/-/g, '/'));
+      const gap = Math.round((d2 - d1) / 86400000);
+      if (gap >= 15 && gap <= 60) diffs.push(gap);
+    }
+    if (!diffs.length) return Math.max(15, Math.min(60, Number(recPrefs.periodCycleLen) || 28));
+    const recent = diffs.slice(-6);
+    return Math.round(recent.reduce((a, b) => a + b, 0) / recent.length);
+  }
+  function getPeriodDayStatus(dateStr) {
+    if (!recPrefs.periodEnabled || !recPrefs.periodShowOnCal) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+    const dur = Math.max(1, Math.min(14, Number(recPrefs.periodDuration) || 5));
+    const dObj = new Date(dateStr.replace(/-/g, '/'));
+    const sorted = [...periodLogs]
+      .filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.start))
+      .sort((a, b) => a.start.localeCompare(b.start));
+    for (const p of sorted) {
+      const sObj = new Date(p.start.replace(/-/g, '/'));
+      const eObj = (p.end && /^\d{4}-\d{2}-\d{2}$/.test(p.end))
+        ? new Date(p.end.replace(/-/g, '/'))
+        : new Date(sObj.getTime() + (dur - 1) * 86400000);
+      if (dObj >= sObj && dObj <= eObj) return 'actual';
+    }
+    if (sorted.length > 0) {
+      const last = sorted[sorted.length - 1];
+      const avg = getPeriodAvgCycle();
+      const lastS = new Date(last.start.replace(/-/g, '/'));
+      for (let k = 1; k <= 3; k++) {
+        const ps = new Date(lastS.getTime() + k * avg * 86400000);
+        const pe = new Date(ps.getTime() + (dur - 1) * 86400000);
+        if (dObj >= ps && dObj <= pe) return 'predicted';
+      }
+    }
+    return null;
+  }
+
   function renderGrid() {
     $('ymTitle').textContent = `${viewYear}年${viewMonth + 1}月`;
     const first = new Date(viewYear, viewMonth, 1);
@@ -3018,7 +3332,13 @@
         badgeHtml +
         `<span class="num">${d.getDate()}</span>` +
         `<span class="lunar">${escapeHtml(info.subText)}</span>` +
-        (hasNote ? `<span class="dot"></span>` : '');
+        (hasNote ? `<span class="dot"></span>` : '') +
+        ((() => {
+          const ps = getPeriodDayStatus(key);
+          if (ps === 'actual') return '<span class="pdot"></span>';
+          if (ps === 'predicted') return '<span class="pdot pred"></span>';
+          return '';
+        })());
 
       cell.addEventListener('click', () => {
         selectedDate = d;
@@ -3055,6 +3375,22 @@
     tags.push(`<span class="tag${diff > 0 ? ' diff-future' : ''}">${diffText}</span>`);
     if (myH) tags.push(`<span class="tag my">马·${escapeHtml(myH)}</span>`);
     if (cnH) tags.push(`<span class="tag ${cnH.type}">${escapeHtml(cnH.label)}</span>`);
+    if (recPrefs.ledgerEnabled) {
+      let dayExp = 0, dayInc = 0;
+      for (const e of ledgerEntries) {
+        if (e && e.date === key) {
+          if (e.type === 'income') dayInc += Number(e.amount) || 0;
+          else dayExp += Number(e.amount) || 0;
+        }
+      }
+      if (dayExp > 0) tags.push(`<span class="tag ledger-exp">支出 ${fmtMoney(dayExp)}</span>`);
+      if (dayInc > 0) tags.push(`<span class="tag ledger-tag">收入 ${fmtMoney(dayInc)}</span>`);
+    }
+    if (recPrefs.periodEnabled) {
+      const ps = getPeriodDayStatus(key);
+      if (ps === 'actual') tags.push(`<span class="tag period-tag">经期</span>`);
+      else if (ps === 'predicted') tags.push(`<span class="tag period-tag">预测经期</span>`);
+    }
     $('detailBadges').innerHTML = tags.join('');
 
     $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
@@ -4147,7 +4483,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.19';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.20';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4410,6 +4746,397 @@
   if ($('recNotesSearch')) {
     $('recNotesSearch').addEventListener('input', renderRecordsPage);
   }
+
+  // === v13.20: 记录页分段切换、记账、经期与设置开关 ===
+  let activeRecPane = 'countdown';
+  let ledgerMonth = fmtKey(today).slice(0, 7);
+  let ledgerType = 'expense';
+  let ledgerCategory = LEDGER_EXP_CATS[0];
+  let periodFlow = 'medium';
+
+  function switchRecPane(pane) {
+    if (pane === 'ledger' && !recPrefs.ledgerEnabled) pane = 'countdown';
+    if (pane === 'period' && !recPrefs.periodEnabled) pane = 'countdown';
+    activeRecPane = pane;
+    document.querySelectorAll('#recSubTabs .rec-subtab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.recPane === pane);
+    });
+    const map = {
+      countdown: 'recPaneCountdown',
+      notes: 'recPaneNotes',
+      ledger: 'recPaneLedger',
+      period: 'recPanePeriod'
+    };
+    Object.entries(map).forEach(([k, id]) => {
+      const el = $(id);
+      if (el) el.classList.toggle('active', k === pane);
+    });
+    if ($('recToggleFormBtn')) {
+      $('recToggleFormBtn').style.visibility = pane === 'countdown' ? 'visible' : 'hidden';
+    }
+    if (pane === 'ledger') renderLedgerPane();
+    if (pane === 'period') renderPeriodPane();
+  }
+
+  function syncRecModuleUI() {
+    if ($('prefLedgerEnabled')) $('prefLedgerEnabled').checked = Boolean(recPrefs.ledgerEnabled);
+    if ($('prefPeriodEnabled')) $('prefPeriodEnabled').checked = Boolean(recPrefs.periodEnabled);
+    if ($('prefPeriodShowCal')) $('prefPeriodShowCal').checked = Boolean(recPrefs.periodShowOnCal);
+    if ($('prefPeriodCycleLen')) $('prefPeriodCycleLen').value = recPrefs.periodCycleLen || 28;
+    if ($('prefPeriodDuration')) $('prefPeriodDuration').value = recPrefs.periodDuration || 5;
+    document.querySelectorAll('#prefLedgerCurrencySeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.cur === (recPrefs.ledgerCurrency || 'RM'));
+    });
+    if ($('recTabLedger')) $('recTabLedger').style.display = recPrefs.ledgerEnabled ? '' : 'none';
+    if ($('recTabPeriod')) $('recTabPeriod').style.display = recPrefs.periodEnabled ? '' : 'none';
+    const parts = ['倒计时', '记事'];
+    if (recPrefs.ledgerEnabled) parts.push('记账');
+    if (recPrefs.periodEnabled) parts.push('经期');
+    if ($('recHeaderSubtitle')) $('recHeaderSubtitle').textContent = parts.join(' · ');
+    if ((activeRecPane === 'ledger' && !recPrefs.ledgerEnabled) || (activeRecPane === 'period' && !recPrefs.periodEnabled)) {
+      switchRecPane('countdown');
+    }
+  }
+  window.syncRecModuleUI = syncRecModuleUI;
+
+  document.querySelectorAll('#recSubTabs .rec-subtab').forEach(btn => {
+    btn.addEventListener('click', () => switchRecPane(btn.dataset.recPane || 'countdown'));
+  });
+
+  if ($('prefLedgerEnabled')) {
+    $('prefLedgerEnabled').addEventListener('change', () => {
+      recPrefs.ledgerEnabled = $('prefLedgerEnabled').checked;
+      saveRecPrefs();
+      syncRecModuleUI();
+      renderDetail();
+    });
+  }
+  if ($('prefPeriodEnabled')) {
+    $('prefPeriodEnabled').addEventListener('change', () => {
+      recPrefs.periodEnabled = $('prefPeriodEnabled').checked;
+      saveRecPrefs();
+      syncRecModuleUI();
+      renderAll();
+    });
+  }
+  if ($('prefPeriodShowCal')) {
+    $('prefPeriodShowCal').addEventListener('change', () => {
+      recPrefs.periodShowOnCal = $('prefPeriodShowCal').checked;
+      saveRecPrefs();
+      renderGrid();
+    });
+  }
+  if ($('prefPeriodCycleLen')) {
+    $('prefPeriodCycleLen').addEventListener('change', () => {
+      const v = Math.max(15, Math.min(60, Number($('prefPeriodCycleLen').value) || 28));
+      recPrefs.periodCycleLen = v;
+      $('prefPeriodCycleLen').value = v;
+      saveRecPrefs();
+      renderPeriodPane();
+      renderGrid();
+    });
+  }
+  if ($('prefPeriodDuration')) {
+    $('prefPeriodDuration').addEventListener('change', () => {
+      const v = Math.max(1, Math.min(14, Number($('prefPeriodDuration').value) || 5));
+      recPrefs.periodDuration = v;
+      $('prefPeriodDuration').value = v;
+      saveRecPrefs();
+      renderPeriodPane();
+      renderGrid();
+    });
+  }
+  document.querySelectorAll('#prefLedgerCurrencySeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      recPrefs.ledgerCurrency = b.dataset.cur || 'RM';
+      saveRecPrefs();
+      syncRecModuleUI();
+      renderLedgerPane();
+      renderDetail();
+    });
+  });
+
+  function renderLedgerCatChips() {
+    const cats = ledgerType === 'income' ? LEDGER_INC_CATS : LEDGER_EXP_CATS;
+    if (!cats.includes(ledgerCategory)) ledgerCategory = cats[0];
+    const el = $('ledgerCatChips');
+    if (!el) return;
+    el.innerHTML = cats.map(c =>
+      `<button type="button" class="ledger-cat-chip${c === ledgerCategory ? ' active' : ''}" data-lcat="${c}">${c}</button>`
+    ).join('');
+    el.querySelectorAll('[data-lcat]').forEach(b => {
+      b.addEventListener('click', () => {
+        ledgerCategory = b.dataset.lcat;
+        renderLedgerCatChips();
+      });
+    });
+  }
+
+  function shiftMonthStr(ym, delta) {
+    const [y, m] = ym.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function renderLedgerPane() {
+    if ($('ledgerMonthLabel')) $('ledgerMonthLabel').textContent = ledgerMonth;
+    if ($('ledgerDateInput') && !$('ledgerDateInput').value) $('ledgerDateInput').value = fmtKey(today);
+    renderLedgerCatChips();
+
+    const rows = ledgerEntries
+      .filter(e => e && typeof e.date === 'string' && e.date.startsWith(ledgerMonth))
+      .sort((a, b) => b.date.localeCompare(a.date) || String(b.id).localeCompare(String(a.id)));
+
+    let sumExp = 0, sumInc = 0;
+    const catTotals = {};
+    for (const r of rows) {
+      const amt = Number(r.amount) || 0;
+      if (r.type === 'income') sumInc += amt;
+      else {
+        sumExp += amt;
+        catTotals[r.category || '其他'] = (catTotals[r.category || '其他'] || 0) + amt;
+      }
+    }
+    if ($('ledgerSumExp')) $('ledgerSumExp').textContent = fmtMoney(sumExp);
+    if ($('ledgerSumInc')) $('ledgerSumInc').textContent = fmtMoney(sumInc);
+    if ($('ledgerSumBal')) $('ledgerSumBal').textContent = fmtMoney(sumInc - sumExp);
+    if ($('ledgerCountLabel')) $('ledgerCountLabel').textContent = `${rows.length} 笔`;
+
+    const barsEl = $('ledgerCatBars');
+    if (barsEl) {
+      const topCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      if (!topCats.length || sumExp <= 0) {
+        barsEl.innerHTML = '';
+      } else {
+        barsEl.innerHTML = topCats.map(([cat, amt]) => {
+          const pct = Math.min(100, Math.round((amt / sumExp) * 100));
+          return `<div class="ledger-bar-row">
+            <span style="min-width:34px;">${escRec(cat)}</span>
+            <div class="ledger-bar-track"><div class="ledger-bar-fill" style="width:${pct}%;"></div></div>
+            <span style="min-width:68px;text-align:right;">${fmtMoney(amt)}</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    const listEl = $('ledgerList');
+    if (listEl) {
+      if (!rows.length) {
+        listEl.innerHTML = '<div style="font-size:13px;color:var(--sub);text-align:center;padding:12px 0;">本月暂无记账记录</div>';
+      } else {
+        listEl.innerHTML = rows.map(r => {
+          const isInc = r.type === 'income';
+          return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--surface-2,rgba(128,128,128,0.08));gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13.5px;font-weight:600;color:var(--text);">${escRec(r.category || '其他')}${r.note ? ' · ' + escRec(r.note) : ''}</div>
+              <div style="font-size:11.5px;color:var(--sub);">${escRec(r.date)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span style="font-size:13.5px;font-weight:700;color:${isInc ? '#10b981' : '#ef4444'};">${isInc ? '+' : '-'}${fmtMoney(r.amount)}</span>
+              <button type="button" class="fortune-btn" data-lg-del="${escRec(r.id)}" style="padding:3px 7px;font-size:11px;">删</button>
+            </div>
+          </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-lg-del]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-lg-del');
+            ledgerEntries = ledgerEntries.filter(x => String(x.id) !== String(id));
+            saveLedgerEntries();
+            renderLedgerPane();
+            renderDetail();
+            showToast('已删除该笔记录');
+          });
+        });
+      }
+    }
+  }
+
+  document.querySelectorAll('#ledgerTypeSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      ledgerType = b.dataset.ltype === 'income' ? 'income' : 'expense';
+      document.querySelectorAll('#ledgerTypeSeg .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.ltype === ledgerType));
+      renderLedgerCatChips();
+    });
+  });
+  if ($('ledgerPrevMonthBtn')) {
+    $('ledgerPrevMonthBtn').addEventListener('click', () => {
+      ledgerMonth = shiftMonthStr(ledgerMonth, -1);
+      renderLedgerPane();
+    });
+  }
+  if ($('ledgerNextMonthBtn')) {
+    $('ledgerNextMonthBtn').addEventListener('click', () => {
+      ledgerMonth = shiftMonthStr(ledgerMonth, 1);
+      renderLedgerPane();
+    });
+  }
+  if ($('ledgerSaveBtn')) {
+    $('ledgerSaveBtn').addEventListener('click', () => {
+      const dateStr = ($('ledgerDateInput') ? $('ledgerDateInput').value : '').trim() || fmtKey(today);
+      const amt = Number($('ledgerAmountInput') ? $('ledgerAmountInput').value : 0);
+      if (!Number.isFinite(amt) || amt <= 0) {
+        showToast('请输入大于 0 的金额');
+        return;
+      }
+      ledgerEntries.push({
+        id: 'lg_' + Date.now(),
+        date: dateStr,
+        type: ledgerType,
+        amount: Math.round(amt * 100) / 100,
+        category: ledgerCategory || '其他',
+        note: ($('ledgerNoteInput') ? $('ledgerNoteInput').value : '').trim()
+      });
+      saveLedgerEntries();
+      ledgerMonth = dateStr.slice(0, 7);
+      if ($('ledgerAmountInput')) $('ledgerAmountInput').value = '';
+      if ($('ledgerNoteInput')) $('ledgerNoteInput').value = '';
+      renderLedgerPane();
+      renderDetail();
+      showToast('已记账');
+    });
+  }
+
+  function renderPeriodPane() {
+    if ($('periodStartInput') && !$('periodStartInput').value) $('periodStartInput').value = fmtKey(today);
+    const sorted = [...periodLogs]
+      .filter(p => p && /^\d{4}-\d{2}-\d{2}$/.test(p.start))
+      .sort((a, b) => b.start.localeCompare(a.start));
+    const avg = getPeriodAvgCycle();
+    const dur = Math.max(1, Math.min(14, Number(recPrefs.periodDuration) || 5));
+    const todayStr = fmtKey(today);
+    const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+    if ($('periodAvgText')) $('periodAvgText').textContent = `平均周期：${avg} 天`;
+    if ($('periodCountLabel')) $('periodCountLabel').textContent = `${sorted.length} 次`;
+
+    const latest = sorted[0] || null;
+    const isOngoing = latest && !latest.end && latest.start <= todayStr &&
+      Math.round((todMid - new Date(latest.start.replace(/-/g, '/'))) / 86400000) < 14;
+
+    if ($('periodQuickBtn')) {
+      $('periodQuickBtn').textContent = isOngoing ? '记录今天结束' : '记录今天开始';
+      $('periodQuickBtn').classList.toggle('active', Boolean(isOngoing));
+    }
+
+    if ($('periodStatusTitle') && $('periodStatusSub')) {
+      if (!latest) {
+        $('periodStatusTitle').textContent = '尚未记录经期';
+        $('periodStatusSub').textContent = `纯本地隐私保存 · 默认周期 ${avg} 天 / 持续 ${dur} 天`;
+      } else if (isOngoing) {
+        const dayN = Math.round((todMid - new Date(latest.start.replace(/-/g, '/'))) / 86400000) + 1;
+        $('periodStatusTitle').textContent = `当前经期第 ${dayN} 天`;
+        $('periodStatusSub').textContent = `开始于 ${latest.start} · 结束后可一键打卡`;
+      } else {
+        const nextStart = new Date(new Date(latest.start.replace(/-/g, '/')).getTime() + avg * 86400000);
+        const diff = Math.round((nextStart - todMid) / 86400000);
+        $('periodStatusTitle').textContent = diff > 0
+          ? `距下次预计还有 ${diff} 天`
+          : (diff === 0 ? '预计今天开始' : `已超过预计 ${-diff} 天`);
+        $('periodStatusSub').textContent = `上次开始：${latest.start} · 预计下次：${fmtKey(nextStart)}`;
+      }
+    }
+
+    const listEl = $('periodList');
+    if (listEl) {
+      if (!sorted.length) {
+        listEl.innerHTML = '<div style="font-size:13px;color:var(--sub);text-align:center;padding:12px 0;">暂无记录，点击上方按钮或补录</div>';
+      } else {
+        const flowMap = { light: '量少', medium: '量中', heavy: '量多' };
+        listEl.innerHTML = sorted.map((p, idx) => {
+          let gapText = '';
+          if (idx < sorted.length - 1) {
+            const g = Math.round((new Date(p.start.replace(/-/g, '/')) - new Date(sorted[idx + 1].start.replace(/-/g, '/'))) / 86400000);
+            if (g > 0) gapText = ` · 周期 ${g} 天`;
+          }
+          return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--surface-2,rgba(128,128,128,0.08));gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13.5px;font-weight:600;color:var(--text);">${escRec(p.start)}${p.end ? ' → ' + escRec(p.end) : '（进行中）'}</div>
+              <div style="font-size:11.5px;color:var(--sub);">${flowMap[p.flow] || '量中'}${gapText}${p.note ? ' · ' + escRec(p.note) : ''}</div>
+            </div>
+            <button type="button" class="fortune-btn" data-pd-del="${escRec(p.id)}" style="padding:3px 7px;font-size:11px;">删</button>
+          </div>`;
+        }).join('');
+        listEl.querySelectorAll('[data-pd-del]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-pd-del');
+            periodLogs = periodLogs.filter(x => String(x.id) !== String(id));
+            savePeriodLogs();
+            renderPeriodPane();
+            renderAll();
+            showToast('已删除经期记录');
+          });
+        });
+      }
+    }
+  }
+
+  document.querySelectorAll('#periodFlowSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      periodFlow = b.dataset.flow || 'medium';
+      document.querySelectorAll('#periodFlowSeg .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.flow === periodFlow));
+    });
+  });
+  if ($('periodQuickBtn')) {
+    $('periodQuickBtn').addEventListener('click', () => {
+      const todayStr = fmtKey(today);
+      const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const sorted = [...periodLogs].sort((a, b) => b.start.localeCompare(a.start));
+      const latest = sorted[0];
+      const isOngoing = latest && !latest.end && latest.start <= todayStr &&
+        Math.round((todMid - new Date(latest.start.replace(/-/g, '/'))) / 86400000) < 14;
+      if (isOngoing) {
+        latest.end = todayStr;
+        savePeriodLogs();
+        showToast('已记录经期结束');
+      } else {
+        if (!periodLogs.some(p => p.start === todayStr)) {
+          periodLogs.push({ id: 'pd_' + Date.now(), start: todayStr, end: '', flow: periodFlow, note: '' });
+          savePeriodLogs();
+          showToast('已记录今天经期开始');
+        } else {
+          showToast('今天已有开始记录');
+        }
+      }
+      renderPeriodPane();
+      renderAll();
+    });
+  }
+  if ($('periodSaveBtn')) {
+    $('periodSaveBtn').addEventListener('click', () => {
+      const s = ($('periodStartInput') ? $('periodStartInput').value : '').trim();
+      const e = ($('periodEndInput') ? $('periodEndInput').value : '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        showToast('请选择有效的开始日期');
+        return;
+      }
+      if (e && e < s) {
+        showToast('结束日期不能早于开始日期');
+        return;
+      }
+      const existing = periodLogs.find(p => p.start === s);
+      if (existing) {
+        existing.end = e;
+        existing.flow = periodFlow;
+        existing.note = ($('periodNoteInput') ? $('periodNoteInput').value : '').trim();
+      } else {
+        periodLogs.push({
+          id: 'pd_' + Date.now(),
+          start: s,
+          end: e,
+          flow: periodFlow,
+          note: ($('periodNoteInput') ? $('periodNoteInput').value : '').trim()
+        });
+      }
+      savePeriodLogs();
+      if ($('periodNoteInput')) $('periodNoteInput').value = '';
+      renderPeriodPane();
+      renderAll();
+      showToast('已保存经期记录');
+    });
+  }
+
+  syncRecModuleUI();
+
   window.__onWidgetDeepLink = function(tab, dateStr) {
     if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
       const parts = dateStr.split('-').map(Number);
@@ -4450,13 +5177,17 @@
       exportedAt: new Date().toISOString(),
       notes,
       countdowns,
+      ledger: ledgerEntries,
+      period: periodLogs,
       prefs: {
         theme: localStorage.getItem(THEME_KEY) || theme,
         region: localStorage.getItem(REGION_KEY) || region,
+        holidayState: holidayState || 'JHR',
         weekStart: Number(localStorage.getItem(WEEK_KEY) ?? weekStart),
         horoscope: localStorage.getItem(HOROSCOPE_PREF_KEY) || '',
         shengxiao: localStorage.getItem(SHENGXIAO_PREF_KEY) || '',
-        ziweiProfile: zwProfile
+        ziweiProfile: zwProfile,
+        recPrefs
       }
     };
   }
@@ -4614,6 +5345,48 @@
         saveCountdowns();
       }
 
+      if (isFull && Array.isArray(parsed.ledger)) {
+        const lKeys = new Set(ledgerEntries.map(x => `${x.date}|${x.type}|${Number(x.amount).toFixed(2)}|${x.category}|${x.note || ''}`));
+        for (const le of parsed.ledger) {
+          if (!le || typeof le !== 'object') continue;
+          const dVal = String(le.date || '').trim();
+          const amt = Number(le.amount);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dVal) || !Number.isFinite(amt) || amt <= 0) continue;
+          const tp = le.type === 'income' ? 'income' : 'expense';
+          const cat = String(le.category || '其他').trim();
+          const nt = String(le.note || '').trim();
+          const lk = `${dVal}|${tp}|${amt.toFixed(2)}|${cat}|${nt}`;
+          if (!lKeys.has(lk)) {
+            ledgerEntries.push({
+              id: le.id || ('lg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              date: dVal, type: tp, amount: amt, category: cat, note: nt
+            });
+            lKeys.add(lk);
+          }
+        }
+        saveLedgerEntries();
+      }
+
+      if (isFull && Array.isArray(parsed.period)) {
+        const pKeys = new Set(periodLogs.map(x => x.start));
+        for (const pe of parsed.period) {
+          if (!pe || typeof pe !== 'object') continue;
+          const sVal = String(pe.start || '').trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(sVal)) continue;
+          if (!pKeys.has(sVal)) {
+            periodLogs.push({
+              id: pe.id || ('pd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+              start: sVal,
+              end: (pe.end && /^\d{4}-\d{2}-\d{2}$/.test(pe.end)) ? pe.end : '',
+              flow: (pe.flow === 'light' || pe.flow === 'heavy') ? pe.flow : 'medium',
+              note: String(pe.note || '').trim()
+            });
+            pKeys.add(sVal);
+          }
+        }
+        savePeriodLogs();
+      }
+
       let restoredPrefs = false;
       if (isFull && parsed.prefs && typeof parsed.prefs === 'object') {
         const p = parsed.prefs;
@@ -4622,6 +5395,19 @@
           localStorage.setItem(THEME_KEY, theme);
           if (bridge && bridge.saveThemeMode) { try { bridge.saveThemeMode(theme); } catch (_) {} }
           applyTheme();
+          restoredPrefs = true;
+        }
+        if (typeof p.holidayState === 'string' && p.holidayState.trim()) {
+          holidayState = p.holidayState.trim().toUpperCase();
+          try { localStorage.setItem(HOLIDAY_STATE_KEY, holidayState); } catch (_) {}
+          try { if (bridge && bridge.saveHolidayState) bridge.saveHolidayState(holidayState); } catch (_) {}
+          if ($('settingsMyStateSel')) $('settingsMyStateSel').value = holidayState;
+          restoredPrefs = true;
+        }
+        if (p.recPrefs && typeof p.recPrefs === 'object') {
+          recPrefs = { ...recPrefs, ...p.recPrefs };
+          saveRecPrefs();
+          if (typeof syncRecModuleUI === 'function') syncRecModuleUI();
           restoredPrefs = true;
         }
         if (p.region === 'both' || p.region === 'my' || p.region === 'cn') {
@@ -4954,7 +5740,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.19';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.20';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -5771,7 +6557,12 @@
           const d = item.date.trim();
           const n = item.name.trim();
           if (/^\d{4}-\d{2}-\d{2}$/.test(d) && n) {
-            MY_HOLIDAYS[d] = localizeMyHoliday(n);
+            const locName = localizeMyHoliday(n);
+            if (holidayState === 'ALL' && MY_HOLIDAYS[d] && !MY_HOLIDAYS[d].includes(locName)) {
+              MY_HOLIDAYS[d] = `${MY_HOLIDAYS[d]} / ${locName}`;
+            } else {
+              MY_HOLIDAYS[d] = locName;
+            }
             count++;
           }
         }
@@ -5806,7 +6597,7 @@
 
   async function fetchFromMalaysiaApi(year) {
     if (year < 2000 || year > 2100) return 0;
-    const url = `${HOLIDAY_API_BASE}?year=${year}&state=${holidayState}`;
+    const url = holidayState === 'ALL' ? `${HOLIDAY_API_BASE}?year=${year}` : `${HOLIDAY_API_BASE}?year=${year}&state=${holidayState}`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${year})`);
     const data = await res.json();
