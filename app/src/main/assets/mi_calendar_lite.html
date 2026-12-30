@@ -1522,12 +1522,14 @@
       grid-column: 1;
       grid-row: 3;
       min-width: 0;
+      margin-top: 0 !important;
       margin-bottom: 0 !important;
     }
     #pageCalendar > .detail:not(#dayNotesBox) {
       grid-column: 2;
       grid-row: 2 / span 2;
       min-width: 0;
+      margin-top: 0 !important;
     }
     #pageCalendar .cell {
       min-height: 60px;
@@ -1694,17 +1696,18 @@
     <div class="grid" id="grid"></div>
     <div class="swipe-hint">左右滑动切换月份 · 点击下方黄历看详情</div>
   </div>
-  <div class="detail" id="dayNotesBox" style="display:none;margin-bottom:12px;padding:13px 16px;">
+  <div class="detail" id="dayNotesBox" style="display:none;margin-top:12px;padding:13px 16px;">
     <div class="notes-head" style="margin-bottom:6px;">
-      <span style="font-size:13.5px;font-weight:700;color:var(--text);">当天记事</span>
+      <span style="font-size:13.5px;font-weight:700;color:var(--text);">当天记录</span>
       <span style="display:flex;align-items:center;gap:8px;">
-        <span class="notes-count" id="dayNotesCount">0 条</span>
+        <span class="notes-count" id="dayNotesCount">0 项</span>
         <button type="button" id="goRecNotesBtn" style="border:none;background:none;color:var(--primary);font-size:12px;font-weight:600;padding:0;cursor:pointer;">去管理 ›</button>
       </span>
     </div>
+    <div id="dayRecTags" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
     <ul class="note-list" id="noteList" style="margin:0;"></ul>
   </div>
-  <div class="detail">
+  <div class="detail" id="almanacDetailCard" style="margin-top:12px;">
     <div class="detail-top">
       <div>
         <div class="detail-lunar" id="detailLunar">农历</div>
@@ -2049,7 +2052,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.22</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.23</span>
   </div>
 
   <div class="settings-group">
@@ -2131,16 +2134,6 @@
         <button type="button" class="seg-btn" data-lang-val="hans">简体</button>
         <button type="button" class="seg-btn" data-lang-val="hant">繁體</button>
       </div>
-    </div>
-    <div class="settings-divider"></div>
-    <div class="setting-row">
-      <span class="setting-label">默认星座</span>
-      <select class="fortune-select" id="settingsZodiacSel" aria-label="默认星座"></select>
-    </div>
-    <div class="settings-divider"></div>
-    <div class="setting-row">
-      <span class="setting-label">默认生肖</span>
-      <select class="fortune-select" id="settingsShengxiaoSel" aria-label="默认生肖"></select>
     </div>
     <div class="settings-divider"></div>
     <div class="setting-row">
@@ -2227,22 +2220,11 @@
   </div>
 
   <div class="settings-group">
-    <div class="settings-group-title">本地记事与备份</div>
-    <div class="setting-row">
-      <div>
-        <div class="setting-label">已保存记事</div>
-        <div class="setting-desc" id="allNotesSummary">共 0 天 · 0 条记事</div>
-      </div>
-      <button type="button" class="fortune-btn" id="toggleAllNotesBtn">展开列表</button>
-    </div>
-    <div class="notes-search-row">
-      <input type="search" class="notes-search-input" id="notesSearchInput" placeholder="搜索记事关键词或日期（如：2026-12 / 生日）" aria-label="搜索记事">
-      <button type="button" class="notes-search-clear" id="clearNotesSearchBtn" style="display:none;">清除</button>
-    </div>
-    <div class="all-notes-list" id="allNotesList" style="display:none;"></div>
+    <div class="settings-group-title">全量备份与恢复</div>
+    <div class="setting-desc" style="margin-bottom:8px;">一键打包记事、倒计时、记账、经期、所有偏好设置及塔罗/八字/紫微/求签记忆，换手机也能无痛恢复。</div>
     <div class="settings-btn-row">
-      <button type="button" class="fortune-btn primary" id="exportNotesBtn">导出备份文件</button>
-      <button type="button" class="fortune-btn" id="importNotesBtn">导入备份文件</button>
+      <button type="button" class="fortune-btn primary" id="exportNotesBtn">导出全量备份</button>
+      <button type="button" class="fortune-btn" id="importNotesBtn">导入全量备份</button>
     </div>
     <div class="setting-desc" id="lastBackupTimeText" style="margin-top:6px;">上次备份：尚未导出</div>
     <input type="file" id="importBackupFileInput" accept=".json,application/json" style="display:none;">
@@ -3371,22 +3353,6 @@
     tags.push(`<span class="tag${diff > 0 ? ' diff-future' : ''}">${diffText}</span>`);
     if (myH) tags.push(`<span class="tag my">马·${escapeHtml(myH)}</span>`);
     if (cnH) tags.push(`<span class="tag ${cnH.type}">${escapeHtml(cnH.label)}</span>`);
-    if (recPrefs.ledgerEnabled) {
-      let dayExp = 0, dayInc = 0;
-      for (const e of ledgerEntries) {
-        if (e && e.date === key) {
-          if (e.type === 'income') dayInc += Number(e.amount) || 0;
-          else dayExp += Number(e.amount) || 0;
-        }
-      }
-      if (dayExp > 0) tags.push(`<span class="tag ledger-exp">支出 ${fmtMoney(dayExp)}</span>`);
-      if (dayInc > 0) tags.push(`<span class="tag ledger-tag">收入 ${fmtMoney(dayInc)}</span>`);
-    }
-    if (recPrefs.periodEnabled) {
-      const ps = getPeriodDayStatus(key);
-      if (ps === 'actual') tags.push(`<span class="tag period-tag">经期</span>`);
-      else if (ps === 'predicted') tags.push(`<span class="tag period-tag">预测经期</span>`);
-    }
     $('detailBadges').innerHTML = tags.join('');
 
     $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
@@ -3394,11 +3360,47 @@
     $('almanacJi').textContent = almanac.ji;
     renderZiweiDaySummary(selectedDate, info);
 
+    const recTags = [];
+    let dayExp = 0, dayInc = 0;
+    if (recPrefs.ledgerEnabled) {
+      for (const e of ledgerEntries) {
+        if (e && e.date === key) {
+          if (e.type === 'income') dayInc += Number(e.amount) || 0;
+          else dayExp += Number(e.amount) || 0;
+        }
+      }
+      if (dayExp > 0) recTags.push(`<span class="tag ledger-exp" data-rec-jump-pane="ledger" style="cursor:pointer;">支出 ${fmtMoney(dayExp)}</span>`);
+      if (dayInc > 0) recTags.push(`<span class="tag ledger-tag" data-rec-jump-pane="ledger" style="cursor:pointer;">收入 ${fmtMoney(dayInc)}</span>`);
+    }
+    let ps = null;
+    if (recPrefs.periodEnabled) {
+      ps = getPeriodDayStatus(key);
+      if (ps === 'actual') recTags.push(`<span class="tag period-tag" data-rec-jump-pane="period" style="cursor:pointer;">经期</span>`);
+      else if (ps === 'predicted') recTags.push(`<span class="tag period-tag" data-rec-jump-pane="period" style="cursor:pointer;">预测经期</span>`);
+    }
+
     const list = Array.isArray(notes[key]) ? notes[key] : [];
+    const totalCount = list.length + recTags.length;
     const box = $('dayNotesBox');
-    if (box) box.style.display = list.length > 0 ? 'block' : 'none';
-    if ($('dayNotesCount')) $('dayNotesCount').textContent = `${list.length} 条`;
+    if (box) box.style.display = totalCount > 0 ? 'block' : 'none';
+    if ($('dayNotesCount')) {
+      $('dayNotesCount').textContent = recTags.length === 0 ? `${list.length} 条` : `${totalCount} 项`;
+    }
+    const recTagsEl = $('dayRecTags');
+    if (recTagsEl) {
+      recTagsEl.style.display = recTags.length > 0 ? 'flex' : 'none';
+      recTagsEl.style.marginBottom = (recTags.length > 0 && list.length > 0) ? '8px' : '0';
+      recTagsEl.innerHTML = recTags.join('');
+      recTagsEl.querySelectorAll('[data-rec-jump-pane]').forEach(el => {
+        el.addEventListener('click', () => {
+          const pane = el.getAttribute('data-rec-jump-pane');
+          switchTab('records');
+          if (typeof switchRecPane === 'function') switchRecPane(pane);
+        });
+      });
+    }
     if ($('noteList')) {
+      $('noteList').style.display = list.length > 0 ? '' : 'none';
       $('noteList').innerHTML = list.map(text =>
         `<li class="note-item" style="cursor:pointer;"><span>${escapeHtml(text)}</span></li>`
       ).join('');
@@ -3812,7 +3814,7 @@
     const opts = `<option value="">请选择星座</option>` +
       ZODIAC_SIGNS.map(z => `<option value="${z.slug}">${z.name}（${z.range}）</option>`).join('');
     $('horoPageZodiacSel').innerHTML = opts;
-    $('settingsZodiacSel').innerHTML = opts;
+    if ($('settingsZodiacSel')) $('settingsZodiacSel').innerHTML = opts;
     setZodiacSlug(getZodiacSlug());
   }
 
@@ -3994,7 +3996,7 @@
     renderFortunePage();
     fetchHoroscopeIfNeeded(e.target.value, activeHoroPeriod, false);
   });
-  $('settingsZodiacSel').addEventListener('change', e => {
+  if ($('settingsZodiacSel')) $('settingsZodiacSel').addEventListener('change', e => {
     setZodiacSlug(e.target.value);
     if (activeTab === 'fortune') renderFortunePage();
     showToast('已保存默认星座');
@@ -4414,6 +4416,7 @@
 
   // 设置页 & 全部记事管理 & 备份/导入
   function renderAllNotesSection() {
+    if (!$('allNotesList') || !$('allNotesSummary') || !$('toggleAllNotesBtn')) return;
     const allKeys = Object.keys(notes).filter(k => Array.isArray(notes[k]) && notes[k].length > 0).sort().reverse();
     const totalAllItems = allKeys.reduce((sum, k) => sum + notes[k].length, 0);
     const searchEl = $('notesSearchInput');
@@ -4477,14 +4480,14 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.22';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.23';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
     if ($('syncUrlInput')) $('syncUrlInput').value = saved || '';
     const meta = localStorage.getItem(HOLIDAY_META_KEY);
     if ($('syncStatus')) $('syncStatus').textContent = meta || '尚未联网同步（当前使用内置 2026–2027 数据），后台自动拉取最新官方数据。';
-    $('settingsZodiacSel').value = getZodiacSlug();
+    if ($('settingsZodiacSel')) $('settingsZodiacSel').value = getZodiacSlug();
     renderAllNotesSection();
   }
 
@@ -5212,7 +5215,7 @@
     else if (tab === 'records') switchTab('records');
     else switchTab('calendar');
   };
-  $('toggleAllNotesBtn').addEventListener('click', () => {
+  if ($('toggleAllNotesBtn')) $('toggleAllNotesBtn').addEventListener('click', () => {
     if ($('notesSearchInput') && $('notesSearchInput').value.trim()) {
       $('notesSearchInput').value = '';
       allNotesExpanded = false;
@@ -5233,24 +5236,41 @@
   }
 
   function buildFullBackupPayload() {
-    let zwProfile = null;
-    try { zwProfile = JSON.parse(localStorage.getItem(ZIWEI_PROFILE_KEY) || 'null'); } catch (_) {}
+    const safeJsonGet = (k, fallback) => {
+      try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fallback; } catch (_) { return fallback; }
+    };
+    const safeStrGet = (k, fallback) => {
+      try { const v = localStorage.getItem(k); return v !== null ? v : fallback; } catch (_) { return fallback; }
+    };
     return {
-      backupType: 'personal-calendar-full-v1',
+      backupType: 'personal-calendar-full-v2',
       exportedAt: new Date().toISOString(),
       notes,
       countdowns,
       ledger: ledgerEntries,
       period: periodLogs,
       prefs: {
-        theme: localStorage.getItem(THEME_KEY) || theme,
-        region: localStorage.getItem(REGION_KEY) || region,
-        holidayState: holidayState || 'JHR',
-        weekStart: Number(localStorage.getItem(WEEK_KEY) ?? weekStart),
-        horoscope: localStorage.getItem(HOROSCOPE_PREF_KEY) || '',
-        shengxiao: localStorage.getItem(SHENGXIAO_PREF_KEY) || '',
-        ziweiProfile: zwProfile,
+        theme: safeStrGet(THEME_KEY, theme),
+        accent: safeStrGet(ACCENT_KEY, ''),
+        fontScale: safeStrGet(FONT_SCALE_KEY, ''),
+        lang: safeStrGet(LANG_KEY, ''),
+        widgetOpacity: safeStrGet(WIDGET_OPACITY_KEY, ''),
+        region: safeStrGet(REGION_KEY, region),
+        holidayState: holidayState || 'ALL',
+        holidayUrl: safeStrGet(HOLIDAY_URL_KEY, ''),
+        weekStart: Number(safeStrGet(WEEK_KEY, weekStart)),
+        horoscope: safeStrGet(HOROSCOPE_PREF_KEY, ''),
+        shengxiao: safeStrGet(SHENGXIAO_PREF_KEY, ''),
+        ziweiProfile: safeJsonGet(ZIWEI_PROFILE_KEY, null),
+        baziPref: safeJsonGet(BAZI_PREF_KEY, null),
+        stickOverride: safeStrGet(STICK_OVERRIDE_KEY, ''),
         recPrefs
+      },
+      tarot: {
+        state: safeJsonGet(TAROT_STATE_KEY, null),
+        history: safeJsonGet(TAROT_HISTORY_KEY, null),
+        diary: safeJsonGet(TAROT_DIARY_KEY, null),
+        checkin: safeJsonGet(TAROT_CHECKIN_KEY, null)
       }
     };
   }
@@ -5289,19 +5309,29 @@
     try {
       const parsed = JSON.parse(rawText || '');
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式无效');
-      const isFull = parsed.backupType === 'personal-calendar-full-v1'
+      const isFull = parsed.backupType === 'personal-calendar-full-v2'
+        || parsed.backupType === 'personal-calendar-full-v1'
         || (parsed.notes && typeof parsed.notes === 'object')
         || Array.isArray(parsed.countdowns)
-        || (parsed.prefs && typeof parsed.prefs === 'object');
+        || (parsed.prefs && typeof parsed.prefs === 'object')
+        || (parsed.tarot && typeof parsed.tarot === 'object');
       const nc = countNotesEntries(isFull ? (parsed.notes || {}) : parsed);
       const cdCnt = (isFull && Array.isArray(parsed.countdowns)) ? parsed.countdowns.length : 0;
+      const lgCnt = (isFull && Array.isArray(parsed.ledger)) ? parsed.ledger.length : 0;
+      const pdCnt = (isFull && Array.isArray(parsed.period)) ? parsed.period.length : 0;
       const prefCnt = (isFull && parsed.prefs && typeof parsed.prefs === 'object') ? Object.keys(parsed.prefs).length : 0;
+      const hasTarot = !!(isFull && parsed.tarot && typeof parsed.tarot === 'object' && Object.values(parsed.tarot).some(v => v !== null && v !== undefined));
       pendingImportParsed = parsed;
-      $('notesBackupTitle').textContent = '确认导入备份文件';
-      $('notesBackupDesc').textContent = '确认后将自动合并去重并恢复（导入前会自动保存本机快照）。';
+      $('notesBackupTitle').textContent = '确认导入全量备份';
+      $('notesBackupDesc').textContent = '确认后将自动合并去重并恢复设置与玩法记忆（导入前会自动保存本机快照）。';
       $('backupPreviewBox').style.display = 'block';
       $('backupPreviewBox').className = 'backup-preview-box ok';
-      $('backupPreviewBox').textContent = `检测到 ${nc.days} 天共 ${nc.items} 条记事、${cdCnt} 项倒计时${prefCnt ? ` 及 ${prefCnt} 项偏好设置` : ''}。`;
+      const parts = [`${nc.days} 天 ${nc.items} 条记事`, `${cdCnt} 项倒计时`];
+      if (lgCnt) parts.push(`${lgCnt} 笔账目`);
+      if (pdCnt) parts.push(`${pdCnt} 条经期`);
+      if (prefCnt) parts.push(`${prefCnt} 项偏好设置`);
+      if (hasTarot) parts.push('塔罗记忆');
+      $('backupPreviewBox').textContent = `检测到：${parts.join(' · ')}。`;
       $('notesBackupModal').classList.add('open');
     } catch (_) {
       pendingImportParsed = null;
@@ -5365,10 +5395,12 @@
     if (!parsed) { closeBackupModal(); return; }
     try {
       saveAutoSnapshot('导入前自动备份');
-      const isFull = parsed.backupType === 'personal-calendar-full-v1'
+      const isFull = parsed.backupType === 'personal-calendar-full-v2'
+        || parsed.backupType === 'personal-calendar-full-v1'
         || (parsed.notes && typeof parsed.notes === 'object')
         || Array.isArray(parsed.countdowns)
-        || (parsed.prefs && typeof parsed.prefs === 'object');
+        || (parsed.prefs && typeof parsed.prefs === 'object')
+        || (parsed.tarot && typeof parsed.tarot === 'object');
 
       const noteSource = isFull ? (parsed.notes || {}) : parsed;
       let addedNotes = 0;
@@ -5495,6 +5527,53 @@
         }
         if (p.ziweiProfile && typeof p.ziweiProfile === 'object') {
           localStorage.setItem(ZIWEI_PROFILE_KEY, JSON.stringify(p.ziweiProfile));
+          restoredPrefs = true;
+        }
+        if (typeof p.accent === 'string' && p.accent) {
+          localStorage.setItem(ACCENT_KEY, p.accent);
+          restoredPrefs = true;
+        }
+        if (typeof p.fontScale === 'string' && p.fontScale) {
+          localStorage.setItem(FONT_SCALE_KEY, p.fontScale);
+          restoredPrefs = true;
+        }
+        if (typeof p.lang === 'string' && p.lang) {
+          localStorage.setItem(LANG_KEY, p.lang);
+          restoredPrefs = true;
+        }
+        if (typeof p.widgetOpacity === 'string' && p.widgetOpacity) {
+          localStorage.setItem(WIDGET_OPACITY_KEY, p.widgetOpacity);
+          restoredPrefs = true;
+        }
+        if (typeof p.holidayUrl === 'string' && p.holidayUrl) {
+          localStorage.setItem(HOLIDAY_URL_KEY, p.holidayUrl);
+          restoredPrefs = true;
+        }
+        if (p.baziPref !== undefined && p.baziPref !== null) {
+          localStorage.setItem(BAZI_PREF_KEY, typeof p.baziPref === 'string' ? p.baziPref : JSON.stringify(p.baziPref));
+          restoredPrefs = true;
+        }
+        if (typeof p.stickOverride === 'string' && p.stickOverride) {
+          localStorage.setItem(STICK_OVERRIDE_KEY, p.stickOverride);
+          restoredPrefs = true;
+        }
+      }
+      if (isFull && parsed.tarot && typeof parsed.tarot === 'object') {
+        const t = parsed.tarot;
+        if (t.state !== undefined && t.state !== null) {
+          localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(t.state));
+          restoredPrefs = true;
+        }
+        if (t.history !== undefined && t.history !== null) {
+          localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(t.history));
+          restoredPrefs = true;
+        }
+        if (t.diary !== undefined && t.diary !== null) {
+          localStorage.setItem(TAROT_DIARY_KEY, JSON.stringify(t.diary));
+          restoredPrefs = true;
+        }
+        if (t.checkin !== undefined && t.checkin !== null) {
+          localStorage.setItem(TAROT_CHECKIN_KEY, JSON.stringify(t.checkin));
           restoredPrefs = true;
         }
       }
@@ -5803,7 +5882,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.22';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.23';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -6581,9 +6660,14 @@
   if ($('noteInput')) $('noteInput').addEventListener('keydown', e => { if (e.key === 'Enter') addNote(); });
   if ($('goRecNotesBtn')) {
     $('goRecNotesBtn').addEventListener('click', () => {
-      if ($('recNoteDateInput')) $('recNoteDateInput').value = fmtKey(selectedDate);
+      const k = fmtKey(selectedDate);
+      if ($('recNoteDateInput')) $('recNoteDateInput').value = k;
+      const hasNotes = Array.isArray(notes[k]) && notes[k].length > 0;
+      const hasLedger = recPrefs.ledgerEnabled && ledgerEntries.some(e => e && e.date === k);
+      const hasPeriod = recPrefs.periodEnabled && !!getPeriodDayStatus(k);
+      const targetPane = hasNotes ? 'notes' : (hasLedger ? 'ledger' : (hasPeriod ? 'period' : 'notes'));
       switchTab('records');
-      if (typeof switchRecPane === 'function') switchRecPane('notes');
+      if (typeof switchRecPane === 'function') switchRecPane(targetPane);
     });
   }
 
