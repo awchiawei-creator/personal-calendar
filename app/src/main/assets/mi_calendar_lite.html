@@ -2019,7 +2019,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.15</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.16</span>
   </div>
 
   <div class="settings-group">
@@ -2114,6 +2114,7 @@
       <button type="button" class="fortune-btn primary" id="exportNotesBtn">导出备份文件</button>
       <button type="button" class="fortune-btn" id="importNotesBtn">导入备份文件</button>
     </div>
+    <div class="setting-desc" id="lastBackupTimeText" style="margin-top:6px;">上次备份：尚未导出</div>
     <input type="file" id="importBackupFileInput" accept=".json,application/json" style="display:none;">
     <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <div style="min-width:0;flex:1;padding-right:8px;">
@@ -2144,6 +2145,13 @@
       <button type="button" class="fortune-btn" id="checkUpdateBtn">检查更新</button>
     </div>
     <button type="button" class="fortune-btn primary" id="installUpdateBtn" style="display:none;width:100%;margin-top:8px;">下载并安装新版本</button>
+    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <div style="min-width:0;flex:1;padding-right:8px;">
+        <div class="setting-label">分享下载页</div>
+        <div class="setting-desc">一键复制最新版 Releases 链接，方便分享给朋友。</div>
+      </div>
+      <button type="button" class="fortune-btn" id="copyReleaseUrlBtn">复制链接</button>
+    </div>
     <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <div style="min-width:0;flex:1;padding-right:8px;">
         <div class="setting-label">本版更新日志</div>
@@ -4026,7 +4034,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.15';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.16';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4129,6 +4137,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      markLastBackupNow();
       showToast('已开始下载备份文件');
     } catch (_) {
       showToast('导出备份文件失败');
@@ -4159,8 +4168,29 @@
     }
   }
 
+  const LAST_BACKUP_KEY = 'pc_last_backup_time_v1';
+  function renderLastBackupTime() {
+    const el = $('lastBackupTimeText');
+    if (!el) return;
+    try {
+      const ts = localStorage.getItem(LAST_BACKUP_KEY);
+      el.textContent = ts ? `上次备份：${ts}` : '上次备份：尚未导出';
+    } catch (_) {}
+  }
+  function markLastBackupNow() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    try { localStorage.setItem(LAST_BACKUP_KEY, stamp); } catch (_) {}
+    renderLastBackupTime();
+  }
+  renderLastBackupTime();
+
   window.__onBackupExported = function(ok) {
-    if (ok) showToast('备份文件已保存');
+    if (ok) {
+      markLastBackupNow();
+      showToast('备份文件已保存');
+    }
   };
   window.__onBackupFileLoaded = function(rawText) {
     handleLoadedBackupText(rawText);
@@ -4577,7 +4607,8 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    ctx.fillText('仅作娱乐参考 · 个人万年历 v13.11', 96, H - 84);
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.16';
+    ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
   }
@@ -5850,6 +5881,37 @@
       showToast('当前为预览环境，请在 Android 应用内查看本版更新');
     });
   }
+  if ($('copyReleaseUrlBtn')) {
+    $('copyReleaseUrlBtn').addEventListener('click', () => {
+      const url = 'https://github.com/awchiawei-creator/wannianli-almanac/releases/latest';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('已复制下载页链接');
+        }).catch(() => {
+          fallbackCopyText(url);
+        });
+      } else {
+        fallbackCopyText(url);
+      }
+    });
+  }
+  function fallbackCopyText(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('已复制下载页链接');
+    } catch (_) {
+      showToast('复制失败，请手动复制');
+    }
+  }
+
   if ($('checkUpdateBtn')) {
     $('checkUpdateBtn').addEventListener('click', () => {
       const statusEl = $('updateStatusText');

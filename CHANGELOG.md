@@ -2,6 +2,31 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.16（VERSION_CODE=32）
+### 体验优化与 2027 假期核对
+- **APK 正式包改名**：`.github/workflows/release-apk.yml` 输出文件名调整为 `personal-wannianli-almanac-${TAG_NAME}.apk`。
+- **动态版本号与旧标识清理**：
+  - 分享卡片底部由写死 `v13.11` 改为动态读取当前应用版本号。
+  - `UpdateManager.java` 中的 User-Agent 统一清理旧名称 `PersonalCalendar-Android/13.9`，改为 `WannianliAlmanac-Android/13.16`。
+- **2027 年马中假期核对**：
+  - 确认 2027 年中国法定节假日与调休安排已与国务院办公厅通知一致。
+  - 确认 2027 年马来西亚柔佛假期，移除 `2027-10-28` 屠妖节的 `(预估)` 标注，并更新 `holidays.json` 日期为 `2026-12-30`。
+- **设置页实用小优化**：
+  - 「导出/导入备份文件」下方新增一行轻量级「上次备份时间」记录（仅导出成功时更新，无多余弹窗）。
+  - 「软件更新」分组新增「分享下载页」按钮，支持一键复制 GitHub Releases 最新版链接。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `holidays.json`
+4. `.github/workflows/release-apk.yml`
+5. `app/src/main/assets/whats_new.txt`
+6. `app/src/main/assets/mi_calendar_lite.html`
+7. `app/src/main/java/com/personal/calendar/HolidayStore.java`
+8. `app/src/main/java/com/personalcalendar/update/UpdateManager.java`
+
+---
+
 ## v13.15（VERSION_CODE=31）
 ### 优化与开源准备
 - **精简「关于」页面文案**：

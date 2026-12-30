@@ -77,7 +77,7 @@ public class UpdateManager {
         io.execute(() -> {
             HttpURLConnection conn = null;
             try {
-                String ua = "PersonalCalendar-Android/" + (currentVersionName != null ? currentVersionName : "13.0");
+                String ua = "WannianliAlmanac-Android/" + (currentVersionName != null ? currentVersionName : "13.16");
                 conn = openGet(LATEST_RELEASE_API, ua, 12000, 12000);
                 int code = conn.getResponseCode();
                 String body = readAll(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
@@ -185,7 +185,7 @@ public class UpdateManager {
     }
 
     private static String fetchText(String urlStr) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.9", 12000, 12000);
+        HttpURLConnection conn = openGet(urlStr, "WannianliAlmanac-Android/13.16", 12000, 12000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
@@ -206,7 +206,7 @@ public class UpdateManager {
     }
 
     private static void downloadToFile(String urlStr, File out) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "PersonalCalendar-Android/13.9", 15000, 35000);
+        HttpURLConnection conn = openGet(urlStr, "WannianliAlmanac-Android/13.16", 15000, 35000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
