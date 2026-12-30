@@ -459,7 +459,7 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_month_calendar);
 
         boolean isDark = isDarkTheme(context);
-        String regionMode = HolidayStore.getRegionMode(context);
+        String regionMode = "my";
         int weekStart = HolidayStore.getWeekStart(context);
 
         int bgRes = HolidayStore.resolveWidgetBgRes(context, isDark);
@@ -575,6 +575,10 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
                 views.setInt(CELL_IDS[i], "setBackgroundResource", todayBgRes);
                 views.setTextColor(NUM_IDS[i], colorTodayText);
                 views.setTextColor(SUB_IDS[i], colorTodaySub);
+            } else if (myHol != null && isCurrentMonth) {
+                views.setInt(CELL_IDS[i], "setBackgroundResource", R.drawable.widget_horse_cell_holiday);
+                views.setTextColor(NUM_IDS[i], Color.parseColor("#DC2626"));
+                views.setTextColor(SUB_IDS[i], Color.parseColor("#B91C1C"));
             } else {
                 views.setInt(CELL_IDS[i], "setBackgroundResource", 0);
                 if (!isCurrentMonth) {

@@ -751,43 +751,73 @@
 
   /* v12.3: 跑马日历假期高亮 & 连假拼假提示 & 倒计时 */
   .cell.holiday-my {
-    background: rgba(239, 68, 68, 0.09);
+    background: #fef08a;
   }
   .cell.holiday-my .num {
     color: #dc2626;
-  }
-  .cell.holiday-rest:not(.holiday-my) {
-    background: rgba(16, 185, 129, 0.09);
-  }
-  .cell.holiday-rest:not(.holiday-my) .num {
-    color: #059669;
+    font-weight: 700;
   }
   :root[data-theme="dark"] .cell.holiday-my {
-    background: rgba(248, 113, 113, 0.16);
+    background: rgba(250, 204, 21, 0.28);
   }
   :root[data-theme="dark"] .cell.holiday-my .num {
-    color: #f87171;
-  }
-  :root[data-theme="dark"] .cell.holiday-rest:not(.holiday-my) {
-    background: rgba(52, 211, 153, 0.15);
-  }
-  :root[data-theme="dark"] .cell.holiday-rest:not(.holiday-my) .num {
-    color: #34d399;
+    color: #fca5a5;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .cell.holiday-my {
-      background: rgba(248, 113, 113, 0.16);
+      background: rgba(250, 204, 21, 0.28);
     }
     :root:not([data-theme="light"]) .cell.holiday-my .num {
-      color: #f87171;
-    }
-    :root:not([data-theme="light"]) .cell.holiday-rest:not(.holiday-my) {
-      background: rgba(52, 211, 153, 0.15);
-    }
-    :root:not([data-theme="light"]) .cell.holiday-rest:not(.holiday-my) .num {
-      color: #34d399;
+      color: #fca5a5;
     }
   }
+  /* v13.31: School holiday accent & holiday popup */
+  .badge.school {
+    background: #cffafe;
+    color: #0e7490;
+  }
+  .cell.school-holiday:not(.holiday-my) {
+    background: rgba(6, 182, 212, 0.11);
+  }
+  :root[data-theme="dark"] .cell.school-holiday:not(.holiday-my) {
+    background: rgba(34, 211, 238, 0.15);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .cell.school-holiday:not(.holiday-my) {
+      background: rgba(34, 211, 238, 0.15);
+    }
+  }
+  body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) {
+    background: #ecfeff;
+  }
+  .hol-popup-item {
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .hol-popup-item.pub {
+    background: #fef9c3;
+    border-color: #facc15;
+    color: #713f12;
+  }
+  .hol-popup-item.sch {
+    background: #ecfeff;
+    border-color: #67e8f9;
+    color: #155e75;
+  }
+  .hol-popup-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .hol-popup-tag.pub { background: #dc2626; color: #fff; }
+  .hol-popup-tag.sch { background: #0891b2; color: #fff; }
+  .hol-popup-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+  .hol-popup-desc { font-size: 12.5px; line-height: 1.5; opacity: 0.9; }
+
   .cell.today.holiday-my,
   .cell.today.holiday-rest {
     box-shadow: inset 0 0 0 1.5px var(--primary);
@@ -2184,7 +2214,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.30</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.31</span>
   </div>
 
   <div class="settings-group">
@@ -2229,11 +2259,13 @@
     </div>
     <div class="settings-divider"></div>
     <div class="setting-row">
-      <span class="setting-label">假期地区</span>
-      <div class="seg-group" id="regionSeg">
-        <button type="button" class="seg-btn" data-region-val="both">马+中</button>
-        <button type="button" class="seg-btn" data-region-val="my">马来西亚</button>
-        <button type="button" class="seg-btn" data-region-val="cn">中国</button>
+      <div>
+        <div class="setting-label">学校假期</div>
+        <div class="setting-desc">依据所选州属自动匹配 KPM A/B 组。</div>
+      </div>
+      <div class="seg-group" id="schoolHolidaySeg">
+        <button type="button" class="seg-btn" data-sch-val="1">显示</button>
+        <button type="button" class="seg-btn" data-sch-val="0">隐藏</button>
       </div>
     </div>
     <div class="settings-divider"></div>
@@ -2644,6 +2676,22 @@
 <div class="toast" id="toast"></div>
 
 <!-- 年月选择弹窗 -->
+
+<div class="modal-backdrop" id="holidayPopupModal">
+  <div class="modal" style="max-width:340px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+      <div style="font-size:17px;font-weight:800;" id="holPopupTitle"></div>
+      <button type="button" class="sheet-icon-btn" id="closeHolPopup" aria-label="Close">×</button>
+    </div>
+    <div style="font-size:12px;color:var(--sub);margin-bottom:12px;" id="holPopupSub"></div>
+    <div id="holPopupBody" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="holPopupAlmanacBtn">查看详细黄历</button>
+      <button type="button" class="btn-primary" id="holPopupOkBtn">知道了</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="pickerModal">
   <div class="modal">
     <h3>跳转年月</h3>
@@ -3207,9 +3255,125 @@
     });
   }
 
-  let savedRegion = localStorage.getItem(REGION_KEY);
-  if (!savedRegion && bridge && bridge.getRegionMode) savedRegion = bridge.getRegionMode();
-  let region = (savedRegion === 'my' || savedRegion === 'cn' || savedRegion === 'both') ? savedRegion : 'both';
+  let region = 'my';
+  try { localStorage.setItem(REGION_KEY, 'my'); } catch (_) {}
+  // v13.31: Malaysia KPM School Holidays (Group A: KDH, KTN, TRG; Group B: all other states)
+  const SCHOOL_HOLIDAYS_KEY = 'mi_cal_v1331_school_hol';
+  let showSchoolHolidays = localStorage.getItem(SCHOOL_HOLIDAYS_KEY) !== '0';
+  const SCHOOL_GROUP_A_STATES = new Set(['KDH', 'KTN', 'TRG']);
+  const SCHOOL_HOL_A = {};
+  const SCHOOL_HOL_B = {};
+  const SCHOOL_HOL_STATE_EXTRA = {}; // key -> { stateCode: label }
+
+  function addSchoolRange(target, startStr, endStr, label) {
+    const s = new Date(startStr + 'T00:00:00');
+    const e = new Date(endStr + 'T00:00:00');
+    for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+      const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      target[k] = label;
+    }
+  }
+  function addSchoolStateDay(dateStr, states, label) {
+    if (!SCHOOL_HOL_STATE_EXTRA[dateStr]) SCHOOL_HOL_STATE_EXTRA[dateStr] = {};
+    states.forEach(st => { SCHOOL_HOL_STATE_EXTRA[dateStr][st] = label; });
+  }
+
+  // 2026 KPM Term Breaks
+  addSchoolRange(SCHOOL_HOL_A, '2026-01-01', '2026-01-10', '2025年终假期');
+  addSchoolRange(SCHOOL_HOL_B, '2026-01-01', '2026-01-11', '2025年终假期');
+  addSchoolRange(SCHOOL_HOL_A, '2026-03-20', '2026-03-28', '第一学期假期');
+  addSchoolRange(SCHOOL_HOL_B, '2026-03-21', '2026-03-29', '第一学期假期');
+  addSchoolRange(SCHOOL_HOL_A, '2026-05-22', '2026-06-06', '年中假期');
+  addSchoolRange(SCHOOL_HOL_B, '2026-05-23', '2026-06-07', '年中假期');
+  addSchoolRange(SCHOOL_HOL_A, '2026-08-28', '2026-09-05', '第二学期假期');
+  addSchoolRange(SCHOOL_HOL_B, '2026-08-29', '2026-09-06', '第二学期假期');
+  addSchoolRange(SCHOOL_HOL_A, '2026-12-04', '2026-12-31', '年终假期');
+  addSchoolRange(SCHOOL_HOL_B, '2026-12-05', '2026-12-31', '年终假期');
+  // 2026 KPM Extra Festive Days
+  ['2026-02-15', '2026-02-16', '2026-02-19'].forEach(d => { SCHOOL_HOL_A[d] = '农历新年额外假'; });
+  ['2026-02-16', '2026-02-19', '2026-02-20'].forEach(d => { SCHOOL_HOL_B[d] = '农历新年额外假'; });
+  ['2026-03-18', '2026-03-19'].forEach(d => { SCHOOL_HOL_A[d] = '开斋节额外假'; });
+  ['2026-03-18', '2026-03-19', '2026-03-20'].forEach(d => { SCHOOL_HOL_B[d] = '开斋节额外假'; });
+  SCHOOL_HOL_A['2026-11-09'] = '屠妖节额外假';
+  SCHOOL_HOL_B['2026-11-10'] = '屠妖节额外假';
+  addSchoolStateDay('2026-11-09', ['SWK'], '屠妖节额外假');
+
+  // 2027 KPM Term Breaks
+  addSchoolRange(SCHOOL_HOL_A, '2027-01-01', '2027-01-03', '2026年终假期');
+  addSchoolRange(SCHOOL_HOL_B, '2027-01-01', '2027-01-03', '2026年终假期');
+  addSchoolRange(SCHOOL_HOL_A, '2027-03-05', '2027-03-13', '第一学期假期');
+  addSchoolRange(SCHOOL_HOL_B, '2027-03-06', '2027-03-14', '第一学期假期');
+  addSchoolRange(SCHOOL_HOL_A, '2027-05-21', '2027-06-05', '年中假期');
+  addSchoolRange(SCHOOL_HOL_B, '2027-05-22', '2027-06-06', '年中假期');
+  addSchoolRange(SCHOOL_HOL_A, '2027-08-27', '2027-09-04', '第二学期假期');
+  addSchoolRange(SCHOOL_HOL_B, '2027-08-28', '2027-09-05', '第二学期假期');
+  addSchoolRange(SCHOOL_HOL_A, '2027-12-03', '2027-12-31', '年终假期');
+  addSchoolRange(SCHOOL_HOL_B, '2027-12-04', '2027-12-31', '年终假期');
+  // 2027 KPM Extra Festive Days
+  ['2027-02-09', '2027-02-10', '2027-02-11'].forEach(d => { SCHOOL_HOL_A[d] = '农历新年额外假'; });
+  addSchoolStateDay('2027-02-08', ['KTN', 'TRG'], '农历新年额外假');
+  ['2027-02-05', '2027-02-09', '2027-02-10', '2027-02-11', '2027-02-12'].forEach(d => { SCHOOL_HOL_B[d] = '农历新年额外假'; });
+  SCHOOL_HOL_A['2027-03-14'] = '开斋节额外假';
+  ['2027-05-16', '2027-05-19'].forEach(d => { SCHOOL_HOL_A[d] = '哈芝节额外假'; });
+  addSchoolStateDay('2027-05-18', ['KDH'], '哈芝节额外假');
+  ['2027-05-18', '2027-05-19'].forEach(d => { SCHOOL_HOL_B[d] = '哈芝节额外假'; });
+  SCHOOL_HOL_B['2027-05-21'] = '卫塞节额外假';
+  SCHOOL_HOL_A['2027-10-27'] = '屠妖节额外假';
+  ['2027-10-27', '2027-10-29'].forEach(d => { SCHOOL_HOL_B[d] = '屠妖节额外假'; });
+  addSchoolStateDay('2027-10-28', ['SWK'], '屠妖节额外假');
+
+  function getSchoolHoliday(dateKey) {
+    if (!showSchoolHolidays) return null;
+    const st = (typeof myState === 'string' && myState) ? myState : 'ALL';
+    if (SCHOOL_HOL_STATE_EXTRA[dateKey] && SCHOOL_HOL_STATE_EXTRA[dateKey][st]) {
+      return SCHOOL_HOL_STATE_EXTRA[dateKey][st];
+    }
+    const isGroupA = SCHOOL_GROUP_A_STATES.has(st);
+    const label = isGroupA ? SCHOOL_HOL_A[dateKey] : SCHOOL_HOL_B[dateKey];
+    if (!label) return null;
+    if (st === 'SWK' && dateKey === '2026-11-10') return null;
+    if (st === 'SWK' && (dateKey === '2027-10-27' || dateKey === '2027-10-29')) return null;
+    return label;
+  }
+
+  function getSchoolGroupLabel() {
+    const st = (typeof myState === 'string' && myState) ? myState : 'ALL';
+    return SCHOOL_GROUP_A_STATES.has(st) ? 'A组' : 'B组';
+  }
+
+  function openHolidayPopup(dateObj, myH, schH) {
+    const modal = $('holidayPopupModal');
+    const titleEl = $('holPopupTitle');
+    const subEl = $('holPopupSub');
+    const bodyEl = $('holPopupBody');
+    if (!modal || !bodyEl) return;
+    const info = getLunarInfo(dateObj);
+    titleEl.textContent = `${dateObj.getFullYear()}年${dateObj.getMonth() + 1}月${dateObj.getDate()}日 周${WEEK_NAMES[dateObj.getDay()]}`;
+    subEl.textContent = `农历${info.monthText}${info.dayText}` + (info.solarTerm ? ` · ${info.solarTerm}` : '') + (info.festival ? ` · ${info.festival}` : '');
+    const blocks = [];
+    if (myH) {
+      const desc = getHolidayDescription('my', myH);
+      blocks.push(
+        `<div class="hol-popup-item pub">` +
+        `<div class="hol-popup-tag pub">马来西亚公共假期</div>` +
+        `<div class="hol-popup-name">${escapeHtml(myH)}</div>` +
+        (desc ? `<div class="hol-popup-desc">${escapeHtml(desc)}</div>` : '') +
+        `</div>`
+      );
+    }
+    if (schH) {
+      blocks.push(
+        `<div class="hol-popup-item sch">` +
+        `<div class="hol-popup-tag sch">学校假期（${getSchoolGroupLabel()}）</div>` +
+        `<div class="hol-popup-name">${escapeHtml(schH)}</div>` +
+        `<div class="hol-popup-desc">依据马来西亚教育部（KPM）学年日历。私立及国际学校请以校方通告为准。</div>` +
+        `</div>`
+      );
+    }
+    bodyEl.innerHTML = blocks.join('');
+    modal.classList.add('show');
+  }
+
 
   let savedTheme = localStorage.getItem(THEME_KEY);
   if (!savedTheme && bridge && bridge.getThemeMode) savedTheme = bridge.getThemeMode();
@@ -3469,17 +3633,17 @@
           }
           const key = fmtKey(d);
           const info = getLunarInfo(d);
-          const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
-          const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
+          const myH = MY_HOLIDAYS[key] || null;
+          const schH = getSchoolHoliday(key);
           const isToday = key === fmtKey(today);
           const isSelected = key === fmtKey(selectedDate);
           const hasNote = Array.isArray(notes[key]) && notes[key].length > 0;
 
           let badgeHtml = '';
-          if (myH && (region === 'my' || !cnH)) {
+          if (myH) {
             badgeHtml = `<span class="badge my">假</span>`;
-          } else if (cnH) {
-            badgeHtml = `<span class="badge ${cnH.type}">${cnH.type === 'rest' ? '休' : '班'}</span>`;
+          } else if (schH) {
+            badgeHtml = `<span class="badge school">校</span>`;
           }
 
           const cell = document.createElement('div');
@@ -3491,7 +3655,7 @@
             (info.isSolarTerm ? ' solar-term' : '') +
             (info.isFestival ? ' festival' : '') +
             (myH ? ' holiday-my' : '') +
-            (cnH && cnH.type === 'rest' ? ' holiday-rest' : '');
+            (schH ? ' school-holiday' : '');
 
           cell.innerHTML =
             badgeHtml +
@@ -3508,6 +3672,7 @@
           cell.addEventListener('click', () => {
             selectedDate = d;
             renderAll();
+            if (myH || schH) openHolidayPopup(d, myH, schH);
           });
           grid.appendChild(cell);
         }
@@ -3524,8 +3689,8 @@
       const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
       const key = fmtKey(d);
       const info = getLunarInfo(d);
-      const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
-      const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
+      const myH = MY_HOLIDAYS[key] || null;
+      const schH = getSchoolHoliday(key);
       const isOther = d.getMonth() !== viewMonth;
       const isToday = key === fmtKey(today);
       const isSelected = key === fmtKey(selectedDate);
@@ -3533,17 +3698,17 @@
       const hasNote = Array.isArray(notes[key]) && notes[key].length > 0;
 
       let badgeHtml = '';
-      if (myH && (region === 'my' || !cnH)) {
+      if (myH) {
         badgeHtml = `<span class="badge my">假</span>`;
-      } else if (cnH) {
-        badgeHtml = `<span class="badge ${cnH.type}">${cnH.type === 'rest' ? '休' : '班'}</span>`;
+      } else if (schH) {
+        badgeHtml = `<span class="badge school">校</span>`;
       }
 
       const cell = document.createElement('div');
       cell.className = 'cell' +
         (isOther ? ' other' : '') + (isToday ? ' today' : '') + (isSelected ? ' selected' : '') +
         (isWeekend ? ' weekend' : '') + (info.isSolarTerm ? ' solar-term' : '') + (info.isFestival ? ' festival' : '') +
-        (myH ? ' holiday-my' : '') + (cnH && cnH.type === 'rest' ? ' holiday-rest' : '');
+        (myH ? ' holiday-my' : '') + (schH ? ' school-holiday' : '');
 
       cell.innerHTML =
         badgeHtml +
@@ -3565,6 +3730,7 @@
           ensureYearSynced(viewYear);
         }
         renderAll();
+        if (myH || schH) openHolidayPopup(d, myH, schH);
       });
       grid.appendChild(cell);
     }
@@ -3621,8 +3787,9 @@
     const key = fmtKey(selectedDate);
     const info = getLunarInfo(selectedDate);
     const almanac = getAlmanac(selectedDate);
-    const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
-    const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
+    const cnH = null;
+    const myH = MY_HOLIDAYS[key] || null;
+    const schH = getSchoolHoliday(key);
     const selMid = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
     const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     const diff = Math.round((selMid - todMid) / 86400000);
@@ -3646,12 +3813,11 @@
         `</div>`
       );
     }
-    if (cnH) {
-      const desc = getHolidayDescription('cn', cnH.label);
+    if (schH) {
       holItems.push(
         `<div class="holiday-info-item">` +
-        `<div class="holiday-info-top"><span class="tag ${cnH.type}">${escapeHtml(cnH.label)}</span></div>` +
-        (desc ? `<div class="holiday-info-desc">${escapeHtml(desc)}</div>` : '') +
+        `<div class="holiday-info-top"><span class="tag" style="background:#cffafe;color:#0e7490;">校·${escapeHtml(schH)}（${getSchoolGroupLabel()}）</span></div>` +
+        `<div class="holiday-info-desc">依据马来西亚教育部（KPM）学年日历。</div>` +
         `</div>`
       );
     }
@@ -3740,8 +3906,8 @@
     const info = getLunarInfo(dateObj);
     const al = getAlmanac(dateObj);
     const myH = MY_HOLIDAYS[key];
-    const cnH = CN_HOLIDAYS[key];
-    const extras = Array.from(new Set([info.solarTerm, info.festival, myH, cnH ? cnH.label : ''].filter(Boolean))).join(' · ');
+    const schH = getSchoolHoliday(key);
+    const extras = Array.from(new Set([info.solarTerm, info.festival, myH, schH || ''].filter(Boolean))).join(' · ');
 
     let termLine = '';
     if (al.termCtx.prev && al.termCtx.prev.diff === 0) {
@@ -4801,7 +4967,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.30';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.31';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4820,13 +4986,28 @@
       applyTheme();
     });
   });
-  document.querySelectorAll('#regionSeg .seg-btn').forEach(btn => {
+  function syncSchoolHolUI() {
+    document.querySelectorAll('#schoolHolidaySeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', (b.dataset.schVal === '1') === !!showSchoolHolidays);
+    });
+  }
+  syncSchoolHolUI();
+  document.querySelectorAll('#schoolHolidaySeg .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      region = btn.dataset.regionVal;
-      localStorage.setItem(REGION_KEY, region);
-      try { if (bridge && bridge.saveRegionMode) bridge.saveRegionMode(region); } catch (_) {}
+      showSchoolHolidays = btn.dataset.schVal === '1';
+      try { localStorage.setItem(SCHOOL_HOLIDAYS_KEY, showSchoolHolidays ? '1' : '0'); } catch (_) {}
+      syncSchoolHolUI();
       renderAll();
     });
+  });
+  if ($('closeHolPopup')) $('closeHolPopup').addEventListener('click', () => $('holidayPopupModal').classList.remove('show'));
+  if ($('holPopupOkBtn')) $('holPopupOkBtn').addEventListener('click', () => $('holidayPopupModal').classList.remove('show'));
+  if ($('holPopupAlmanacBtn')) $('holPopupAlmanacBtn').addEventListener('click', () => {
+    $('holidayPopupModal').classList.remove('show');
+    if (typeof openAlmanacModal === 'function') openAlmanacModal();
+  });
+  if ($('holidayPopupModal')) $('holidayPopupModal').addEventListener('click', (e) => {
+    if (e.target === $('holidayPopupModal')) $('holidayPopupModal').classList.remove('show');
   });
   document.querySelectorAll('#horseModeSeg .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -5871,8 +6052,8 @@
           if (typeof syncRecModuleUI === 'function') syncRecModuleUI();
           restoredPrefs = true;
         }
-        if (p.region === 'both' || p.region === 'my' || p.region === 'cn') {
-          region = p.region;
+        if (p.region) {
+          region = 'my';
           localStorage.setItem(REGION_KEY, region);
           if (bridge && bridge.saveRegionMode) { try { bridge.saveRegionMode(region); } catch (_) {} }
           restoredPrefs = true;
@@ -6254,7 +6435,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.30';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.31';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -7318,11 +7499,9 @@
 
   function isOffDay(d) {
     const key = fmtKey(d);
-    const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
-    const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
+    const myH = MY_HOLIDAYS[key] || null;
     const isWknd = d.getDay() === 0 || d.getDay() === 6;
     if (myH) return true;
-    if (cnH) return cnH.type === 'rest';
     return isWknd;
   }
 

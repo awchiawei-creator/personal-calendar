@@ -360,19 +360,15 @@ public class HolidayStore {
     }
 
     public static String getRegionMode(Context context) {
-        String region = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getString(KEY_REGION_MODE, "both");
-        if ("both".equals(region) || "my".equals(region) || "cn".equals(region)) {
-            return region;
-        }
+        return "my";
+    }
         return "both";
     }
 
     public static void setRegionMode(Context context, String region) {
-        String safe = ("my".equals(region) || "cn".equals(region)) ? region : "both";
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
-                .putString(KEY_REGION_MODE, safe)
+                .putString(KEY_REGION_MODE, "my")
                 .apply();
     }
 

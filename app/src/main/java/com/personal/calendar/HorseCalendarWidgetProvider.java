@@ -328,7 +328,7 @@ public class HorseCalendarWidgetProvider extends AppWidgetProvider {
 
     private static void updateWidget(Context context, AppWidgetManager manager, int widgetId) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_horse_calendar);
-        String regionMode = HolidayStore.getRegionMode(context);
+        String regionMode = "my";
         int weekStart = HolidayStore.getWeekStart(context);
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
