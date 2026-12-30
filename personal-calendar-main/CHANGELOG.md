@@ -1,0 +1,316 @@
+# PersonalCalendar 更新日志
+
+> 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
+
+## v13.26（VERSION_CODE=42）
+### 修复星座与八字时辰下拉框 & 统一当天记录开支样式
+- **修复八字「出生时辰」下拉框无反应**：`initBaziForm()` 此前位于 `renderAll()` 函数作用域内部，切换子页时调用会抛出 `ReferenceError`；现已改为全局可调用并新增顶层 `populateBaziHourOptions()` 启动填充，确保 12 时辰立即可选（同时加固「速配」「周易」子页切换）。
+- **修复「星座」下拉框为空**：恢复在 v13.25 清理紫微流日时被误删的 `populateZodiacSelects()` 初始化调用。
+- **优化「当天记录」开支显示**：将支出 / 收入从上方小标签改为与记事统一的圆角列表项样式，点击直接跳转至「记录 → 记账」。
+
+---
+
+## v13.25（VERSION_CODE=41）
+### 假期资讯独立成卡 & 老黄历卡片极简瘦身
+- **独立「假期资讯」卡片**：在「当天记录」与「老黄历」之间新增独立卡片（统一 `12px` 间距），当天无假期自动隐藏；内置马来西亚（含柔佛州级假期）与中国常见法定节假日的离线简短解说，并收纳「还有 X 天」倒计时标签。
+- **老黄历卡片瘦身**：移除首页老黄历卡片底部的「紫微流日 / 流月速览」区块（完整命盘仍保留在「运势 → 紫微斗数」内），同时移除右上角不相关标签，只保留农历、公历与宜忌。
+
+---
+
+## v13.24（VERSION_CODE=40）
+### 修复全量备份导出 / 导入无反应
+- **核心修复**：将全量备份所引用的偏好与塔罗存储键名统一收口为顶层 `BACKUP_KEYS` 常量，修复 v13.23 中 `ACCENT_KEY` / `FONT_SCALE_KEY` 因位于 `renderAll()` 函数作用域内导致的 `ReferenceError`（此前点击「导出全量备份」会静默报错无反应）。
+- **异常兜底**：为 `exportBackupAsFile()` 补充 `try/catch` 错误提示，防止异常时静默无响应。
+
+---
+
+## v13.23（VERSION_CODE=39）
+### 当天记录整合、设置精简与全量备份升级
+- **「当天记录」卡片整合**：将原本位于老黄历详情卡右上角的当日收支（支出/收入）和经期状态（经期/预测经期）全部移入独立卡片，三项任一有数据时显示，点击标签或「去管理 ›」智能跳转到对应子标签。
+- **统一三段卡片间距**：日历 → 当天记录 → 老黄历之间的垂直间距统一为 `12px`，同步适配大屏/折叠屏双栏布局。
+- **精简设置页**：移除「默认星座」「默认生肖」两行设置，并删除设置页中重复的「已保存记事」列表与搜索框。
+- **全量备份与恢复（v2）**：在既有数据基础上补齐主题配色、字体大小、简繁语言、小组件透明度、自定义假期链接、塔罗牌记忆（最后一次抽牌状态、历史记录、塔罗日记、打卡记录）、八字生辰与求签记录；继续兼容旧版备份文件导入。
+
+---
+
+## v13.22（VERSION_CODE=38）
+### 日历页记事独立卡片排版
+- **独立「当天记事」卡片**：将记事区域从老黄历详情卡中移出，调整为 **日历 → 记事 → 黄历** 独立三段式排版，查看更直观。
+- **保留快捷跳转与自动隐藏**：当天无记事时自动隐藏不占空间；有记事时点击条目或「去管理 ›」直接跳转至 `记录 → 记事`。
+- **双栏布局适配**：更新大屏/折叠屏 `@media` 样式，将 `#dayNotesBox` 置于左栏月历下方。
+
+---
+
+## v13.21（VERSION_CODE=37）
+### 界面精简与记录功能统一迁移
+- **移除底部「黄历」Tab**：底栏改为更清爽的 4 列布局（日历 · 记录 · 运势 · 设置），黄历完整信息继续通过日历详情卡弹出查看；外部 `almanac` 深链自动跳转日历并弹出黄历详情。
+- **日历页只读化、更干净**：移除日历下方的「重要日期倒计时」卡片以及记事输入框/提醒下拉框；当天有记事时保留简洁的只读展示与「去管理 ›」快捷入口。
+- **「记录」页完整承接录入与管理**：
+  - `记录 → 记事` 新增日期选择、内容输入、本地提醒（当天 09:00）与单条删除功能。
+  - `记录 → 倒计时` 补全公历/农历切换与本地提醒（当天 / 提前 1 天 09:00）。
+
+---
+
+## v13.20（VERSION_CODE=36）
+### 新增记账、经期记录与全马假期选项
+- **轻量记账**：内置于「记录 → 记账」子标签，支持支出/收入切换、常用分类、默认 `RM`（可切 `¥ / $`）、月度收支结余与前 3 分类占比条，并在日历当日详情同步显示收支标签。
+- **经期记录**：内置于「记录 → 经期」子标签，支持一键开始/结束打卡、手动补录（流量/备注）、平均周期预测，以及主日历柔和粉点/虚线预测点标记（纯本地保存）。
+- **设置页开关**：新增「启用记账」「默认货币」「启用经期记录」「主日历显示经期标记」「平均周期 / 持续天数」，关闭模块后自动隐藏对应标签与日历标记。
+- **全马假期选项**：马来西亚州属下拉框新增 `全马 (全国+各州)`（`ALL`），自动请求不带州属筛选的 API 并合并同日多项假期。
+- **备份兼容**：`buildFullBackupPayload` 与导入逻辑新增 `ledger`、`period` 及模块设置字段，完全兼容旧版备份文件。
+
+---
+
+## v13.19（VERSION_CODE=35）
+### 紧急修复
+- **修复日历空白与黄历不显示（JS TDZ 报错）**：将 `HOLIDAY_STATE_KEY` 与 `holidayState` 的声明与读取移至设置页州属下拉框初始化之前，彻底消除 `ReferenceError`。
+- **修复底栏换行并收紧高度**：`.bottom-nav` 从 `repeat(4, 1fr)` 改为 `repeat(5, minmax(0, 1fr))`，调整为更紧凑的 5 Tab 单行布局（缩小图标至 `20px`、字号 `10.5px`、收紧上下间距）。
+- **倒计时行细节修复**：为 `.cd-check` 增加 `white-space: nowrap; flex-shrink: 0;`，防止「每年重复」折成两行。
+
+---
+
+## v13.18（VERSION_CODE=34）
+### 稳定性、独立记录页、倒计时小组件与大马州属切换
+- **底层稳定性**：
+  - `UpdateManager.java` 优化 APK 匹配逻辑，优先匹配当前版本对应的 `personal-wannianli-almanac-<tag>.apk`，避免 Release 残留旧包导致 SHA-256 校验失败。
+  - `.github/workflows/release-apk.yml` 上传前自动清理同 tag 下的旧 `.apk` 残留文件。
+- **新增「记录」独立页**：底栏升级为 5 Tab（日历 / 黄历 / 记录 / 运势 / 设置），集中管理倒计时、纪念日（已过 X 天）与日历记事汇总，支持搜索与一键跳转。
+- **新增 2×2 桌面小组件**：`CountdownWidgetProvider` 展示最近 3 条倒计时/纪念日，同步背景透明度与深浅色主题，支持应用内一键添加到桌面。
+- **支持切换马来西亚州属**：设置页新增 16 州/联邦直辖区选择（默认柔佛 `JHR`），切换后自动重新同步假期。
+- **细节打磨**：默认备份文件名统一为 `WannianliAlmanac-backup-YYYYMMDD.json`（兼容旧版备份）。
+
+---
+
+## v13.17（VERSION_CODE=33）
+### 桌面小组件交互升级
+- **应用内一键添加小组件**：在设置页「桌面月历小组件」与「今日概览小组件」新增「添加到桌面」按钮（基于 `AppWidgetManager.requestPinAppWidget()`，兼容不支持一键添加的桌面并给出提示）。
+- **点击直达（Deep Link）**：
+  - 点击月历小组件中的任意日期，打开 App 自动切换到该年月并选中该日期。
+  - 点击「今日概览」小组件日期/标题区域直达**老黄历**页，点击副标题（倒计时/假期）回到**日历**页。
+- **小组件背景透明度切换**：设置页新增「实体 / 半透明 / 全透明」三档切换，立即保存并同步刷新月历与今日概览小组件。
+- **保留快捷翻月操作**：桌面月历标题栏继续提供 `‹` 上月、`›` 下月 与 `今` 一键回今天按钮。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/HolidayStore.java`
+6. `app/src/main/java/com/personal/calendar/MonthCalendarWidgetProvider.java`
+7. `app/src/main/java/com/personal/calendar/TodayGlanceWidgetProvider.java`
+8. `app/src/main/java/com/personal/calendar/MainActivity.java`
+9. `app/src/main/res/drawable/widget_bg_dark_translucent.xml`（新增）
+10. `app/src/main/res/drawable/widget_bg_light_translucent.xml`（新增）
+11. `app/src/main/res/drawable/widget_bg_dark_transparent.xml`（新增）
+12. `app/src/main/res/drawable/widget_bg_light_transparent.xml`（新增）
+
+---
+
+## v13.16（VERSION_CODE=32）
+### 体验优化与 2027 假期核对
+- **APK 正式包改名**：`.github/workflows/release-apk.yml` 输出文件名调整为 `personal-wannianli-almanac-${TAG_NAME}.apk`。
+- **动态版本号与旧标识清理**：
+  - 分享卡片底部由写死 `v13.11` 改为动态读取当前应用版本号。
+  - `UpdateManager.java` 中的 User-Agent 统一清理旧名称 `PersonalCalendar-Android/13.9`，改为 `WannianliAlmanac-Android/13.16`。
+- **2027 年马中假期核对**：
+  - 确认 2027 年中国法定节假日与调休安排已与国务院办公厅通知一致。
+  - 确认 2027 年马来西亚柔佛假期，移除 `2027-10-28` 屠妖节的 `(预估)` 标注，并更新 `holidays.json` 日期为 `2026-12-30`。
+- **设置页实用小优化**：
+  - 「导出/导入备份文件」下方新增一行轻量级「上次备份时间」记录（仅导出成功时更新，无多余弹窗）。
+  - 「软件更新」分组新增「分享下载页」按钮，支持一键复制 GitHub Releases 最新版链接。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `holidays.json`
+4. `.github/workflows/release-apk.yml`
+5. `app/src/main/assets/whats_new.txt`
+6. `app/src/main/assets/mi_calendar_lite.html`
+7. `app/src/main/java/com/personal/calendar/HolidayStore.java`
+8. `app/src/main/java/com/personalcalendar/update/UpdateManager.java`
+
+---
+
+## v13.15（VERSION_CODE=31）
+### 优化与开源准备
+- **精简「关于」页面文案**：
+  - 将设置页底部的「关于」介绍替换为简短清爽的应用说明，并去掉固定版本号（与上方版本信息分离，后续维护更省心）。
+- **更新开源仓库地址**：
+  - 将 `UpdateManager.java` 中的检查更新接口地址更新为 `awchiawei-creator/wannianli-almanac`。
+- **补齐开源项目文件**：
+  - 新增 `README.md` 与 `LICENSE`（MIT 协议）。
+  - 移除一次性签名脚本 `.github/workflows/generate-keystore.yml`。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `README.md`（新增）
+4. `LICENSE`（新增）
+5. `app/src/main/assets/whats_new.txt`
+6. `app/src/main/assets/mi_calendar_lite.html`
+7. `app/src/main/java/com/personalcalendar/update/UpdateManager.java`
+
+*(注：请在 GitHub 仓库手动删除 `.github/workflows/generate-keystore.yml`，因为网页端覆盖上传不会自动删除旧文件。)*
+
+---
+
+## v13.14（VERSION_CODE=30）
+### 优化与修复
+- **精简星座运势页标题栏**：
+  - 移除右上角多余的「弹窗详情」按钮，仅保留「在线接口 / 离线推演」状态标签。
+- **每日一签设为首位标签**：
+  - 将运势顶部标签栏中的「每日一签」移至最左侧第一位，并默认打开每日一签。
+- **修复每日一签横屏 / 平板排版**：
+  - 将横屏与平板下的每日一签从双栏错位网格改为居中单栏布局（最大宽度 560px，财神/喜神/福神标签、签文卡片与保存/分享按钮居中对齐）。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+
+---
+
+## v13.13（VERSION_CODE=29）
+### 新增与优化
+- **中文简/繁实时切换**：
+  - 设置页「外观与显示」新增简体 / 繁體切换，全离线即时转换界面文字并自动记住偏好。
+- **修复 v13.13 自检语法问题**：
+  - 补回 `renderAll()` 函数声明，确保脚本括号完全平衡、页面正常初始化。
+- **数据备份改为纯文件备份**：
+  - 移除复制/粘贴 JSON 文本框，使用系统文件选择器一键导出/导入 `.json` 备份文件。
+  - 导入前继续保留条数预览弹窗与自动本地快照功能。
+- **每日运势 + 穿搭幸运指南**：
+  - 星座运势页新增今日能量指数、宜穿颜色、财神方位、吉利数字与吉利时辰指南。
+- **周易起卦 / 梅花易数**：
+  - 运势页新增「周易」子标签，全离线支持时间起卦、摇铜钱与数字起卦，覆盖 64 卦及动爻变卦展示。
+- **塔罗牌阵与抽牌日记**：
+  - 塔罗页新增「每日一牌打卡」（含连续打卡天数）、「三牌阵（过去/现在/未来）」快捷按钮与本地抽牌日记。
+- **八字简盘与五行喜忌**：
+  - 运势页新增「八字」子标签，全离线排四柱天干地支、绘制五行强弱条形图并给出补益建议。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/MainActivity.java`
+
+---
+
+## v13.12（VERSION_CODE=28）
+### 新增与优化
+- **双人速配 / 缘分合盘优化**：
+  - 修复首次进入「速配」页面时星座与生肖下拉框未初始化的问题。
+  - 新增「开始配对」与「一键清除」按钮，选完再点击配对出结果，清除后需重新点击配对。
+- **倒计时 & 记事本地通知提醒**：
+  - 倒计时支持选择「不提醒 / 当天 09:00 / 提前1天 09:00」，记事支持选择「不提醒 / 当天 09:00」。
+  - 设置页新增「测试提醒」按钮，方便授权与验证通知效果。
+- **数据备份体验优化**：
+  - 导入备份 JSON 时实时预览记事天数/条数、倒计时项数与偏好项数。
+  - 新增「自动本地快照」：导入前自动备份当前数据，也支持手动创建快照与一键恢复。
+- **精简更新弹窗与发布说明**：
+  - `release-apk.yml` 不再把冗长的 `CHANGELOG.md` 覆盖到 `whats_new.txt`，仅保留简短的用户向功能说明。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/MainActivity.java`
+6. `app/src/main/java/com/personal/calendar/ReminderReceiver.java`（**新增文件**）
+7. `app/src/main/AndroidManifest.xml`
+8. `.github/workflows/release-apk.yml`
+
+---
+
+## v13.11（VERSION_CODE=27）
+### 新增与优化
+- **双人速配 / 缘分合盘**：
+  - 运势页新增「速配」子标签，支持输入双方昵称、选择星座与生肖，全离线计算星座契合度、生肖六合/三合/相冲/相害提示与相处小贴士。
+- **运势卡片一键保存 / 分享**：
+  - 星座运势、每日一签、双人速配均新增「保存卡片」与「分享卡片」按钮，使用 Canvas 生成 900×1200 竖版 PNG 卡片，支持保存至相册（`Pictures/PersonalCalendar`）或调用系统分享菜单发送给好友。
+  - `MainActivity.java` 新增 `saveCardImage` / `shareCardImage` 原生桥接方法，`file_paths.xml` 新增 `shared_cards` 共享目录。
+- **字号缩放与主题配色**：
+  - 设置页「外观与显示」新增 **字体大小**（标准 / 偏大 / 大号）与 **主题配色**（天空蓝 / 新春红 / 青瓷绿 / 暮光紫），均保存在本机并即时生效。
+- **恢复自动构建工作流触发条件**：
+  - `.github/workflows/release-apk.yml` 已补回 `push.branches: [main]` 与 `workflow_dispatch:`，恢复上传到 `main` 自动构建与手动运行能力。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/MainActivity.java`
+6. `app/src/main/res/xml/file_paths.xml`
+7. `.github/workflows/release-apk.yml`（**务必覆盖上传此文件**，已补回 `main` 分支自动构建与手动触发）
+
+---
+
+## v13.10（VERSION_CODE=26）
+### 新增与优化
+- **更新安装后首次打开弹窗**：覆盖升级到新版本后，首次启动 App 自动弹窗展示本版更新要点（读取随包内置的 `whats_new.txt`，离线可用）；全新首次安装静默跳过，不打扰新用户。
+- **设置页新增「查看本版更新」**：在「设置 → 软件更新」中加入入口，随时可回看当前版本的更新内容。
+- **发布流程自动内置要点**：调整 `.github/workflows/release-apk.yml` 执行顺序，在构建 APK 前从 `CHANGELOG.md` 提取当期要点并同时写入 `app/src/main/assets/whats_new.txt`。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/MainActivity.java`
+6. `.github/workflows/release-apk.yml`（需**手动更新**此工作流文件，后续构建才会自动内置 `whats_new.txt`）
+
+---
+
+## v13.9（VERSION_CODE=25）
+### 新增与优化
+- **更新弹窗摘录要点，不再显示网页链接**：
+  - `.github/workflows/release-apk.yml` 自动从 `CHANGELOG.md` 提取当前版本要点（过滤掉开发者上传说明），写入 Release 的 `body_path`。
+  - `UpdateManager.java` 新增客户端清洗逻辑，自动移除 `Full Changelog` 行、裸 URL 及 Markdown 符号，统一格式化为 `• ` 要点列表。
+- **农历 / 每年重复倒计时**：
+  - 重要日期倒计时新增「公历 / 农历」选择与「每年重复」勾选项，添加农历日期时自动换算记录月日。
+  - 列表与桌面小组件均自动计算下一次到期公历日期，并显示「农历」「每年」标签。
+- **黄历吉日反查**：
+  - 黄历页新增「吉日反查」工具，支持选择常见事项（入宅、嫁娶、开市、出行、动土等）与查询范围（未来 30 天 / 60 天 / 当前月份），自动标出周末与黄道/黑道，点击结果直接跳转对应日期。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `app/src/main/assets/mi_calendar_lite.html`
+3. `app/src/main/java/com/personalcalendar/update/UpdateManager.java`
+4. `.github/workflows/release-apk.yml`（需**手动更新**此工作流文件，自动摘录更新要点才会生效）
+
+---
+
+## v13.8（VERSION_CODE=24）
+### 新增与优化
+- **黄历页 & 运势页双栏适配（宽屏 / 折叠屏内屏 `>= 600px`）**：
+  - 黄历页（`#pageAlmanac`）展开为双栏网格：顶部日期卡与三柱通栏，下方「每日宜忌 / 择日概要 / 吉神方位 / 彭祖百忌」2×2 排布，「十二时辰吉凶」通栏并改为 4 列显示。
+  - 运势页（`#pageFortune`）全面适配双栏：紫微斗数（左栏生辰表单、右栏十二宫命盘）、塔罗牌（左栏牌阵与记录、右栏牌面解读）、每日一签（左右并排）、星座与生肖运势卡片内改为双栏排布。
+- **本地记事关键词搜索**：
+  - 在「设置 → 本地记事与备份」中新增搜索框与清除按钮。
+  - 支持按 **记事内容关键词** 或 **日期**（如 `2026-12`、`生日`）实时筛选，输入时自动展开结果列表，点击条目可直接跳转到日历对应日期。
+- **文档整理**：清理所有旧版 `.md` 文件，统一合并为本文件 `CHANGELOG.md`。
+
+### 本次上传覆盖文件
+只需覆盖以下 **2 个文件**（**跳过 `.github` 文件夹**，保留自动发布配置）：
+1. `version.properties`
+2. `app/src/main/assets/mi_calendar_lite.html`
+
+---
+
+## v13.7（VERSION_CODE=23）
+- 更新弹窗直接显示 GitHub Release 更新日志（`body` 字段，超 600 字自动截断）。
+- 「本地记事与备份」升级为全量备份 JSON（记事 + 重要日期倒计时 + 主题/地区/周起始日/星座/生肖/紫微生辰偏好），导入兼容旧版纯记事 JSON。
+- 今日概览桌面小组件（`TodayGlanceWidget`）优先显示最近的未到期倒计时，无待办时自动回退显示下一假期。
+
+## v13.6（VERSION_CODE=22）
+- 新增旧 APK 自动清理双重保障：启动 App 时后台清理 `updates` 目录残留 `.apk`，下载新包前先清旧包。
+- 新增每天自动静默检查更新（每 24 小时一次），弹窗提供「下载并安装 / 稍后 / 忽略此版本」。
+
+## v13.5（VERSION_CODE=21）
+- 将折叠屏 / 平板双栏布局断点从 `768px` 下调至 `600px`，适配折叠屏内屏展开宽度。
+- 优化日历网格双栏比例并修复设置页标题选择器。
+
+## v13.4 及更早版本
+- 完善 4 Tab 架构（日历 / 黄历 / 运势[含星座、生肖、每日一签、紫微斗数、78 张离线塔罗] / 设置）、马来西亚与中国双地区假期、双桌面小组件与 GitHub Releases 应用内 SHA-256 校验更新。
