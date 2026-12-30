@@ -2,6 +2,16 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.28（VERSION_CODE=44）
+### 记录分类显示、八字回填、备份提醒与初始化加固
+- **「当天记录」显示记账分类与备注**：每笔支出/收入独立成行展示，右侧补充浅色 `分类 · 备注`（无备注时仅显示分类），点击跳转至「记录 → 记账」。
+- **八字页自动回填日期与时辰**：启动时自动读取已保存的 `mi_cal_v1313_bazi_birth`（未保存则默认 `1992-01-13` 与 `午时`），避免首次打开显示空白 `年 / 月 / 日` 占位；优化「排盘分析五行」按钮文字对比度。
+- **设置页备份逾期提醒**：`renderLastBackupTime()` 检测到从未备份或距离上次备份超过 30 天时，在 `上次备份` 旁显示低调橙色提醒。
+- **加固运势子页初始化与防重复绑定**：为 `renderAll()` 内的 `baziCalcBtn` 增加防重复绑定守卫，避免多次刷新页面叠加点击监听。
+- **精简更新弹窗文案**：`whats_new.txt` 仅保留简洁标题，不再展示冒号后的技术细节。
+
+---
+
 ## v13.27（VERSION_CODE=43）
 ### 桌面月历小组件支持更窄尺寸调整
 - **收窄月历小组件最小宽度**：在 `app/src/main/res/xml/month_calendar_widget_info.xml` 中补充 `android:minResizeWidth="140dp"` 和 `android:minResizeHeight="140dp"`，并将默认 `minWidth`/`minHeight` 调整为 `180dp`/`160dp`、`targetCellWidth`/`targetCellHeight` 调整为 `3`/`3`。

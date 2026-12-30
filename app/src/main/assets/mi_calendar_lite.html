@@ -2054,7 +2054,7 @@
         </div>
       </div>
       <div class="fortune-actions" style="margin-top:10px;">
-        <button type="button" class="fortune-btn primary" id="baziCalcBtn" style="width:100%;justify-content:center;">排盘分析五行</button>
+        <button type="button" class="fortune-btn primary" id="baziCalcBtn" style="width:100%;justify-content:center;font-weight:600;">排盘分析五行</button>
       </div>
       <div id="baziResultBox" style="margin-top:12px;"></div>
     </div>
@@ -2064,7 +2064,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.27</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.28</span>
   </div>
 
   <div class="settings-group">
@@ -3450,16 +3450,23 @@
 
     const recTags = [];
     const ledgerItems = [];
-    let dayExp = 0, dayInc = 0;
     if (recPrefs.ledgerEnabled) {
       for (const e of ledgerEntries) {
         if (e && e.date === key) {
-          if (e.type === 'income') dayInc += Number(e.amount) || 0;
-          else dayExp += Number(e.amount) || 0;
+          const isInc = e.type === 'income';
+          const amt = Number(e.amount) || 0;
+          if (amt <= 0) continue;
+          const metaParts = [];
+          if (e.category && String(e.category).trim()) metaParts.push(String(e.category).trim());
+          if (e.note && String(e.note).trim()) metaParts.push(String(e.note).trim());
+          ledgerItems.push({
+            typeLabel: isInc ? '收入' : '支出',
+            amountText: fmtMoney(amt),
+            metaText: metaParts.join(' · '),
+            cls: isInc ? 'ledger-tag' : 'ledger-exp'
+          });
         }
       }
-      if (dayExp > 0) ledgerItems.push({ label: `支出 ${fmtMoney(dayExp)}`, cls: 'ledger-exp' });
-      if (dayInc > 0) ledgerItems.push({ label: `收入 ${fmtMoney(dayInc)}`, cls: 'ledger-tag' });
     }
     let ps = null;
     if (recPrefs.periodEnabled) {
@@ -3492,7 +3499,7 @@
     if ($('noteList')) {
       $('noteList').style.display = listTotal > 0 ? '' : 'none';
       const ledgerHtml = ledgerItems.map(it =>
-        `<li class="note-item" data-rec-jump-pane="ledger" style="cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;"><span class="tag ${it.cls}" style="padding:2px 7px;font-size:11px;">${it.cls === 'ledger-exp' ? '支出' : '收入'}</span><span>${escapeHtml(it.label.replace(/^(支出|收入)\s+/, ''))}</span></span></li>`
+        `<li class="note-item" data-rec-jump-pane="ledger" style="cursor:pointer;"><span style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;"><span style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span class="tag ${it.cls}" style="padding:2px 7px;font-size:11px;">${it.typeLabel}</span><span>${escapeHtml(it.amountText)}</span></span>${it.metaText ? `<span style="font-size:12px;color:var(--text-secondary,#8e8e93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.metaText)}</span>` : ''}</span></li>`
       ).join('');
       const notesHtml = list.map(text =>
         `<li class="note-item" data-rec-jump-pane="notes" style="cursor:pointer;"><span>${escapeHtml(text)}</span></li>`
@@ -4575,7 +4582,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.27';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.28';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5463,7 +5470,17 @@
     if (!el) return;
     try {
       const ts = localStorage.getItem(LAST_BACKUP_KEY);
-      el.textContent = ts ? `上次备份：${ts}` : '上次备份：尚未导出';
+      if (!ts) {
+        el.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>上次备份：尚未导出（建议定期备份）</span>`;
+        return;
+      }
+      const parsed = new Date(ts.replace(' ', 'T'));
+      const daysAgo = Number.isFinite(parsed.getTime()) ? Math.floor((Date.now() - parsed.getTime()) / 86400000) : 0;
+      if (daysAgo >= 30) {
+        el.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span style="width:6px;height:6px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>上次备份：${escapeHtml(ts)}（已 ${daysAgo} 天未备份）</span>`;
+      } else {
+        el.textContent = `上次备份：${ts}`;
+      }
     } catch (_) {}
   }
   function markLastBackupNow() {
@@ -6001,7 +6018,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.27';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.28';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -6615,7 +6632,7 @@
       </div>
     `;
   }
-  if ($('baziCalcBtn')) $('baziCalcBtn').addEventListener('click', calcAndRenderBazi);
+  if ($('baziCalcBtn') && !$('baziCalcBtn').dataset.baziBound) { $('baziCalcBtn').dataset.baziBound = '1'; $('baziCalcBtn').addEventListener('click', calcAndRenderBazi); }
 
   // === v13.13: 中文简 / 繁离线切换 ===
   const LANG_KEY = 'mi_cal_v1313_lang';
@@ -7375,6 +7392,20 @@
       ];
       labels.forEach((lbl, idx) => hrSel.add(new Option(lbl, String(idx))));
       hrSel.value = '6';
+    }
+    const dtInp = $('baziBirthDate');
+    if (dtInp && !dtInp.value) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('mi_cal_v1313_bazi_birth') || 'null');
+        if (saved && saved.date) {
+          dtInp.value = saved.date;
+          if (hrSel && saved.hour !== undefined) hrSel.value = String(saved.hour);
+        } else {
+          dtInp.value = '1992-01-13';
+        }
+      } catch (_) {
+        dtInp.value = '1992-01-13';
+      }
     }
   }
   populateZodiacSelects();
