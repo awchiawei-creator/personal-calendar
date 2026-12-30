@@ -1861,6 +1861,83 @@
     height: 5px;
   }
 
+
+  /* v13.33: Independent Tongsheng quick card */
+  .tongsheng-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px 15px;
+    margin-top: 12px;
+  }
+  .ts-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ts-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .ts-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .ts-badge.good { background: #dcfce7; color: #166534; }
+  .ts-badge.bad { background: #fee2e2; color: #991b1b; }
+  .ts-more-btn {
+    border: none;
+    background: none;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 0;
+    cursor: pointer;
+  }
+  .ts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ts-cell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .ts-k { font-size: 11px; color: var(--sub); margin-bottom: 2px; }
+  .ts-v { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .ts-dir-row {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.5;
+  }
+  .ts-dir-row b { color: var(--text); }
+  .ts-pengzu {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #fef9c3;
+    border: 1px solid #facc15;
+    color: #713f12;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  :root[data-theme="dark"] .ts-pengzu {
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.45);
+    color: #fef08a;
+  }
+
 </style>
 </head>
 <body>
@@ -1917,6 +1994,23 @@
       <div class="almanac-row"><span class="pill yi">宜</span><span id="almanacYi">-</span></div>
       <div class="almanac-row"><span class="pill ji">忌</span><span id="almanacJi">-</span></div>
     </div>
+  </div>
+  <div class="tongsheng-card" id="tongshengQuickCard">
+    <div class="ts-head">
+      <div class="ts-title-wrap">
+        <span>通胜速览</span>
+        <span class="ts-badge good" id="tsStarBadge">黄道</span>
+      </div>
+      <button type="button" class="ts-more-btn" id="tsOpenFullBtn">完整通胜 ›</button>
+    </div>
+    <div class="ts-grid">
+      <div class="ts-cell"><div class="ts-k">建除十二神</div><div class="ts-v" id="tsJianchu">-</div></div>
+      <div class="ts-cell"><div class="ts-k">二十八星宿</div><div class="ts-v" id="tsMansion">-</div></div>
+      <div class="ts-cell"><div class="ts-k">生肖冲煞</div><div class="ts-v" id="tsClash">-</div></div>
+      <div class="ts-cell"><div class="ts-k">日柱纳音</div><div class="ts-v" id="tsNayin">-</div></div>
+    </div>
+    <div class="ts-dir-row" id="tsDirections">财神 - · 喜神 - · 福神 -</div>
+    <div class="ts-pengzu" id="tsPengzu">彭祖百忌：-</div>
   </div>
 </section>
 
@@ -2239,7 +2333,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.32</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.33</span>
   </div>
 
   <div class="settings-group">
@@ -3136,6 +3230,30 @@
     '11:00-12:59','13:00-14:59','15:00-16:59','17:00-18:59','19:00-20:59','21:00-22:59'
   ];
 
+
+  // v13.33: Tongsheng 28 Mansions & noble deity directions
+  const MANSIONS_28 = [
+    { short: '角', full: '角木蛟', good: true },  { short: '亢', full: '亢金龙', good: false },
+    { short: '氐', full: '氐土貉', good: false }, { short: '房', full: '房日兔', good: true },
+    { short: '心', full: '心月狐', good: false }, { short: '尾', full: '尾火虎', good: true },
+    { short: '箕', full: '箕水豹', good: true },  { short: '斗', full: '斗木獬', good: true },
+    { short: '牛', full: '牛金牛', good: false }, { short: '女', full: '女土蝠', good: false },
+    { short: '虚', full: '虚日鼠', good: false }, { short: '危', full: '危月燕', good: false },
+    { short: '室', full: '室火猪', good: true },  { short: '壁', full: '壁水貐', good: true },
+    { short: '奎', full: '奎木狼', good: false }, { short: '娄', full: '娄金狗', good: true },
+    { short: '胃', full: '胃土雉', good: true },  { short: '昴', full: '昴日鸡', good: false },
+    { short: '毕', full: '毕月乌', good: true },  { short: '觜', full: '觜火猴', good: false },
+    { short: '参', full: '参水猿', good: true },  { short: '井', full: '井木犴', good: true },
+    { short: '鬼', full: '鬼金羊', good: false }, { short: '柳', full: '柳土獐', good: false },
+    { short: '星', full: '星日马', good: false }, { short: '张', full: '张月鹿', good: true },
+    { short: '翼', full: '翼火蛇', good: false }, { short: '轸', full: '轸水蚓', good: true }
+  ];
+  const MANSION_EPOCH_UTC = Date.UTC(2026, 11, 30); // 2026-12-30 = index 20 (Shen/参)
+  const MANSION_EPOCH_IDX = 20;
+  // Day stem order: 甲乙丙丁戊己庚辛壬癸
+  const YANG_GUI_DIR = ['西南', '正北', '正西', '西北', '东北', '正北', '东北', '东北', '正南', '正东'];
+  const YIN_GUI_DIR  = ['东北', '西南', '西北', '正西', '西南', '西南', '西南', '正南', '东南', '东南'];
+
   function getAlmanac(date) {
     const termCtx = getSolarTermContext(date);
     const yIdx = ((termCtx.ganZhiYear - 4) % 60 + 60) % 60;
@@ -3186,6 +3304,8 @@
       dayStar, clash: `冲${ZODIAC[clashIdx]}(${BRANCHES[clashIdx]}) 煞${SHA_DIR[dBranchIdx]}`,
       clashZodiac: ZODIAC[clashIdx], yi: detail.yi, ji: detail.ji,
       caiShen: CAI_SHEN[dStemIdx], xiShen: XI_SHEN[dStemIdx], fuShen: FU_SHEN[dStemIdx],
+      yangGui: YANG_GUI_DIR[dStemIdx], yinGui: YIN_GUI_DIR[dStemIdx],
+      mansion: MANSIONS_28[((MANSION_EPOCH_IDX + Math.round((curr - MANSION_EPOCH_UTC) / 86400000)) % 28 + 28) % 28],
       pengzuStem: PENGZU_STEM[dStemIdx], pengzuBranch: PENGZU_BRANCH[dBranchIdx],
       hours, termCtx
     };
@@ -3425,7 +3545,7 @@
       );
     }
     bodyEl.innerHTML = blocks.join('');
-    modal.classList.add('show');
+    modal.classList.add('open');
   }
 
 
@@ -3889,6 +4009,18 @@
 
     $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
     $('almanacYi').textContent = almanac.yi;
+    if ($('tsStarBadge')) {
+      $('tsStarBadge').textContent = `${almanac.dayStar.good ? '黄道' : '黑道'} · ${almanac.dayStar.name}`;
+      $('tsStarBadge').className = `ts-badge ${almanac.dayStar.good ? 'good' : 'bad'}`;
+    }
+    if ($('tsJianchu')) $('tsJianchu').textContent = `${almanac.jcName}（${almanac.jcKey}执位）`;
+    if ($('tsMansion')) $('tsMansion').textContent = `${almanac.mansion.full} · ${almanac.mansion.good ? '吉' : '凶'}`;
+    if ($('tsClash')) $('tsClash').textContent = almanac.clash;
+    if ($('tsNayin')) $('tsNayin').textContent = `${almanac.dayGZ} · ${almanac.dayNayin}`;
+    if ($('tsDirections')) {
+      $('tsDirections').innerHTML = `<b>财神</b> ${almanac.caiShen} · <b>喜神</b> ${almanac.xiShen} · <b>福神</b> ${almanac.fuShen}<br><b>阳贵</b> ${almanac.yangGui} · <b>阴贵</b> ${almanac.yinGui}`;
+    }
+    if ($('tsPengzu')) $('tsPengzu').textContent = `彭祖百忌：${almanac.pengzuStem} · ${almanac.pengzuBranch}`;
     $('almanacJi').textContent = almanac.ji;
 
     const recTags = [];
@@ -4019,7 +4151,7 @@
           <div class="hl-kv"><div class="k">建除十二神</div><div class="v">${al.jcName}（${al.jcKey}执位）</div><div class="s">值神：${al.dayStar.name}（${al.dayStar.good ? '黄道' : '黑道'}）</div></div>
           <div class="hl-kv"><div class="k">生肖冲煞</div><div class="v">${al.clash}</div><div class="s">属${al.clashZodiac}今日宜留意</div></div>
           <div class="hl-kv"><div class="k">日干支五行</div><div class="v">天干${al.dayStem}${al.dayStemElem} · 地支${al.dayBranch}${al.dayBranchElem}</div><div class="s">纳音：${al.dayNayin}</div></div>
-          <div class="hl-kv"><div class="k">今日吉时</div><div class="v">${goodCount} 个吉时</div><div class="s">见下方十二时辰明细</div></div>
+          <div class="hl-kv"><div class="k">二十八星宿</div><div class="v">${al.mansion.full}（${al.mansion.good ? '吉' : '凶'}）</div><div class="s">${al.mansion.short}宿当值 · 今日共 ${goodCount} 个吉时</div></div>
         </div>
       </div>
       <div class="hl-section">
@@ -4028,6 +4160,8 @@
           <div class="hl-god"><div class="k">财神</div><div class="v">${al.caiShen}</div></div>
           <div class="hl-god"><div class="k">喜神</div><div class="v">${al.xiShen}</div></div>
           <div class="hl-god"><div class="k">福神</div><div class="v">${al.fuShen}</div></div>
+          <div class="hl-god"><div class="k">阳贵</div><div class="v">${al.yangGui}</div></div>
+          <div class="hl-god"><div class="k">阴贵</div><div class="v">${al.yinGui}</div></div>
         </div>
         <div class="hl-note-small">按传统《玉匣记》日干口诀推算，供民俗参考。</div>
       </div>
@@ -5025,7 +5159,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.32';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.33';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5058,14 +5192,17 @@
       renderAll();
     });
   });
-  if ($('closeHolPopup')) $('closeHolPopup').addEventListener('click', () => $('holidayPopupModal').classList.remove('show'));
-  if ($('holPopupOkBtn')) $('holPopupOkBtn').addEventListener('click', () => $('holidayPopupModal').classList.remove('show'));
+  if ($('closeHolPopup')) $('closeHolPopup').addEventListener('click', () => $('holidayPopupModal').classList.remove('open'));
+  if ($('holPopupOkBtn')) $('holPopupOkBtn').addEventListener('click', () => $('holidayPopupModal').classList.remove('open'));
   if ($('holPopupAlmanacBtn')) $('holPopupAlmanacBtn').addEventListener('click', () => {
-    $('holidayPopupModal').classList.remove('show');
+    $('holidayPopupModal').classList.remove('open');
     if (typeof openAlmanacModal === 'function') openAlmanacModal();
   });
   if ($('holidayPopupModal')) $('holidayPopupModal').addEventListener('click', (e) => {
-    if (e.target === $('holidayPopupModal')) $('holidayPopupModal').classList.remove('show');
+    if (e.target === $('holidayPopupModal')) $('holidayPopupModal').classList.remove('open');
+  });
+  if ($('tsOpenFullBtn')) $('tsOpenFullBtn').addEventListener('click', () => {
+    if (typeof openAlmanacModal === 'function') openAlmanacModal();
   });
   document.querySelectorAll('#horseModeSeg .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -6493,7 +6630,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.32';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.33';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
