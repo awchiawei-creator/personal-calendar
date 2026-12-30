@@ -683,15 +683,15 @@
   .bottom-nav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px;
     background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr);
-    padding: 6px 6px max(8px, env(safe-area-inset-bottom)); z-index: 15;
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 4px 4px max(6px, env(safe-area-inset-bottom)); z-index: 15;
   }
   .nav-item {
     border: none; background: none; color: var(--sub); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 3px; padding: 5px 0; border-radius: 12px;
-    cursor: pointer; font-size: 11px; font-weight: 600; transition: color 0.14s ease, background 0.14s ease;
+    align-items: center; justify-content: center; gap: 2px; padding: 4px 0; border-radius: 10px;
+    cursor: pointer; font-size: 10.5px; font-weight: 600; white-space: nowrap; transition: color 0.14s ease, background 0.14s ease;
   }
-  .nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .nav-item.active { color: var(--primary); }
   .nav-item:active { background: var(--primary-soft); }
 
@@ -1393,7 +1393,7 @@
     gap: 4px;
     cursor: pointer;
     user-select: none;
-  }
+   white-space: nowrap; flex-shrink: 0; }
   .cd-tag {
     display: inline-block;
     font-size: 10px;
@@ -2019,7 +2019,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.18</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.19</span>
   </div>
 
   <div class="settings-group">
@@ -4147,7 +4147,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.18';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.19';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4238,6 +4238,16 @@
       showToast('请在 Android App 中添加桌面小组件');
     });
   }
+  const HOLIDAY_STATE_KEY = 'pc_my_holiday_state_v1';
+  let holidayState = 'JHR';
+  try {
+    const savedSt = localStorage.getItem(HOLIDAY_STATE_KEY);
+    if (savedSt) holidayState = savedSt;
+    if (bridge && bridge.getHolidayState) {
+      const nSt = bridge.getHolidayState();
+      if (nSt) holidayState = nSt;
+    }
+  } catch (_) {}
   if ($('settingsMyStateSel')) {
     $('settingsMyStateSel').value = holidayState || 'JHR';
     $('settingsMyStateSel').addEventListener('change', async () => {
@@ -4944,7 +4954,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.18';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.19';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -5749,16 +5759,7 @@
 
   // 自动同步马来西亚假期
   const HOLIDAY_API_BASE = 'https://malaysia-holiday.dydxsoft.my/api/v1/holidays';
-  const HOLIDAY_STATE_KEY = 'pc_my_holiday_state_v1';
-  let holidayState = 'JHR';
-  try {
-    const savedSt = localStorage.getItem(HOLIDAY_STATE_KEY);
-    if (savedSt) holidayState = savedSt;
-    if (bridge && bridge.getHolidayState) {
-      const nSt = bridge.getHolidayState();
-      if (nSt) holidayState = nSt;
-    }
-  } catch (_) {}
+  // holidayState initialized earlier before Settings binding
   const syncedYearsSession = new Set();
 
   function mergeMyHolidays(obj) {

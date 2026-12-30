@@ -2,6 +2,14 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.19（VERSION_CODE=35）
+### 紧急修复
+- **修复日历空白与黄历不显示（JS TDZ 报错）**：将 `HOLIDAY_STATE_KEY` 与 `holidayState` 的声明与读取移至设置页州属下拉框初始化之前，彻底消除 `ReferenceError`。
+- **修复底栏换行并收紧高度**：`.bottom-nav` 从 `repeat(4, 1fr)` 改为 `repeat(5, minmax(0, 1fr))`，调整为更紧凑的 5 Tab 单行布局（缩小图标至 `20px`、字号 `10.5px`、收紧上下间距）。
+- **倒计时行细节修复**：为 `.cd-check` 增加 `white-space: nowrap; flex-shrink: 0;`，防止「每年重复」折成两行。
+
+---
+
 ## v13.18（VERSION_CODE=34）
 ### 稳定性、独立记录页、倒计时小组件与大马州属切换
 - **底层稳定性**：
