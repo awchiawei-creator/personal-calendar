@@ -771,24 +771,49 @@
       color: #fca5a5;
     }
   }
-  /* v13.31: School holiday accent & holiday popup */
+  /* v13.32: Unified yellow holiday highlight + festive icon + popup */
   .badge.school {
-    background: #cffafe;
-    color: #0e7490;
+    background: #fde047;
+    color: #854d0e;
   }
   .cell.school-holiday:not(.holiday-my) {
-    background: rgba(6, 182, 212, 0.11);
+    background: #fef08a;
+  }
+  .cell.school-holiday:not(.holiday-my) .num {
+    color: #b45309;
+    font-weight: 700;
   }
   :root[data-theme="dark"] .cell.school-holiday:not(.holiday-my) {
-    background: rgba(34, 211, 238, 0.15);
+    background: rgba(250, 204, 21, 0.24);
+  }
+  :root[data-theme="dark"] .cell.school-holiday:not(.holiday-my) .num {
+    color: #fde68a;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .cell.school-holiday:not(.holiday-my) {
-      background: rgba(34, 211, 238, 0.15);
+      background: rgba(250, 204, 21, 0.24);
+    }
+    :root:not([data-theme="light"]) .cell.school-holiday:not(.holiday-my) .num {
+      color: #fde68a;
     }
   }
   body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) {
-    background: #ecfeff;
+    background: #fef08a;
+    border-color: #eab308;
+  }
+  .fest-icon {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 10px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+  body.horse-mode .grid.horse-grid .fest-icon {
+    top: 3px;
+    left: 4px;
+    font-size: 13px;
   }
   .hol-popup-item {
     border-radius: 12px;
@@ -801,9 +826,9 @@
     color: #713f12;
   }
   .hol-popup-item.sch {
-    background: #ecfeff;
-    border-color: #67e8f9;
-    color: #155e75;
+    background: #fef9c3;
+    border-color: #eab308;
+    color: #713f12;
   }
   .hol-popup-tag {
     display: inline-block;
@@ -814,7 +839,7 @@
     margin-bottom: 6px;
   }
   .hol-popup-tag.pub { background: #dc2626; color: #fff; }
-  .hol-popup-tag.sch { background: #0891b2; color: #fff; }
+  .hol-popup-tag.sch { background: #ca8a04; color: #fff; }
   .hol-popup-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
   .hol-popup-desc { font-size: 12.5px; line-height: 1.5; opacity: 0.9; }
 
@@ -2214,7 +2239,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.31</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.32</span>
   </div>
 
   <div class="settings-group">
@@ -3341,6 +3366,35 @@
     return SCHOOL_GROUP_A_STATES.has(st) ? 'A组' : 'B组';
   }
 
+
+  // v13.32: Festive icon mapping for holiday and festival cells
+  function getHolidayIcon(myH, schH, info, dateKey) {
+    const label = myH || '';
+    if (label.includes('农历新年') || (info && info.festival === '春节')) return '🧧';
+    if (label.includes('开斋节')) return '🌙';
+    if (label.includes('哈芝节')) return '🕌';
+    if (label.includes('斋戒月') || label.includes('回历新年') || label.includes('先知诞辰') || label.includes('古兰经') || label.includes('夜行登霄')) return '☪️';
+    if (label.includes('屠妖节')) return '🪔';
+    if (label.includes('大宝森节')) return '🙏';
+    if (label.includes('卫塞节')) return '🪷';
+    if (label.includes('圣诞节')) return '🎄';
+    if (label.includes('元旦')) return '🎉';
+    if (label.includes('国庆日') || label.includes('马来西亚日')) return '🇲🇾';
+    if (label.includes('劳动节')) return '🛠️';
+    if (label.includes('元首诞辰') || label.includes('苏丹诞辰') || label.includes('统治者诞辰') || label.includes('拉惹诞辰')) return '👑';
+    if (info && info.festival === '除夕') return '🏮';
+    if (info && info.festival === '元宵节') return '🏮';
+    if (info && info.festival === '端午节') return '🐉';
+    if (info && info.festival === '中秋节') return '🥮';
+    if (info && info.festival === '重阳节') return '⛰️';
+    if (info && info.festival === '七夕') return '🌌';
+    if (info && info.solarTerm === '清明') return '🌿';
+    if (info && info.solarTerm === '冬至') return '🥣';
+    if (myH) return '🎊';
+    if (schH) return '🎒';
+    return '';
+  }
+
   function openHolidayPopup(dateObj, myH, schH) {
     const modal = $('holidayPopupModal');
     const titleEl = $('holPopupTitle');
@@ -3356,7 +3410,7 @@
       blocks.push(
         `<div class="hol-popup-item pub">` +
         `<div class="hol-popup-tag pub">马来西亚公共假期</div>` +
-        `<div class="hol-popup-name">${escapeHtml(myH)}</div>` +
+        `<div class="hol-popup-name">${escapeHtml(getHolidayIcon(myH, null, info, fmtKey(dateObj)))} ${escapeHtml(myH)}</div>` +
         (desc ? `<div class="hol-popup-desc">${escapeHtml(desc)}</div>` : '') +
         `</div>`
       );
@@ -3365,7 +3419,7 @@
       blocks.push(
         `<div class="hol-popup-item sch">` +
         `<div class="hol-popup-tag sch">学校假期（${getSchoolGroupLabel()}）</div>` +
-        `<div class="hol-popup-name">${escapeHtml(schH)}</div>` +
+        `<div class="hol-popup-name">${escapeHtml(getHolidayIcon(null, schH, info, fmtKey(dateObj)))} ${escapeHtml(schH)}</div>` +
         `<div class="hol-popup-desc">依据马来西亚教育部（KPM）学年日历。私立及国际学校请以校方通告为准。</div>` +
         `</div>`
       );
@@ -3657,8 +3711,10 @@
             (myH ? ' holiday-my' : '') +
             (schH ? ' school-holiday' : '');
 
+          const festIcon = getHolidayIcon(myH, schH, info, key);
           cell.innerHTML =
             badgeHtml +
+            (festIcon ? `<span class="fest-icon">${festIcon}</span>` : '') +
             `<span class="num">${d.getDate()}</span>` +
             `<span class="lunar">${escapeHtml(info.subText)}</span>` +
             (hasNote ? `<span class="dot"></span>` : '') +
@@ -3710,8 +3766,10 @@
         (isWeekend ? ' weekend' : '') + (info.isSolarTerm ? ' solar-term' : '') + (info.isFestival ? ' festival' : '') +
         (myH ? ' holiday-my' : '') + (schH ? ' school-holiday' : '');
 
+      const festIcon = getHolidayIcon(myH, schH, info, key);
       cell.innerHTML =
         badgeHtml +
+        (festIcon ? `<span class="fest-icon">${festIcon}</span>` : '') +
         `<span class="num">${d.getDate()}</span>` +
         `<span class="lunar">${escapeHtml(info.subText)}</span>` +
         (hasNote ? `<span class="dot"></span>` : '') +
@@ -4967,7 +5025,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.31';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.32';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -6435,7 +6493,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.31';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.32';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
