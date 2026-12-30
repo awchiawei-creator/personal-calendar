@@ -102,6 +102,28 @@ jobs:
           echo "apk_path=$SIGNED_APK" >> "$GITHUB_OUTPUT"
           echo "sha_path=$SHA_FILE" >> "$GITHUB_OUTPUT"
 
+      - name: Clean stale APK assets in existing release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          TAG_NAME="${{ steps.ver.outputs.tag_name }}"
+          NEW_APK="$(basename "${{ steps.sign.outputs.apk_path }}")"
+          ASSETS=$(gh release view "$TAG_NAME" --json assets -q '.assets[].name' 2>/dev/null)
+          if [ -n "$ASSETS" ]; then
+            echo "$ASSETS" | while IFS= read -r a; do
+              case "$a" in
+                *.apk)
+                  if [ "$a" != "$NEW_APK" ]; then
+                    echo "Deleting stale asset: $a"
+                    gh release delete-asset "$TAG_NAME" "$a" --yes 2>/dev/null || true
+                  fi
+                  ;;
+              esac
+            done
+          fi
+          exit 0
+
       - name: Upload APK and SHA256SUMS to Release
         uses: softprops/action-gh-release@v2
         with:
