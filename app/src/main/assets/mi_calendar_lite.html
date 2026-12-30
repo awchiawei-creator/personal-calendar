@@ -965,6 +965,19 @@
   }
 
 
+  /* v13.25: 独立假期资讯卡片 */
+  .holiday-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .holiday-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .holiday-card-list { display: flex; flex-direction: column; gap: 8px; }
+  .holiday-info-item {
+    background: var(--surface-2); border-radius: 11px; padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .holiday-info-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .holiday-info-desc { font-size: 12.5px; line-height: 1.5; color: var(--text-sub); }
   /* v13.0: 紫微流日速览卡 & 塔罗复盘日记 */
   .zw-day-card {
     margin-top: 10px;
@@ -1707,13 +1720,19 @@
     <div id="dayRecTags" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
     <ul class="note-list" id="noteList" style="margin:0;"></ul>
   </div>
+  <div class="detail" id="holidayDetailCard" style="display:none;margin-top:12px;padding:13px 16px;">
+    <div class="holiday-card-head">
+      <span class="holiday-card-title">假期资讯</span>
+      <span id="holidayDiffBadge"></span>
+    </div>
+    <div class="holiday-card-list" id="holidayCardList"></div>
+  </div>
   <div class="detail" id="almanacDetailCard" style="margin-top:12px;">
     <div class="detail-top">
       <div>
         <div class="detail-lunar" id="detailLunar">农历</div>
         <div class="detail-sub" id="detailSub">公历信息</div>
       </div>
-      <div class="tag-stack" id="detailBadges"></div>
     </div>
     <div class="almanac" id="almanacCard" role="button" tabindex="0" aria-label="查看详细黄历">
       <div class="almanac-head">
@@ -1722,13 +1741,6 @@
       </div>
       <div class="almanac-row"><span class="pill yi">宜</span><span id="almanacYi">-</span></div>
       <div class="almanac-row"><span class="pill ji">忌</span><span id="almanacJi">-</span></div>
-    </div>
-    <div class="zw-day-card" id="ziweiDayCard" role="button" tabindex="0" aria-label="查看紫微斗数">
-      <div class="zw-day-head">
-        <span id="ziweiDayTitle">紫微流日 / 流月速览</span>
-        <span class="almanac-more">排盘 ›</span>
-      </div>
-      <div class="zw-day-body" id="ziweiDayBody">点击前往「运势 → 紫微斗数」保存生辰后即可联动显示。</div>
     </div>
   </div>
 </section>
@@ -2052,7 +2064,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.24</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.25</span>
   </div>
 
   <div class="settings-group">
@@ -3333,6 +3345,51 @@
     renderLongWeekendBanner();
   }
 
+  // === v13.25: 马来西亚 & 中国常见假期简短解说 ===
+  const MY_HOLIDAY_DESCS = {
+    '元旦': '公历新年第一天，马来西亚部分州属列为公共假期。',
+    '大宝森节': '兴都教重要宗教节日，信徒前往黑风洞等寺庙还愿与巡游祈福，为部分州属公共假期。',
+    '农历新年': '华人传统新春佳节，阖家团圆吃团圆饭、拜年派红包，为全国公共假期。',
+    '斋戒月首日': '伊斯兰教斋戒月（Ramadan）第一天，穆斯林自黎明至日落禁食静修，柔佛等部分州属放假。',
+    '开斋节': '象征斋戒月圆满结束的伊斯兰教重大节日（Hari Raya Aidilfitri），全国公共假期。',
+    '柔佛苏丹诞辰': '纪念柔佛州苏丹殿下华诞的州级公共假期，仅柔佛州放假。',
+    '劳动节': '纪念全球劳动者贡献的国际性节日，全国公共假期。',
+    '哈芝节': '又称宰牲节（Hari Raya Haji），纪念先知易卜拉欣献祭精神，全国公共假期。',
+    '卫塞节': '佛教纪念佛陀诞生、成道与涅槃的三期同一庆节日，全国公共假期。',
+    '国家元首诞辰': '庆祝马来西亚最高元首（Yang di-Pertuan Agong）官方诞辰，全国公共假期。',
+    '回历新年': '伊斯兰历新年（Awal Muharram），纪念先知穆罕默德迁徙麦地那，全国公共假期。',
+    '已故柔佛苏丹忌日': '柔佛州悼念已故苏丹依斯干达的州级公共假期（Hari Hol）。',
+    '先知诞辰': '纪念伊斯兰教先知穆罕默德诞辰（Maulidur Rasul），全国公共假期。',
+    '国庆日': '纪念1957年马来亚联合邦独立（Hari Merdeka），全国公共假期。',
+    '马来西亚日': '纪念1963年马来西亚联邦成立，全国公共假期。',
+    '屠妖节': '兴都教"排灯节"（Deepavali），象征光明战胜黑暗，点灯祈福（砂拉越除外）。',
+    '圣诞节': '基督教纪念耶稣诞生的节日，全国公共假期。',
+    '夜行登霄节': '伊斯兰教纪念先知夜行登霄（Isra and Mikraj）的宗教节日，部分州属列为公共假期。'
+  };
+  const CN_HOLIDAY_DESCS = {
+    '元旦': '公历新年第一天，中国法定节假日，通常连休 3 天。',
+    '春节': '中国农历新年，全年最隆重的传统团圆节日，法定假期并安排调休连休。',
+    '清明': '二十四节气之一，也是中国传统祭祖扫墓与踏青出游的法定节假日。',
+    '劳动节': '纪念劳动者的国际节日，中国法定节假日并通常会结合调休形成小长假。',
+    '端午': '农历五月初五传统节日，纪念屈原，有吃粽子、赛龙舟等习俗。',
+    '中秋': '农历八月十五传统团圆节，有赏月、吃月饼习俗，中国法定节假日。',
+    '国庆': '纪念1949年中华人民共和国成立，中国法定长假，通常连休 7 天。',
+    '调休上班': '中国法定节假日调休安排，本日虽为周末但需正常补班。'
+  };
+  function getHolidayDescription(regionCode, rawLabel) {
+    if (!rawLabel) return '';
+    const cleaned = String(rawLabel)
+      .replace(/^(马|中)·/, '')
+      .replace(/\(次日\)|\(预估\)|休$/g, '')
+      .trim();
+    const map = regionCode === 'cn' ? CN_HOLIDAY_DESCS : MY_HOLIDAY_DESCS;
+    if (map[cleaned]) return map[cleaned];
+    for (const [k, v] of Object.entries(map)) {
+      if (cleaned.includes(k) || k.includes(cleaned)) return v;
+    }
+    return '';
+  }
+
   function renderDetail() {
     const key = fmtKey(selectedDate);
     const info = getLunarInfo(selectedDate);
@@ -3349,16 +3406,39 @@
     $('detailSub').textContent =
       `${selectedDate.getFullYear()}年${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日 周${WEEK_NAMES[selectedDate.getDay()]} · ${almanac.yearGZ}${almanac.yearZodiac}年${extras ? ' · ' + extras : ''}`;
 
-    const tags = [];
-    tags.push(`<span class="tag${diff > 0 ? ' diff-future' : ''}">${diffText}</span>`);
-    if (myH) tags.push(`<span class="tag my">马·${escapeHtml(myH)}</span>`);
-    if (cnH) tags.push(`<span class="tag ${cnH.type}">${escapeHtml(cnH.label)}</span>`);
-    $('detailBadges').innerHTML = tags.join('');
+    const holCard = $('holidayDetailCard');
+    const holList = $('holidayCardList');
+    const holDiff = $('holidayDiffBadge');
+    const holItems = [];
+    if (myH) {
+      const desc = getHolidayDescription('my', myH);
+      holItems.push(
+        `<div class="holiday-info-item">` +
+        `<div class="holiday-info-top"><span class="tag my">马·${escapeHtml(myH)}</span></div>` +
+        (desc ? `<div class="holiday-info-desc">${escapeHtml(desc)}</div>` : '') +
+        `</div>`
+      );
+    }
+    if (cnH) {
+      const desc = getHolidayDescription('cn', cnH.label);
+      holItems.push(
+        `<div class="holiday-info-item">` +
+        `<div class="holiday-info-top"><span class="tag ${cnH.type}">${escapeHtml(cnH.label)}</span></div>` +
+        (desc ? `<div class="holiday-info-desc">${escapeHtml(desc)}</div>` : '') +
+        `</div>`
+      );
+    }
+    if (holCard && holList) {
+      holCard.style.display = holItems.length > 0 ? 'block' : 'none';
+      holList.innerHTML = holItems.join('');
+    }
+    if (holDiff) {
+      holDiff.innerHTML = `<span class="tag${diff > 0 ? ' diff-future' : ''}">${diffText}</span>`;
+    }
 
     $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
     $('almanacYi').textContent = almanac.yi;
     $('almanacJi').textContent = almanac.ji;
-    renderZiweiDaySummary(selectedDate, info);
 
     const recTags = [];
     let dayExp = 0, dayInc = 0;
@@ -4480,7 +4560,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.24';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.25';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5905,7 +5985,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.24';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.25';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -7264,68 +7344,6 @@
 
 
 
-
-  // ==================== v13.0: 紫微流日 / 流月速览打通日历 ====================
-  function renderZiweiDaySummary(dateObj, lunarInfo) {
-    const titleEl = $('ziweiDayTitle');
-    const bodyEl = $('ziweiDayBody');
-    if (!titleEl || !bodyEl) return;
-    const zw = window.ZiweiEngine;
-    if (!zw || !zw.generateChart) {
-      bodyEl.textContent = '紫微引擎未加载，请前往运势页查看。';
-      return;
-    }
-    let profile = null;
-    try { profile = JSON.parse(localStorage.getItem(ZIWEI_PROFILE_KEY) || 'null'); } catch (_) {}
-    if (!profile || !profile.birthDate) {
-      titleEl.textContent = '紫微流日 / 流月速览';
-      bodyEl.textContent = '点击前往「运势 → 紫微斗数」保存生辰后，这里会自动显示当天的个人流日与流月提示。';
-      return;
-    }
-    const parts = String(profile.birthDate).split('-').map(Number);
-    if (parts.length !== 3 || !parts[0]) return;
-    try {
-      const chart = zw.generateChart({
-        year: parts[0], month: parts[1], day: parts[2],
-        hourIdx: Number(profile.hourIdx) || 0,
-        gender: profile.gender === 'female' ? 'female' : 'male',
-        leapRule: profile.leapRule || 'half',
-        currentYear: dateObj.getFullYear()
-      });
-      const monthIdx = Math.max(0, Math.min(11, (lunarInfo.lunarMonth || (dateObj.getMonth() + 1)) - 1));
-      const dayIdx = Math.max(0, ((lunarInfo.lunarDay || dateObj.getDate()) - 1) % 12);
-      const palaces = chart.palaces || [];
-      const mingPos = palaces.findIndex(p => p.name === '命宫');
-      const basePos = mingPos >= 0 ? mingPos : 0;
-      const flowMonthPal = palaces[(basePos + monthIdx) % 12];
-      const flowDayPal = palaces[(basePos + monthIdx + dayIdx) % 12];
-      const fmName = flowMonthPal ? `${flowMonthPal.name}(${flowMonthPal.branch})` : '-';
-      const fdName = flowDayPal ? `${flowDayPal.name}(${flowDayPal.branch})` : '-';
-      const fdStars = (flowDayPal && flowDayPal.majors && flowDayPal.majors.length)
-        ? flowDayPal.majors.slice(0, 2).map(s => s.name || s).join('·')
-        : '借对宫气势';
-      const who = profile.name ? `${profile.name} · ` : '';
-      titleEl.textContent = `紫微流日 · ${who}${chart.liuNianGZ}年`;
-      bodyEl.textContent = `流月焦点：${fmName} ｜ 流日落宫：${fdName}（${fdStars}）。点此进入完整命盘。`;
-    } catch (_) {
-      bodyEl.textContent = '点击前往「运势 → 紫微斗数」查看完整命盘。';
-    }
-  }
-
-  if ($('ziweiDayCard')) {
-    $('ziweiDayCard').addEventListener('click', () => {
-      switchTab('fortune');
-      if (typeof switchFortuneSubtab === 'function') {
-        switchFortuneSubtab('ziwei');
-      } else {
-        const zwTab = document.querySelector('[data-fortune-tab="ziwei"]');
-        if (zwTab) zwTab.click();
-      }
-    });
-  }
-
-  // 初始化（全部模块与事件绑定均在 IIFE 内完成）
-  populateZodiacSelects();
 
   // ==================== v13.2: 十二生肖运势 ====================
   const SHENGXIAO_PREF_KEY = 'mi_cal_v132_shengxiao_pref';
