@@ -1518,12 +1518,13 @@
       grid-row: 2;
       min-width: 0;
     }
-    #pageCalendar > #countdownCard {
+    #pageCalendar > #dayNotesBox {
       grid-column: 1;
       grid-row: 3;
       min-width: 0;
+      margin-bottom: 0 !important;
     }
-    #pageCalendar > .detail {
+    #pageCalendar > .detail:not(#dayNotesBox) {
       grid-column: 2;
       grid-row: 2 / span 2;
       min-width: 0;
@@ -1693,6 +1694,16 @@
     <div class="grid" id="grid"></div>
     <div class="swipe-hint">左右滑动切换月份 · 点击下方黄历看详情</div>
   </div>
+  <div class="detail" id="dayNotesBox" style="display:none;margin-bottom:12px;padding:13px 16px;">
+    <div class="notes-head" style="margin-bottom:6px;">
+      <span style="font-size:13.5px;font-weight:700;color:var(--text);">当天记事</span>
+      <span style="display:flex;align-items:center;gap:8px;">
+        <span class="notes-count" id="dayNotesCount">0 条</span>
+        <button type="button" id="goRecNotesBtn" style="border:none;background:none;color:var(--primary);font-size:12px;font-weight:600;padding:0;cursor:pointer;">去管理 ›</button>
+      </span>
+    </div>
+    <ul class="note-list" id="noteList" style="margin:0;"></ul>
+  </div>
   <div class="detail">
     <div class="detail-top">
       <div>
@@ -1715,16 +1726,6 @@
         <span class="almanac-more">排盘 ›</span>
       </div>
       <div class="zw-day-body" id="ziweiDayBody">点击前往「运势 → 紫微斗数」保存生辰后即可联动显示。</div>
-    </div>
-    <div class="notes" id="dayNotesBox" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:none;">
-      <div class="notes-head" style="margin-bottom:6px;">
-        <span>当天记录</span>
-        <span style="display:flex;align-items:center;gap:8px;">
-          <span class="notes-count" id="dayNotesCount">0 条</span>
-          <button type="button" id="goRecNotesBtn" style="border:none;background:none;color:var(--primary);font-size:12px;font-weight:600;padding:0;cursor:pointer;">去管理 ›</button>
-        </span>
-      </div>
-      <ul class="note-list" id="noteList" style="margin:0;"></ul>
     </div>
   </div>
 </section>
@@ -2048,7 +2049,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.21</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.22</span>
   </div>
 
   <div class="settings-group">
@@ -4476,7 +4477,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.21';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.22';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5802,7 +5803,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.21';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.22';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
