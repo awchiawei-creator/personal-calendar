@@ -2052,7 +2052,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.23</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.24</span>
   </div>
 
   <div class="settings-group">
@@ -4480,7 +4480,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.23';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.24';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5235,6 +5235,23 @@
     });
   }
 
+  const BACKUP_KEYS = {
+    accent: 'mi_cal_v1311_accent',
+    fontScale: 'mi_cal_v1311_font_scale',
+    lang: 'mi_cal_v1313_lang',
+    widgetOpacity: 'pc_widget_opacity_v1',
+    holidayUrl: 'mi_cal_lite_my_holidays_url',
+    horoscope: 'mi_cal_v8_zodiac_slug',
+    shengxiao: 'mi_cal_v132_shengxiao_pref',
+    ziweiProfile: 'mi_cal_v11_ziwei_profile',
+    baziPref: 'mi_cal_v1313_bazi_birth',
+    stickOverride: 'mi_cal_v8_stick_override',
+    tarotState: 'mi_cal_v11_tarot_state',
+    tarotHistory: 'mi_cal_v11_tarot_history',
+    tarotDiary: 'mi_cal_v1313_tarot_diary',
+    tarotCheckin: 'mi_cal_v1313_tarot_checkin'
+  };
+
   function buildFullBackupPayload() {
     const safeJsonGet = (k, fallback) => {
       try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fallback; } catch (_) { return fallback; }
@@ -5251,26 +5268,26 @@
       period: periodLogs,
       prefs: {
         theme: safeStrGet(THEME_KEY, theme),
-        accent: safeStrGet(ACCENT_KEY, ''),
-        fontScale: safeStrGet(FONT_SCALE_KEY, ''),
-        lang: safeStrGet(LANG_KEY, ''),
-        widgetOpacity: safeStrGet(WIDGET_OPACITY_KEY, ''),
+        accent: safeStrGet(BACKUP_KEYS.accent, ''),
+        fontScale: safeStrGet(BACKUP_KEYS.fontScale, ''),
+        lang: safeStrGet(BACKUP_KEYS.lang, ''),
+        widgetOpacity: safeStrGet(BACKUP_KEYS.widgetOpacity, ''),
         region: safeStrGet(REGION_KEY, region),
         holidayState: holidayState || 'ALL',
-        holidayUrl: safeStrGet(HOLIDAY_URL_KEY, ''),
+        holidayUrl: safeStrGet(BACKUP_KEYS.holidayUrl, ''),
         weekStart: Number(safeStrGet(WEEK_KEY, weekStart)),
-        horoscope: safeStrGet(HOROSCOPE_PREF_KEY, ''),
-        shengxiao: safeStrGet(SHENGXIAO_PREF_KEY, ''),
-        ziweiProfile: safeJsonGet(ZIWEI_PROFILE_KEY, null),
-        baziPref: safeJsonGet(BAZI_PREF_KEY, null),
-        stickOverride: safeStrGet(STICK_OVERRIDE_KEY, ''),
+        horoscope: safeStrGet(BACKUP_KEYS.horoscope, ''),
+        shengxiao: safeStrGet(BACKUP_KEYS.shengxiao, ''),
+        ziweiProfile: safeJsonGet(BACKUP_KEYS.ziweiProfile, null),
+        baziPref: safeJsonGet(BACKUP_KEYS.baziPref, null),
+        stickOverride: safeStrGet(BACKUP_KEYS.stickOverride, ''),
         recPrefs
       },
       tarot: {
-        state: safeJsonGet(TAROT_STATE_KEY, null),
-        history: safeJsonGet(TAROT_HISTORY_KEY, null),
-        diary: safeJsonGet(TAROT_DIARY_KEY, null),
-        checkin: safeJsonGet(TAROT_CHECKIN_KEY, null)
+        state: safeJsonGet(BACKUP_KEYS.tarotState, null),
+        history: safeJsonGet(BACKUP_KEYS.tarotHistory, null),
+        diary: safeJsonGet(BACKUP_KEYS.tarotDiary, null),
+        checkin: safeJsonGet(BACKUP_KEYS.tarotCheckin, null)
       }
     };
   }
@@ -5283,7 +5300,13 @@
   }
 
   function exportBackupAsFile() {
-    const jsonStr = JSON.stringify(buildFullBackupPayload(), null, 2);
+    let jsonStr = '{}';
+    try {
+      jsonStr = JSON.stringify(buildFullBackupPayload(), null, 2);
+    } catch (err) {
+      showToast('生成备份数据失败：' + (err && err.message ? err.message : '未知错误'));
+      return;
+    }
     const fileName = `WannianliAlmanac-backup-${fmtKey(new Date()).replace(/-/g, '')}.json`;
     if (bridge && bridge.exportBackupFile) {
       try { bridge.exportBackupFile(jsonStr, fileName); return; } catch (_) {}
@@ -5530,50 +5553,50 @@
           restoredPrefs = true;
         }
         if (typeof p.accent === 'string' && p.accent) {
-          localStorage.setItem(ACCENT_KEY, p.accent);
+          localStorage.setItem(BACKUP_KEYS.accent, p.accent);
           restoredPrefs = true;
         }
         if (typeof p.fontScale === 'string' && p.fontScale) {
-          localStorage.setItem(FONT_SCALE_KEY, p.fontScale);
+          localStorage.setItem(BACKUP_KEYS.fontScale, p.fontScale);
           restoredPrefs = true;
         }
         if (typeof p.lang === 'string' && p.lang) {
-          localStorage.setItem(LANG_KEY, p.lang);
+          localStorage.setItem(BACKUP_KEYS.lang, p.lang);
           restoredPrefs = true;
         }
         if (typeof p.widgetOpacity === 'string' && p.widgetOpacity) {
-          localStorage.setItem(WIDGET_OPACITY_KEY, p.widgetOpacity);
+          localStorage.setItem(BACKUP_KEYS.widgetOpacity, p.widgetOpacity);
           restoredPrefs = true;
         }
         if (typeof p.holidayUrl === 'string' && p.holidayUrl) {
-          localStorage.setItem(HOLIDAY_URL_KEY, p.holidayUrl);
+          localStorage.setItem(BACKUP_KEYS.holidayUrl, p.holidayUrl);
           restoredPrefs = true;
         }
         if (p.baziPref !== undefined && p.baziPref !== null) {
-          localStorage.setItem(BAZI_PREF_KEY, typeof p.baziPref === 'string' ? p.baziPref : JSON.stringify(p.baziPref));
+          localStorage.setItem(BACKUP_KEYS.baziPref, typeof p.baziPref === 'string' ? p.baziPref : JSON.stringify(p.baziPref));
           restoredPrefs = true;
         }
         if (typeof p.stickOverride === 'string' && p.stickOverride) {
-          localStorage.setItem(STICK_OVERRIDE_KEY, p.stickOverride);
+          localStorage.setItem(BACKUP_KEYS.stickOverride, p.stickOverride);
           restoredPrefs = true;
         }
       }
       if (isFull && parsed.tarot && typeof parsed.tarot === 'object') {
         const t = parsed.tarot;
         if (t.state !== undefined && t.state !== null) {
-          localStorage.setItem(TAROT_STATE_KEY, JSON.stringify(t.state));
+          localStorage.setItem(BACKUP_KEYS.tarotState, JSON.stringify(t.state));
           restoredPrefs = true;
         }
         if (t.history !== undefined && t.history !== null) {
-          localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(t.history));
+          localStorage.setItem(BACKUP_KEYS.tarotHistory, JSON.stringify(t.history));
           restoredPrefs = true;
         }
         if (t.diary !== undefined && t.diary !== null) {
-          localStorage.setItem(TAROT_DIARY_KEY, JSON.stringify(t.diary));
+          localStorage.setItem(BACKUP_KEYS.tarotDiary, JSON.stringify(t.diary));
           restoredPrefs = true;
         }
         if (t.checkin !== undefined && t.checkin !== null) {
-          localStorage.setItem(TAROT_CHECKIN_KEY, JSON.stringify(t.checkin));
+          localStorage.setItem(BACKUP_KEYS.tarotCheckin, JSON.stringify(t.checkin));
           restoredPrefs = true;
         }
       }
@@ -5882,7 +5905,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.23';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.24';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
