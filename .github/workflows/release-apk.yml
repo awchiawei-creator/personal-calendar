@@ -83,12 +83,12 @@ jobs:
 
           if [ -n "$RELEASE_KS_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
             echo "$RELEASE_KS_B64" | base64 -d > release.keystore
-            SIGNED_APK="$OUT_DIR/PersonalCalendar-${TAG_NAME}.apk"
+            SIGNED_APK="$OUT_DIR/personal-wannianli-almanac-${TAG_NAME}.apk"
             "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" aligned.apk
             "$BUILD_TOOLS/apksigner" sign               --ks release.keystore               --ks-pass "env:STORE_PASS"               --ks-key-alias "$KEY_ALIAS"               --key-pass "env:KEY_PASS"               --out "$SIGNED_APK"               aligned.apk
           elif [ -n "$DEBUG_KS_B64" ]; then
             echo "$DEBUG_KS_B64" | base64 -d > debug.keystore
-            SIGNED_APK="$OUT_DIR/PersonalCalendar-${TAG_NAME}-debugsigned.apk"
+            SIGNED_APK="$OUT_DIR/personal-wannianli-almanac-${TAG_NAME}-debugsigned.apk"
             "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" aligned.apk
             "$BUILD_TOOLS/apksigner" sign               --ks debug.keystore               --ks-pass "pass:android"               --ks-key-alias "androiddebugkey"               --key-pass "pass:android"               --out "$SIGNED_APK"               aligned.apk
           else
