@@ -362,8 +362,6 @@ public class HolidayStore {
     public static String getRegionMode(Context context) {
         return "my";
     }
-        return "both";
-    }
 
     public static void setRegionMode(Context context, String region) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
