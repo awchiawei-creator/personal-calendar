@@ -292,6 +292,7 @@ public class MainActivity extends Activity {
         sendBroadcast(intent);
         TodayGlanceWidgetProvider.refreshAll(this);
         CountdownWidgetProvider.refreshAll(this);
+        HorseCalendarWidgetProvider.refreshAll(this);
     }
 
     private void emitUpdateEvent(String type, String message, String tag, String apkName) {
@@ -467,7 +468,7 @@ public class MainActivity extends Activity {
                 }
                 Class<?> providerClass = "today".equals(type)
                         ? TodayGlanceWidgetProvider.class
-                        : ("countdown".equals(type) ? CountdownWidgetProvider.class : MonthCalendarWidgetProvider.class);
+                        : ("countdown".equals(type) ? CountdownWidgetProvider.class : ("horse".equals(type) ? HorseCalendarWidgetProvider.class : MonthCalendarWidgetProvider.class));
                 ComponentName provider = new ComponentName(MainActivity.this, providerClass);
                 try {
                     boolean ok = mgr.requestPinAppWidget(provider, null, null);
