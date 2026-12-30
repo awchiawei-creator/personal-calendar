@@ -2,6 +2,29 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.15（VERSION_CODE=31）
+### 优化与开源准备
+- **精简「关于」页面文案**：
+  - 将设置页底部的「关于」介绍替换为简短清爽的应用说明，并去掉固定版本号（与上方版本信息分离，后续维护更省心）。
+- **更新开源仓库地址**：
+  - 将 `UpdateManager.java` 中的检查更新接口地址更新为 `awchiawei-creator/wannianli-almanac`。
+- **补齐开源项目文件**：
+  - 新增 `README.md` 与 `LICENSE`（MIT 协议）。
+  - 移除一次性签名脚本 `.github/workflows/generate-keystore.yml`。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `README.md`（新增）
+4. `LICENSE`（新增）
+5. `app/src/main/assets/whats_new.txt`
+6. `app/src/main/assets/mi_calendar_lite.html`
+7. `app/src/main/java/com/personalcalendar/update/UpdateManager.java`
+
+*(注：请在 GitHub 仓库手动删除 `.github/workflows/generate-keystore.yml`，因为网页端覆盖上传不会自动删除旧文件。)*
+
+---
+
 ## v13.14（VERSION_CODE=30）
 ### 优化与修复
 - **精简星座运势页标题栏**：

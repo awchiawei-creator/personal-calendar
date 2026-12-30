@@ -2019,7 +2019,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.14</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.15</span>
   </div>
 
   <div class="settings-group">
@@ -2156,7 +2156,7 @@
   <div class="settings-group">
     <div class="settings-group-title">关于</div>
     <div class="setting-desc" id="aboutText">
-      个人万年历 v13.14 · 4 Tab 布局（日历 / 黄历 / 运势[星座、十二生肖、每日一签、紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。
+      个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。
     </div>
   </div>
 </section>
@@ -4026,9 +4026,9 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.14';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.15';
     $('settingsVersionBadge').textContent = `v${ver}`;
-    $('aboutText').textContent = `个人万年历 v${ver} · 4 Tab 布局（日历 / 黄历 / 运势[含紫微斗数、78张离线塔罗] / 设置）。记事、排盘资料与偏好均保存在本机，覆盖安装保留原数据。`;
+    $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
     if ($('syncUrlInput')) $('syncUrlInput').value = saved || '';
     const meta = localStorage.getItem(HOLIDAY_META_KEY);

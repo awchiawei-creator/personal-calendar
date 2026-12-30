@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
 
 public class UpdateManager {
     private static final String LATEST_RELEASE_API =
-            "https://api.github.com/repos/awchiawei-creator/personal-calendar/releases/latest";
+            "https://api.github.com/repos/awchiawei-creator/wannianli-almanac/releases/latest";
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
 
