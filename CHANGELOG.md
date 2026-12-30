@@ -2,6 +2,31 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.17（VERSION_CODE=33）
+### 桌面小组件交互升级
+- **应用内一键添加小组件**：在设置页「桌面月历小组件」与「今日概览小组件」新增「添加到桌面」按钮（基于 `AppWidgetManager.requestPinAppWidget()`，兼容不支持一键添加的桌面并给出提示）。
+- **点击直达（Deep Link）**：
+  - 点击月历小组件中的任意日期，打开 App 自动切换到该年月并选中该日期。
+  - 点击「今日概览」小组件日期/标题区域直达**老黄历**页，点击副标题（倒计时/假期）回到**日历**页。
+- **小组件背景透明度切换**：设置页新增「实体 / 半透明 / 全透明」三档切换，立即保存并同步刷新月历与今日概览小组件。
+- **保留快捷翻月操作**：桌面月历标题栏继续提供 `‹` 上月、`›` 下月 与 `今` 一键回今天按钮。
+
+### 本次上传覆盖文件
+1. `version.properties`
+2. `CHANGELOG.md`
+3. `app/src/main/assets/whats_new.txt`
+4. `app/src/main/assets/mi_calendar_lite.html`
+5. `app/src/main/java/com/personal/calendar/HolidayStore.java`
+6. `app/src/main/java/com/personal/calendar/MonthCalendarWidgetProvider.java`
+7. `app/src/main/java/com/personal/calendar/TodayGlanceWidgetProvider.java`
+8. `app/src/main/java/com/personal/calendar/MainActivity.java`
+9. `app/src/main/res/drawable/widget_bg_dark_translucent.xml`（新增）
+10. `app/src/main/res/drawable/widget_bg_light_translucent.xml`（新增）
+11. `app/src/main/res/drawable/widget_bg_dark_transparent.xml`（新增）
+12. `app/src/main/res/drawable/widget_bg_light_transparent.xml`（新增）
+
+---
+
 ## v13.16（VERSION_CODE=32）
 ### 体验优化与 2027 假期核对
 - **APK 正式包改名**：`.github/workflows/release-apk.yml` 输出文件名调整为 `personal-wannianli-almanac-${TAG_NAME}.apk`。

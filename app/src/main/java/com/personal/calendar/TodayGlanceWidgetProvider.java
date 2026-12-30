@@ -139,7 +139,7 @@ public class TodayGlanceWidgetProvider extends AppWidgetProvider {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_today_glance);
         boolean dark = isDark(context);
 
-        views.setInt(R.id.tg_root, "setBackgroundResource", dark ? R.drawable.widget_bg_dark : R.drawable.widget_bg_light);
+        views.setInt(R.id.tg_root, "setBackgroundResource", HolidayStore.resolveWidgetBgRes(context, dark));
         int textMain = Color.parseColor(dark ? "#F5F5F7" : "#141517");
         int textSub = Color.parseColor(dark ? "#9CA3AF" : "#6B7280");
         int accent = Color.parseColor(dark ? "#3B9EFF" : "#0D84FF");
@@ -160,14 +160,26 @@ public class TodayGlanceWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.tg_sub, cdText != null ? cdText : findNextHolidayText(context, today));
         views.setTextColor(R.id.tg_sub, textSub);
 
-        Intent openIntent = new Intent(context, MainActivity.class);
-        PendingIntent pi = PendingIntent.getActivity(
-                context,
-                1301,
-                openIntent,
+        Intent calIntent = new Intent(context, MainActivity.class);
+        calIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        calIntent.putExtra(MainActivity.EXTRA_TARGET_TAB, "calendar");
+        PendingIntent calPi = PendingIntent.getActivity(
+                context, 1301, calIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-        views.setOnClickPendingIntent(R.id.tg_root, pi);
+
+        Intent almIntent = new Intent(context, MainActivity.class);
+        almIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        almIntent.putExtra(MainActivity.EXTRA_TARGET_TAB, "almanac");
+        PendingIntent almPi = PendingIntent.getActivity(
+                context, 1302, almIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        views.setOnClickPendingIntent(R.id.tg_root, calPi);
+        views.setOnClickPendingIntent(R.id.tg_day_num, almPi);
+        views.setOnClickPendingIntent(R.id.tg_title, almPi);
+        views.setOnClickPendingIntent(R.id.tg_sub, calPi);
 
         mgr.updateAppWidget(widgetId, views);
     }

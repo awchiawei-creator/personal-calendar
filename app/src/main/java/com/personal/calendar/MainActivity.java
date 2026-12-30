@@ -37,6 +37,8 @@ import android.Manifest;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
 
@@ -48,6 +50,11 @@ public class MainActivity extends Activity {
     private volatile String pendingShaUrl;
     private volatile String pendingTagName;
     private volatile String pendingBackupJson;
+    public static final String EXTRA_TARGET_TAB = "extra_target_tab";
+    public static final String EXTRA_TARGET_DATE = "extra_target_date";
+    private volatile String pendingWidgetTab;
+    private volatile String pendingWidgetDate;
+    private volatile boolean pageReady;
     private static final int REQ_EXPORT_BACKUP = 2001;
     private static final int REQ_IMPORT_BACKUP = 2002;
 
@@ -75,7 +82,15 @@ public class MainActivity extends Activity {
         applySystemBars(isEffectiveDark(HolidayStore.getThemeMode(this)));
 
         webView.addJavascriptInterface(new CalendarBridge(), "AndroidBridge");
-        webView.setWebViewClient(new WebViewClient());
+        captureWidgetIntent(getIntent());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                pageReady = true;
+                dispatchPendingWidgetLink();
+            }
+        });
         webView.loadUrl("file:///android_asset/mi_calendar_lite.html");
 
         // 每次启动刷新一次桌面卡片，确保升级后旧缓存立刻按最新逻辑重绘
@@ -89,6 +104,43 @@ public class MainActivity extends Activity {
 
         // 每天最多自动静默检查一次新版本
         autoCheckUpdateIfNeeded();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureWidgetIntent(intent);
+        if (pageReady) {
+            dispatchPendingWidgetLink();
+        }
+    }
+
+    private void captureWidgetIntent(Intent intent) {
+        if (intent == null) return;
+        String tab = intent.getStringExtra(EXTRA_TARGET_TAB);
+        String date = intent.getStringExtra(EXTRA_TARGET_DATE);
+        if (tab != null && !tab.trim().isEmpty()) {
+            pendingWidgetTab = tab.trim();
+        }
+        if (date != null && !date.trim().isEmpty()) {
+            pendingWidgetDate = date.trim();
+        }
+    }
+
+    private void dispatchPendingWidgetLink() {
+        final String tab = pendingWidgetTab;
+        final String date = pendingWidgetDate;
+        if (tab == null && date == null) return;
+        pendingWidgetTab = null;
+        pendingWidgetDate = null;
+        if (webView == null) return;
+        final String qTab = JSONObject.quote(tab != null ? tab : "calendar");
+        final String qDate = JSONObject.quote(date != null ? date : "");
+        webView.post(() -> webView.evaluateJavascript(
+                "if(window.__onWidgetDeepLink) window.__onWidgetDeepLink(" + qTab + "," + qDate + ");",
+                null
+        ));
     }
 
     private void checkAndShowWhatsNewIfUpgraded() {
@@ -376,6 +428,44 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void refreshWidget() {
             notifyWidgetRefresh();
+        }
+
+        @JavascriptInterface
+        public String getWidgetOpacity() {
+            return HolidayStore.getWidgetOpacity(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void saveWidgetOpacity(String mode) {
+            HolidayStore.setWidgetOpacity(MainActivity.this, mode);
+            notifyWidgetRefresh();
+        }
+
+        @JavascriptInterface
+        public void requestPinWidget(final String type) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                    toastUi("当前系统版本不支持一键添加，请在桌面长按手动添加小组件");
+                    return;
+                }
+                AppWidgetManager mgr = AppWidgetManager.getInstance(MainActivity.this);
+                if (mgr == null || !mgr.isRequestPinAppWidgetSupported()) {
+                    toastUi("当前桌面暂不支持一键添加，请在桌面长按空白处手动添加");
+                    return;
+                }
+                Class<?> providerClass = "today".equals(type)
+                        ? TodayGlanceWidgetProvider.class
+                        : MonthCalendarWidgetProvider.class;
+                ComponentName provider = new ComponentName(MainActivity.this, providerClass);
+                try {
+                    boolean ok = mgr.requestPinAppWidget(provider, null, null);
+                    if (!ok) {
+                        toastUi("未能唤起添加弹窗，请在桌面手动添加小组件");
+                    }
+                } catch (Exception e) {
+                    toastUi("无法添加小组件：" + e.getMessage());
+                }
+            });
         }
 
         @JavascriptInterface

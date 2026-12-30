@@ -462,7 +462,7 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         String regionMode = HolidayStore.getRegionMode(context);
         int weekStart = HolidayStore.getWeekStart(context);
 
-        int bgRes = isDark ? R.drawable.widget_bg_dark : R.drawable.widget_bg_light;
+        int bgRes = HolidayStore.resolveWidgetBgRes(context, isDark);
         int todayBgRes = isDark ? R.drawable.widget_today_bg_dark : R.drawable.widget_today_bg_light;
         int colorPrimaryText = Color.parseColor(isDark ? "#F5F5F7" : "#141517");
         int colorSub = Color.parseColor(isDark ? "#9CA3AF" : "#6B7280");
@@ -507,7 +507,8 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widgetToday, makeBroadcast(context, ACTION_TODAY, 103));
 
         Intent openIntent = new Intent(context, MainActivity.class);
-        openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        openIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        openIntent.putExtra(MainActivity.EXTRA_TARGET_TAB, "calendar");
         PendingIntent openPi = PendingIntent.getActivity(
                 context, 200, openIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
@@ -585,7 +586,15 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
                 }
             }
 
-            views.setOnClickPendingIntent(CELL_IDS[i], openPi);
+            Intent dayIntent = new Intent(context, MainActivity.class);
+            dayIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            dayIntent.putExtra(MainActivity.EXTRA_TARGET_TAB, "calendar");
+            dayIntent.putExtra(MainActivity.EXTRA_TARGET_DATE, key);
+            PendingIntent dayPi = PendingIntent.getActivity(
+                    context, 400 + i, dayIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+            views.setOnClickPendingIntent(CELL_IDS[i], dayPi);
             cursor.add(Calendar.DAY_OF_MONTH, 1);
         }
 

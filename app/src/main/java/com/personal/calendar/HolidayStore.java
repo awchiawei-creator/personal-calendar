@@ -23,6 +23,7 @@ public class HolidayStore {
     private static final String KEY_THEME_MODE = "theme_mode";
     private static final String KEY_REGION_MODE = "region_mode";
     private static final String KEY_WEEK_START = "week_start";
+    private static final String KEY_WIDGET_OPACITY = "widget_opacity";
     private static final String KEY_COUNTDOWNS_JSON = "countdowns_json";
     private static final String TAG = "HolidayStore";
 
@@ -452,6 +453,35 @@ public class HolidayStore {
         } finally {
             if (conn != null) conn.disconnect();
         }
+    }
+
+
+    public static String getWidgetOpacity(Context context) {
+        String val = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_WIDGET_OPACITY, "solid");
+        if ("translucent".equals(val) || "transparent".equals(val) || "solid".equals(val)) {
+            return val;
+        }
+        return "solid";
+    }
+
+    public static void setWidgetOpacity(Context context, String mode) {
+        String safe = ("translucent".equals(mode) || "transparent".equals(mode)) ? mode : "solid";
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_WIDGET_OPACITY, safe)
+                .apply();
+    }
+
+    public static int resolveWidgetBgRes(Context context, boolean isDark) {
+        String op = getWidgetOpacity(context);
+        if ("transparent".equals(op)) {
+            return isDark ? R.drawable.widget_bg_dark_transparent : R.drawable.widget_bg_light_transparent;
+        }
+        if ("translucent".equals(op)) {
+            return isDark ? R.drawable.widget_bg_dark_translucent : R.drawable.widget_bg_light_translucent;
+        }
+        return isDark ? R.drawable.widget_bg_dark : R.drawable.widget_bg_light;
     }
 
     public static String getCountdownsJson(Context context) {

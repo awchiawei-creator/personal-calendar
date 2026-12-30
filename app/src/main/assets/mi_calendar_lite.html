@@ -2019,7 +2019,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.16</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.17</span>
   </div>
 
   <div class="settings-group">
@@ -2088,11 +2088,32 @@
     </div>
     <div class="settings-divider"></div>
     <div class="setting-row">
-      <div>
+      <div style="min-width:0;flex:1;padding-right:8px;">
         <div class="setting-label">桌面月历小组件</div>
-        <div class="setting-desc">如桌面卡片未及时刷新，可点击手动同步。</div>
+        <div class="setting-desc">点击日期直达详情，标题栏支持翻月与回今天。</div>
       </div>
-      <button type="button" class="fortune-btn" id="refreshWidgetBtn">立即刷新</button>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="fortune-btn primary" id="pinMonthWidgetBtn">添加到桌面</button>
+        <button type="button" class="fortune-btn" id="refreshWidgetBtn">刷新</button>
+      </div>
+    </div>
+    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <div style="min-width:0;flex:1;padding-right:8px;">
+        <div class="setting-label">今日概览小组件</div>
+        <div class="setting-desc">点日期进黄历，点倒计时/假期条回日历。</div>
+      </div>
+      <button type="button" class="fortune-btn" id="pinTodayWidgetBtn">添加到桌面</button>
+    </div>
+    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <div>
+        <div class="setting-label">小组件背景透明度</div>
+        <div class="setting-desc">切换后立即同步到桌面卡片。</div>
+      </div>
+      <div class="seg-group" id="widgetOpacitySeg">
+        <button type="button" class="seg-btn active" data-opacity="solid">实体</button>
+        <button type="button" class="seg-btn" data-opacity="translucent">半透明</button>
+        <button type="button" class="seg-btn" data-opacity="transparent">透明</button>
+      </div>
     </div>
   </div>
 
@@ -4034,7 +4055,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.16';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.17';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4075,6 +4096,58 @@
     }
     showToast('请在 Android App 中使用桌面小组件');
   });
+  if ($('pinMonthWidgetBtn')) {
+    $('pinMonthWidgetBtn').addEventListener('click', () => {
+      if (bridge && bridge.requestPinWidget) {
+        try { bridge.requestPinWidget('month'); return; } catch (_) {}
+      }
+      showToast('请在 Android App 中添加桌面小组件');
+    });
+  }
+  if ($('pinTodayWidgetBtn')) {
+    $('pinTodayWidgetBtn').addEventListener('click', () => {
+      if (bridge && bridge.requestPinWidget) {
+        try { bridge.requestPinWidget('today'); return; } catch (_) {}
+      }
+      showToast('请在 Android App 中添加桌面小组件');
+    });
+  }
+  const WIDGET_OPACITY_KEY = 'pc_widget_opacity_v1';
+  function applyWidgetOpacityUI(mode) {
+    const safe = (mode === 'translucent' || mode === 'transparent') ? mode : 'solid';
+    document.querySelectorAll('#widgetOpacitySeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.opacity === safe);
+    });
+  }
+  try {
+    let initOp = localStorage.getItem(WIDGET_OPACITY_KEY) || 'solid';
+    if (bridge && bridge.getWidgetOpacity) {
+      const nOp = bridge.getWidgetOpacity();
+      if (nOp === 'solid' || nOp === 'translucent' || nOp === 'transparent') initOp = nOp;
+    }
+    applyWidgetOpacityUI(initOp);
+  } catch (_) {}
+  document.querySelectorAll('#widgetOpacitySeg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.opacity || 'solid';
+      try { localStorage.setItem(WIDGET_OPACITY_KEY, mode); } catch (_) {}
+      applyWidgetOpacityUI(mode);
+      if (bridge && bridge.saveWidgetOpacity) {
+        try { bridge.saveWidgetOpacity(mode); } catch (_) {}
+      }
+      showToast('已更新小组件透明度');
+    });
+  });
+  window.__onWidgetDeepLink = function(tab, dateStr) {
+    if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      const parts = dateStr.split('-').map(Number);
+      viewYear = parts[0];
+      viewMonth = parts[1] - 1;
+      selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+      renderAll();
+    }
+    switchTab(tab === 'almanac' ? 'almanac' : 'calendar');
+  };
   $('toggleAllNotesBtn').addEventListener('click', () => {
     if ($('notesSearchInput') && $('notesSearchInput').value.trim()) {
       $('notesSearchInput').value = '';
@@ -4607,7 +4680,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.16';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.17';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
