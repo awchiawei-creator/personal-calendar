@@ -2064,7 +2064,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.25</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.26</span>
   </div>
 
   <div class="settings-group">
@@ -3149,9 +3149,17 @@
     if (sub === 'lot') renderFortunePage();
     if (sub === 'ziwei') renderZiweiChart(false);
     if (sub === 'tarot') renderTarotSection();
-    if (sub === 'match') { initMatchSelectors(); renderMatchEmptyIfNeeded(); }
-    if (sub === 'yijing') { renderYijingEmptyIfNeeded(); }
-    if (sub === 'bazi') { initBaziForm(); }
+    if (sub === 'match') {
+      if (typeof window.__initMatchSelectors === 'function') window.__initMatchSelectors();
+      if (typeof window.__renderMatchEmptyIfNeeded === 'function') window.__renderMatchEmptyIfNeeded();
+    }
+    if (sub === 'yijing') {
+      if (typeof window.__renderYijingEmptyIfNeeded === 'function') window.__renderYijingEmptyIfNeeded();
+    }
+    if (sub === 'bazi') {
+      if (typeof window.__initBaziForm === 'function') window.__initBaziForm();
+      else if (typeof populateBaziHourOptions === 'function') populateBaziHourOptions();
+    }
   }
   document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
@@ -3441,6 +3449,7 @@
     $('almanacJi').textContent = almanac.ji;
 
     const recTags = [];
+    const ledgerItems = [];
     let dayExp = 0, dayInc = 0;
     if (recPrefs.ledgerEnabled) {
       for (const e of ledgerEntries) {
@@ -3449,8 +3458,8 @@
           else dayExp += Number(e.amount) || 0;
         }
       }
-      if (dayExp > 0) recTags.push(`<span class="tag ledger-exp" data-rec-jump-pane="ledger" style="cursor:pointer;">支出 ${fmtMoney(dayExp)}</span>`);
-      if (dayInc > 0) recTags.push(`<span class="tag ledger-tag" data-rec-jump-pane="ledger" style="cursor:pointer;">收入 ${fmtMoney(dayInc)}</span>`);
+      if (dayExp > 0) ledgerItems.push({ label: `支出 ${fmtMoney(dayExp)}`, cls: 'ledger-exp' });
+      if (dayInc > 0) ledgerItems.push({ label: `收入 ${fmtMoney(dayInc)}`, cls: 'ledger-tag' });
     }
     let ps = null;
     if (recPrefs.periodEnabled) {
@@ -3460,16 +3469,17 @@
     }
 
     const list = Array.isArray(notes[key]) ? notes[key] : [];
-    const totalCount = list.length + recTags.length;
+    const listTotal = list.length + ledgerItems.length;
+    const totalCount = listTotal + recTags.length;
     const box = $('dayNotesBox');
     if (box) box.style.display = totalCount > 0 ? 'block' : 'none';
     if ($('dayNotesCount')) {
-      $('dayNotesCount').textContent = recTags.length === 0 ? `${list.length} 条` : `${totalCount} 项`;
+      $('dayNotesCount').textContent = (recTags.length === 0 && ledgerItems.length === 0) ? `${list.length} 条` : `${totalCount} 项`;
     }
     const recTagsEl = $('dayRecTags');
     if (recTagsEl) {
       recTagsEl.style.display = recTags.length > 0 ? 'flex' : 'none';
-      recTagsEl.style.marginBottom = (recTags.length > 0 && list.length > 0) ? '8px' : '0';
+      recTagsEl.style.marginBottom = (recTags.length > 0 && listTotal > 0) ? '8px' : '0';
       recTagsEl.innerHTML = recTags.join('');
       recTagsEl.querySelectorAll('[data-rec-jump-pane]').forEach(el => {
         el.addEventListener('click', () => {
@@ -3480,15 +3490,20 @@
       });
     }
     if ($('noteList')) {
-      $('noteList').style.display = list.length > 0 ? '' : 'none';
-      $('noteList').innerHTML = list.map(text =>
-        `<li class="note-item" style="cursor:pointer;"><span>${escapeHtml(text)}</span></li>`
+      $('noteList').style.display = listTotal > 0 ? '' : 'none';
+      const ledgerHtml = ledgerItems.map(it =>
+        `<li class="note-item" data-rec-jump-pane="ledger" style="cursor:pointer;"><span style="display:flex;align-items:center;gap:8px;"><span class="tag ${it.cls}" style="padding:2px 7px;font-size:11px;">${it.cls === 'ledger-exp' ? '支出' : '收入'}</span><span>${escapeHtml(it.label.replace(/^(支出|收入)\s+/, ''))}</span></span></li>`
       ).join('');
+      const notesHtml = list.map(text =>
+        `<li class="note-item" data-rec-jump-pane="notes" style="cursor:pointer;"><span>${escapeHtml(text)}</span></li>`
+      ).join('');
+      $('noteList').innerHTML = ledgerHtml + notesHtml;
       $('noteList').querySelectorAll('.note-item').forEach(li => {
         li.addEventListener('click', () => {
-          if ($('recNoteDateInput')) $('recNoteDateInput').value = key;
+          const pane = li.getAttribute('data-rec-jump-pane') || 'notes';
+          if (pane === 'notes' && $('recNoteDateInput')) $('recNoteDateInput').value = key;
           switchTab('records');
-          if (typeof switchRecPane === 'function') switchRecPane('notes');
+          if (typeof switchRecPane === 'function') switchRecPane(pane);
         });
       });
     }
@@ -4560,7 +4575,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.25';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.26';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5833,6 +5848,7 @@
     return { nameA, nameB, zA: zA.name, zB: zB.name, sA, sB, zScore, zDesc, sScore, sRel, sDesc, total, vibe, tip };
   }
 
+  window.__initMatchSelectors = initMatchSelectors;
   function initMatchSelectors() {
     const zA = $('matchZodiacA'), zB = $('matchZodiacB');
     const sA = $('matchSxA'), sB = $('matchSxB');
@@ -5985,7 +6001,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.25';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.26';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -6057,6 +6073,7 @@
   if ($('horoShareCardBtn')) $('horoShareCardBtn').addEventListener('click', () => handleHoroCard('share'));
   if ($('lotSaveCardBtn')) $('lotSaveCardBtn').addEventListener('click', () => handleLotCard('save'));
   if ($('lotShareCardBtn')) $('lotShareCardBtn').addEventListener('click', () => handleLotCard('share'));
+  window.__renderMatchEmptyIfNeeded = renderMatchEmptyIfNeeded;
   function renderMatchEmptyIfNeeded() {
     const box = $('matchResultBox');
     if (box && !lastMatchData) {
@@ -6355,6 +6372,7 @@
     `;
   }
 
+  window.__renderYijingEmptyIfNeeded = renderYijingEmptyIfNeeded;
   function renderYijingEmptyIfNeeded() {
     const box = $('yjResultBox');
     if (box && !box.innerHTML.trim()) {
@@ -6519,6 +6537,7 @@
     }
   }
 
+  window.__initBaziForm = initBaziForm;
   function calcAndRenderBazi() {
     const box = $('baziResultBox');
     const dtVal = ($('baziBirthDate') && $('baziBirthDate').value) || '';
@@ -7344,6 +7363,22 @@
 
 
 
+
+  // 初始化（全部模块与事件绑定均在 IIFE 内完成）
+  function populateBaziHourOptions() {
+    const hrSel = $('baziBirthHour');
+    if (hrSel && hrSel.options.length === 0) {
+      const labels = [
+        '子时 (23:00-00:59)', '丑时 (01:00-02:59)', '寅时 (03:00-04:59)', '卯时 (05:00-06:59)',
+        '辰时 (07:00-08:59)', '巳时 (09:00-10:59)', '午时 (11:00-12:59)', '未时 (13:00-14:59)',
+        '申时 (15:00-16:59)', '酉时 (17:00-18:59)', '戌时 (19:00-20:59)', '亥时 (21:00-22:59)'
+      ];
+      labels.forEach((lbl, idx) => hrSel.add(new Option(lbl, String(idx))));
+      hrSel.value = '6';
+    }
+  }
+  populateZodiacSelects();
+  populateBaziHourOptions();
 
   // ==================== v13.2: 十二生肖运势 ====================
   const SHENGXIAO_PREF_KEY = 'mi_cal_v132_shengxiao_pref';
