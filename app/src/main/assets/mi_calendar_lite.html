@@ -683,7 +683,7 @@
   .bottom-nav {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 520px;
     background: var(--nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 4px 4px max(6px, env(safe-area-inset-bottom)); z-index: 15;
   }
   .nav-item {
@@ -1716,48 +1716,16 @@
       </div>
       <div class="zw-day-body" id="ziweiDayBody">点击前往「运势 → 紫微斗数」保存生辰后即可联动显示。</div>
     </div>
-    <div class="notes">
-      <div class="notes-head">
-        <span>当天本地记事（仅保存在本机）</span>
-        <span class="notes-count" id="dayNotesCount">0 条</span>
+    <div class="notes" id="dayNotesBox" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:none;">
+      <div class="notes-head" style="margin-bottom:6px;">
+        <span>当天记录</span>
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span class="notes-count" id="dayNotesCount">0 条</span>
+          <button type="button" id="goRecNotesBtn" style="border:none;background:none;color:var(--primary);font-size:12px;font-weight:600;padding:0;cursor:pointer;">去管理 ›</button>
+        </span>
       </div>
-      <div class="note-input-row">
-        <input type="text" id="noteInput" placeholder="输入备忘或日程...">
-        <button type="button" id="addNoteBtn">添加</button>
-      </div>
-      <div class="note-remind-row">
-        <span>本地提醒：</span>
-        <select id="noteRemindMode" aria-label="记事提醒">
-          <option value="none">不提醒</option>
-          <option value="day">当天 09:00</option>
-        </select>
-      </div>
-      <ul class="note-list" id="noteList"></ul>
+      <ul class="note-list" id="noteList" style="margin:0;"></ul>
     </div>
-  </div>
-  <div class="cd-card" id="countdownCard">
-    <div class="cd-head">
-      <span>重要日期倒计时</span>
-      <span class="notes-count" id="countdownCount">0 项</span>
-    </div>
-    <div class="cd-form">
-      <input type="text" id="cdTitleInput" placeholder="例如：生日 / 纪念日 / 出国">
-      <input type="date" id="cdDateInput" aria-label="目标日期">
-      <button type="button" id="addCdBtn">添加</button>
-      <div class="cd-opts-row">
-        <select id="cdCalType" aria-label="历法">
-          <option value="solar">公历</option>
-          <option value="lunar">农历（按所选日期换算）</option>
-        </select>
-        <select id="cdRemindMode" aria-label="倒计时提醒">
-          <option value="none">不提醒</option>
-          <option value="day">当天 09:00</option>
-          <option value="prev">提前1天 09:00</option>
-        </select>
-        <label class="cd-check"><input type="checkbox" id="cdRepeatYearly"> 每年重复</label>
-      </div>
-    </div>
-    <div class="cd-list" id="countdownList"></div>
   </div>
 </section>
 
@@ -2080,7 +2048,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.20</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.21</span>
   </div>
 
   <div class="settings-group">
@@ -2358,6 +2326,17 @@
             <button type="button" class="seg-btn" data-rec-mode="countup">纪念日</button>
           </div>
         </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="recCalType" class="fortune-select" style="flex:1;" aria-label="历法">
+            <option value="solar">公历</option>
+            <option value="lunar">农历（按所选日期换算）</option>
+          </select>
+          <select id="recRemindMode" class="fortune-select" style="flex:1;" aria-label="倒计时提醒">
+            <option value="none">不提醒</option>
+            <option value="day">当天 09:00</option>
+            <option value="prev">提前1天 09:00</option>
+          </select>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <label style="font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;white-space:nowrap;">
             <input type="checkbox" id="recRepeatChk"> 每年重复
@@ -2385,6 +2364,22 @@
 
   <!-- 日历记事 -->
   <div class="rec-pane" id="recPaneNotes">
+    <div class="settings-group" style="padding:12px;">
+      <div class="settings-group-title" style="margin:0 0 8px;">新增记事</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="date" id="recNoteDateInput" class="fortune-select" style="flex:1;" aria-label="记事日期">
+          <select id="recNoteRemindMode" class="fortune-select" style="flex:1;" aria-label="记事提醒">
+            <option value="none">不提醒</option>
+            <option value="day">当天 09:00</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="recNoteInput" class="fortune-select" style="flex:1;text-align:left;" placeholder="输入备忘或日程..." maxlength="120">
+          <button type="button" class="fortune-btn primary" id="recNoteAddBtn" style="flex-shrink:0;">添加</button>
+        </div>
+      </div>
+    </div>
     <div class="settings-group">
       <div class="setting-row" style="padding-bottom:6px;">
         <span class="settings-group-title" style="margin:0;">日历记事汇总</span>
@@ -2500,15 +2495,11 @@
   </div>
 </section>
 
-<!-- 底部 5 Tab 导航栏 -->
+<!-- 底部 4 Tab 导航栏 -->
 <nav class="bottom-nav" aria-label="主导航">
   <button type="button" class="nav-item active" data-tab="calendar" id="navCalendar">
     <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/></svg>
     <span>日历</span>
-  </button>
-  <button type="button" class="nav-item" data-tab="almanac" id="navAlmanac">
-    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21V5.5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
-    <span>黄历</span>
   </button>
   <button type="button" class="nav-item" data-tab="records" id="navRecords">
     <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
@@ -3109,13 +3100,17 @@
 
   // Tab 切换
   function switchTab(tab) {
-    if (!['calendar', 'almanac', 'records', 'fortune', 'settings'].includes(tab)) tab = 'calendar';
+    if (tab === 'almanac') {
+      switchTab('calendar');
+      if (typeof openAlmanacModal === 'function') openAlmanacModal();
+      return;
+    }
+    if (!['calendar', 'records', 'fortune', 'settings'].includes(tab)) tab = 'calendar';
     activeTab = tab;
     document.querySelectorAll('.tab-page').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
-    const pageMap = { calendar: 'pageCalendar', almanac: 'pageAlmanac', records: 'pageRecords', fortune: 'pageFortune', settings: 'pageSettings' };
+    const pageMap = { calendar: 'pageCalendar', records: 'pageRecords', fortune: 'pageFortune', settings: 'pageSettings' };
     $(pageMap[tab]).classList.add('active');
-    if (tab === 'almanac') renderAlmanacPage();
     if (tab === 'records' && typeof renderRecordsPage === 'function') renderRecordsPage();
     if (tab === 'fortune') {
       renderFortunePage();
@@ -3399,23 +3394,21 @@
     renderZiweiDaySummary(selectedDate, info);
 
     const list = Array.isArray(notes[key]) ? notes[key] : [];
-    $('dayNotesCount').textContent = `${list.length} 条`;
-    $('noteList').innerHTML = list.map((text, idx) =>
-      `<li class="note-item"><span>${escapeHtml(text)}</span><button type="button" class="note-del" data-idx="${idx}" aria-label="删除">×</button></li>`
-    ).join('');
-
-    $('noteList').querySelectorAll('.note-del').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.idx);
-        notes[key].splice(idx, 1);
-        if (notes[key].length === 0) delete notes[key];
-        localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-        renderGrid();
-        renderDetail();
-        renderAllNotesSection();
-        showToast('已删除记事');
+    const box = $('dayNotesBox');
+    if (box) box.style.display = list.length > 0 ? 'block' : 'none';
+    if ($('dayNotesCount')) $('dayNotesCount').textContent = `${list.length} 条`;
+    if ($('noteList')) {
+      $('noteList').innerHTML = list.map(text =>
+        `<li class="note-item" style="cursor:pointer;"><span>${escapeHtml(text)}</span></li>`
+      ).join('');
+      $('noteList').querySelectorAll('.note-item').forEach(li => {
+        li.addEventListener('click', () => {
+          if ($('recNoteDateInput')) $('recNoteDateInput').value = key;
+          switchTab('records');
+          if (typeof switchRecPane === 'function') switchRecPane('notes');
+        });
       });
-    });
+    }
   }
 
   function buildAlmanacHtml(dateObj) {
@@ -4483,7 +4476,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.20';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.21';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4658,21 +4651,24 @@
       const entries = [];
       for (const [dKey, arr] of Object.entries(notes)) {
         if (!Array.isArray(arr)) continue;
-        arr.forEach(n => {
+        arr.forEach((n, idx) => {
           const txt = typeof n === 'string' ? n : (n && (n.text || n.title || '') || '');
           if (!txt) return;
           if (q && !dKey.toLowerCase().includes(q) && !txt.toLowerCase().includes(q)) return;
-          entries.push({ dKey, txt });
+          entries.push({ dKey, txt, idx });
         });
       }
       entries.sort((a, b) => b.dKey.localeCompare(a.dKey));
       if (ncEl) ncEl.textContent = `${entries.length} 条`;
       if (!entries.length) {
-        nlEl.innerHTML = '<div style="font-size:13px;color:var(--text-sub);text-align:center;padding:10px 0;">暂无匹配记事</div>';
+        nlEl.innerHTML = '<div style="font-size:13px;color:var(--sub);text-align:center;padding:10px 0;">暂无匹配记事</div>';
       } else {
-        nlEl.innerHTML = entries.slice(0, 60).map(e => `<div data-rec-jump="${escRec(e.dKey)}" style="padding:8px 10px;border-radius:10px;background:var(--surface-2,rgba(128,128,128,0.08));cursor:pointer;">
-          <div style="font-size:12px;color:var(--primary);font-weight:600;">${escRec(e.dKey)}</div>
-          <div style="font-size:13px;color:var(--text-main);margin-top:2px;word-break:break-word;">${escRec(e.txt)}</div>
+        nlEl.innerHTML = entries.slice(0, 80).map(e => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2,rgba(128,128,128,0.08));">
+          <div data-rec-jump="${escRec(e.dKey)}" style="flex:1;min-width:0;cursor:pointer;">
+            <div style="font-size:12px;color:var(--primary);font-weight:600;">${escRec(e.dKey)}</div>
+            <div style="font-size:13px;color:var(--text);margin-top:2px;word-break:break-word;">${escRec(e.txt)}</div>
+          </div>
+          <button type="button" class="fortune-btn" data-rec-note-del="${escRec(e.dKey)}|${e.idx}" style="padding:3px 7px;font-size:11px;flex-shrink:0;">删</button>
         </div>`).join('');
         nlEl.querySelectorAll('[data-rec-jump]').forEach(el => {
           el.addEventListener('click', () => {
@@ -4684,6 +4680,22 @@
               selectedDate = new Date(p[0], p[1] - 1, p[2]);
               renderAll();
               switchTab('calendar');
+            }
+          });
+        });
+        nlEl.querySelectorAll('[data-rec-note-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [dKey, idxStr] = (btn.getAttribute('data-rec-note-del') || '').split('|');
+            const idx = Number(idxStr);
+            if (Array.isArray(notes[dKey]) && idx >= 0 && idx < notes[dKey].length) {
+              notes[dKey].splice(idx, 1);
+              if (notes[dKey].length === 0) delete notes[dKey];
+              localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+              renderGrid();
+              renderDetail();
+              renderAllNotesSection();
+              renderRecordsPage();
+              showToast('已删除记事');
             }
           });
         });
@@ -4728,21 +4740,71 @@
         showToast('请填写标题和有效日期');
         return;
       }
-      countdowns.push({
+      const isLunar = $('recCalType') ? $('recCalType').value === 'lunar' : false;
+      const cdRemind = $('recRemindMode') ? $('recRemindMode').value : 'none';
+      const entry = {
         id: 'cd_' + Date.now(),
         title,
         date: dateStr,
         mode: recMode,
         repeatYearly: Boolean($('recRepeatChk') && $('recRepeatChk').checked && recMode === 'countdown'),
-        isLunar: false
-      });
+        isLunar,
+        remindMode: cdRemind
+      };
+      countdowns.push(entry);
       saveCountdowns();
+      if (cdRemind !== 'none' && typeof computeReminderMillis === 'function') {
+        const targetMs = computeReminderMillis(dateStr, cdRemind);
+        if (targetMs > Date.now() && bridge && bridge.scheduleReminder) {
+          try {
+            if (bridge.requestNotificationPermission) bridge.requestNotificationPermission();
+            const label = cdRemind === 'prev' ? '明天就是：' : '今天就是：';
+            bridge.scheduleReminder('cd_' + entry.id, '重要日期提醒', label + title, targetMs);
+          } catch (_) {}
+        }
+      }
       if ($('recTitleInput')) $('recTitleInput').value = '';
       if ($('recAddFormCard')) $('recAddFormCard').style.display = 'none';
       renderRecordsPage();
       showToast('已保存并同步桌面小组件');
     });
   }
+
+  if ($('recNoteDateInput') && !$('recNoteDateInput').value) {
+    $('recNoteDateInput').value = fmtKey(selectedDate);
+  }
+  function addNoteFromRecords() {
+    const val = ($('recNoteInput') ? $('recNoteInput').value : '').trim();
+    if (!val) { showToast('请输入记事内容'); return; }
+    const key = ($('recNoteDateInput') ? $('recNoteDateInput').value : '').trim() || fmtKey(selectedDate);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) { showToast('请选择有效日期'); return; }
+    if (!Array.isArray(notes[key])) notes[key] = [];
+    notes[key].push(val);
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    if ($('recNoteInput')) $('recNoteInput').value = '';
+    renderGrid();
+    renderDetail();
+    renderAllNotesSection();
+    renderRecordsPage();
+    const nRemind = $('recNoteRemindMode') ? $('recNoteRemindMode').value : 'none';
+    if (nRemind === 'day' && typeof computeReminderMillis === 'function') {
+      const targetMs = computeReminderMillis(key, 'day');
+      if (targetMs > Date.now() && bridge && bridge.scheduleReminder) {
+        try {
+          if (bridge.requestNotificationPermission) bridge.requestNotificationPermission();
+          bridge.scheduleReminder('note_' + key + '_' + notes[key].length, '今日记事提醒', val, targetMs);
+        } catch (_) {}
+        showToast('已添加记事并设置提醒');
+      } else {
+        showToast('已添加记事（所选提醒时间已过）');
+      }
+    } else {
+      showToast('已添加记事');
+    }
+  }
+  if ($('recNoteAddBtn')) $('recNoteAddBtn').addEventListener('click', addNoteFromRecords);
+  if ($('recNoteInput')) $('recNoteInput').addEventListener('keydown', e => { if (e.key === 'Enter') addNoteFromRecords(); });
+
   if ($('recNotesSearch')) {
     $('recNotesSearch').addEventListener('input', renderRecordsPage);
   }
@@ -5740,7 +5802,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.20';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.21';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -6514,8 +6576,15 @@
       showToast('已添加记事');
     }
   }
-  $('addNoteBtn').addEventListener('click', addNote);
-  $('noteInput').addEventListener('keydown', e => { if (e.key === 'Enter') addNote(); });
+  if ($('addNoteBtn')) $('addNoteBtn').addEventListener('click', addNote);
+  if ($('noteInput')) $('noteInput').addEventListener('keydown', e => { if (e.key === 'Enter') addNote(); });
+  if ($('goRecNotesBtn')) {
+    $('goRecNotesBtn').addEventListener('click', () => {
+      if ($('recNoteDateInput')) $('recNoteDateInput').value = fmtKey(selectedDate);
+      switchTab('records');
+      if (typeof switchRecPane === 'function') switchRecPane('notes');
+    });
+  }
 
   let touchStartX = 0;
   $('calCard').addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
@@ -6876,6 +6945,7 @@
 
   function renderCountdowns() {
     const listEl = $('countdownList');
+    if (!listEl) return;
     const countEl = $('countdownCount');
     const dateInput = $('cdDateInput');
     if (!listEl || !countEl) return;
