@@ -77,7 +77,7 @@ public class UpdateManager {
         io.execute(() -> {
             HttpURLConnection conn = null;
             try {
-                String ua = "WannianliAlmanac-Android/" + (currentVersionName != null ? currentVersionName : "13.16");
+                String ua = "WannianliAlmanac-Android/" + (currentVersionName != null ? currentVersionName : "13.18");
                 conn = openGet(LATEST_RELEASE_API, ua, 12000, 12000);
                 int code = conn.getResponseCode();
                 String body = readAll(code >= 400 ? conn.getErrorStream() : conn.getInputStream());
@@ -96,6 +96,8 @@ public class UpdateManager {
                 }
 
                 String apkUrl = null, apkName = null, shaUrl = null;
+                String bestApkUrl = null, bestApkName = null;
+                String expectedPrefix = "personal-wannianli-almanac-" + tagName;
                 JSONArray assets = obj.optJSONArray("assets");
                 if (assets != null) {
                     for (int i = 0; i < assets.length(); i++) {
@@ -103,12 +105,23 @@ public class UpdateManager {
                         String name = a.optString("name", "");
                         String dl = a.optString("browser_download_url", "");
                         if (name.endsWith(".apk")) {
+                            if (name.startsWith(expectedPrefix)) {
+                                bestApkName = name;
+                                bestApkUrl = dl;
+                            } else if (bestApkName == null && name.startsWith("personal-wannianli-almanac-")) {
+                                bestApkName = name;
+                                bestApkUrl = dl;
+                            }
                             apkName = name;
                             apkUrl = dl;
                         } else if ("SHA256SUMS.txt".equals(name)) {
                             shaUrl = dl;
                         }
                     }
+                }
+                if (bestApkName != null && bestApkUrl != null) {
+                    apkName = bestApkName;
+                    apkUrl = bestApkUrl;
                 }
 
                 if (apkUrl == null || shaUrl == null) {
@@ -185,7 +198,7 @@ public class UpdateManager {
     }
 
     private static String fetchText(String urlStr) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "WannianliAlmanac-Android/13.16", 12000, 12000);
+        HttpURLConnection conn = openGet(urlStr, "WannianliAlmanac-Android/13.18", 12000, 12000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
@@ -206,7 +219,7 @@ public class UpdateManager {
     }
 
     private static void downloadToFile(String urlStr, File out) throws Exception {
-        HttpURLConnection conn = openGet(urlStr, "WannianliAlmanac-Android/13.16", 15000, 35000);
+        HttpURLConnection conn = openGet(urlStr, "WannianliAlmanac-Android/13.18", 15000, 35000);
         try {
             int code = conn.getResponseCode();
             if (code < 200 || code >= 300) throw new Exception("HTTP " + code);

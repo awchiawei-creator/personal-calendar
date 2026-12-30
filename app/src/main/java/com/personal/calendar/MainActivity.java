@@ -291,6 +291,7 @@ public class MainActivity extends Activity {
         intent.setAction(MonthCalendarWidgetProvider.ACTION_REFRESH_WIDGET);
         sendBroadcast(intent);
         TodayGlanceWidgetProvider.refreshAll(this);
+        CountdownWidgetProvider.refreshAll(this);
     }
 
     private void emitUpdateEvent(String type, String message, String tag, String apkName) {
@@ -403,6 +404,17 @@ public class MainActivity extends Activity {
             notifyWidgetRefresh();
         }
 
+
+        @JavascriptInterface
+        public String getHolidayState() {
+            return HolidayStore.getHolidayState(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void saveHolidayState(String state) {
+            HolidayStore.setHolidayState(MainActivity.this, state);
+        }
+
         @JavascriptInterface
         public String getRegionMode() {
             return HolidayStore.getRegionMode(MainActivity.this);
@@ -455,7 +467,7 @@ public class MainActivity extends Activity {
                 }
                 Class<?> providerClass = "today".equals(type)
                         ? TodayGlanceWidgetProvider.class
-                        : MonthCalendarWidgetProvider.class;
+                        : ("countdown".equals(type) ? CountdownWidgetProvider.class : MonthCalendarWidgetProvider.class);
                 ComponentName provider = new ComponentName(MainActivity.this, providerClass);
                 try {
                     boolean ok = mgr.requestPinAppWidget(provider, null, null);
@@ -483,7 +495,7 @@ public class MainActivity extends Activity {
             pendingBackupJson = (jsonContent != null) ? jsonContent : "{}";
             final String safeName = (fileName != null && !fileName.trim().isEmpty())
                     ? fileName.trim()
-                    : "PersonalCalendar-backup.json";
+                    : "WannianliAlmanac-backup.json";
             runOnUiThread(() -> {
                 try {
                     Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);

@@ -2019,7 +2019,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.17</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.18</span>
   </div>
 
   <div class="settings-group">
@@ -2059,6 +2059,31 @@
         <button type="button" class="seg-btn" data-region-val="my">马来西亚</button>
         <button type="button" class="seg-btn" data-region-val="cn">中国</button>
       </div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">马来西亚州属</div>
+        <div class="setting-desc">切换后将自动同步该州公共假期。</div>
+      </div>
+      <select class="fortune-select" id="settingsMyStateSel" aria-label="马来西亚州属">
+        <option value="JHR">柔佛 (Johor)</option>
+        <option value="KUL">吉隆坡 (KL)</option>
+        <option value="SGR">雪兰莪 (Selangor)</option>
+        <option value="PNG">槟城 (Penang)</option>
+        <option value="MLK">马六甲 (Melaka)</option>
+        <option value="NSN">森美兰 (N. Sembilan)</option>
+        <option value="PRK">霹雳 (Perak)</option>
+        <option value="PHG">彭亨 (Pahang)</option>
+        <option value="KDH">吉打 (Kedah)</option>
+        <option value="KTN">吉兰丹 (Kelantan)</option>
+        <option value="TRG">登嘉楼 (Terengganu)</option>
+        <option value="PLS">玻璃市 (Perlis)</option>
+        <option value="SBH">沙巴 (Sabah)</option>
+        <option value="SWK">砂拉越 (Sarawak)</option>
+        <option value="LBN">纳闽 (Labuan)</option>
+        <option value="PJY">布城 (Putrajaya)</option>
+      </select>
     </div>
     <div class="settings-divider"></div>
     <div class="setting-row">
@@ -2103,6 +2128,13 @@
         <div class="setting-desc">点日期进黄历，点倒计时/假期条回日历。</div>
       </div>
       <button type="button" class="fortune-btn" id="pinTodayWidgetBtn">添加到桌面</button>
+    </div>
+    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+      <div style="min-width:0;flex:1;padding-right:8px;">
+        <div class="setting-label">倒计时与纪念日小组件</div>
+        <div class="setting-desc">在桌面展示最近 3 条倒计时或纪念日。</div>
+      </div>
+      <button type="button" class="fortune-btn" id="pinCountdownWidgetBtn">添加到桌面</button>
     </div>
     <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <div>
@@ -2190,7 +2222,62 @@
   </div>
 </section>
 
-<!-- 底部 4 Tab 导航栏 -->
+<section class="tab-page" id="pageRecords">
+  <div class="header">
+    <div class="header-left">
+      <div class="title">记录</div>
+      <div class="subtitle">倒计时 · 纪念日 · 记事</div>
+    </div>
+    <button type="button" class="fortune-btn primary" id="recToggleFormBtn">+ 新增</button>
+  </div>
+
+  <div class="settings-group" id="recAddFormCard" style="display:none;padding:12px;">
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <input type="text" id="recTitleInput" class="fortune-select" style="width:100%;text-align:left;" placeholder="输入标题（例如：发薪日 / 纪念日）" maxlength="32">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="date" id="recDateInput" class="fortune-select" style="flex:1;">
+        <div class="seg-group" id="recModeSeg">
+          <button type="button" class="seg-btn active" data-rec-mode="countdown">倒计时</button>
+          <button type="button" class="seg-btn" data-rec-mode="countup">纪念日</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <label style="font-size:12px;color:var(--text-sub);display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="recRepeatChk"> 每年重复
+        </label>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="fortune-btn" id="recCancelBtn">取消</button>
+          <button type="button" class="fortune-btn primary" id="recSaveBtn">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-group">
+    <div class="setting-row" style="padding-bottom:6px;">
+      <span class="settings-group-title" style="margin:0;">倒计时与纪念日</span>
+      <div class="seg-group" id="recFilterSeg">
+        <button type="button" class="seg-btn active" data-rec-filter="all">全部</button>
+        <button type="button" class="seg-btn" data-rec-filter="countdown">倒计时</button>
+        <button type="button" class="seg-btn" data-rec-filter="countup">纪念日</button>
+      </div>
+    </div>
+    <div id="recCdList" style="display:flex;flex-direction:column;gap:8px;padding:0 12px 12px;"></div>
+  </div>
+
+  <div class="settings-group">
+    <div class="setting-row" style="padding-bottom:6px;">
+      <span class="settings-group-title" style="margin:0;">日历记事汇总</span>
+      <span id="recNotesCount" style="font-size:12px;color:var(--text-sub);">0 条</span>
+    </div>
+    <div style="padding:0 12px 8px;">
+      <input type="search" id="recNotesSearch" class="fortune-select" style="width:100%;text-align:left;" placeholder="搜索记事内容或日期...">
+    </div>
+    <div id="recNotesList" style="display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;"></div>
+  </div>
+</section>
+
+<!-- 底部 5 Tab 导航栏 -->
 <nav class="bottom-nav" aria-label="主导航">
   <button type="button" class="nav-item active" data-tab="calendar" id="navCalendar">
     <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/></svg>
@@ -2199,6 +2286,10 @@
   <button type="button" class="nav-item" data-tab="almanac" id="navAlmanac">
     <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21V5.5z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
     <span>黄历</span>
+  </button>
+  <button type="button" class="nav-item" data-tab="records" id="navRecords">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+    <span>记录</span>
   </button>
   <button type="button" class="nav-item" data-tab="fortune" id="navFortune">
     <svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.4L20 10.6l-4.4 3.8 1.3 5.7L12 17l-4.9 3.1 1.3-5.7L4 10.6l5.8-2.2L12 3z"/></svg>
@@ -2795,13 +2886,14 @@
 
   // Tab 切换
   function switchTab(tab) {
-    if (!['calendar', 'almanac', 'fortune', 'settings'].includes(tab)) tab = 'calendar';
+    if (!['calendar', 'almanac', 'records', 'fortune', 'settings'].includes(tab)) tab = 'calendar';
     activeTab = tab;
     document.querySelectorAll('.tab-page').forEach(sec => sec.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
-    const pageMap = { calendar: 'pageCalendar', almanac: 'pageAlmanac', fortune: 'pageFortune', settings: 'pageSettings' };
+    const pageMap = { calendar: 'pageCalendar', almanac: 'pageAlmanac', records: 'pageRecords', fortune: 'pageFortune', settings: 'pageSettings' };
     $(pageMap[tab]).classList.add('active');
     if (tab === 'almanac') renderAlmanacPage();
+    if (tab === 'records' && typeof renderRecordsPage === 'function') renderRecordsPage();
     if (tab === 'fortune') {
       renderFortunePage();
       if (activeFortuneSubtab === 'lot') renderFortunePage();
@@ -4055,7 +4147,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.17';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.18';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4138,6 +4230,176 @@
       showToast('已更新小组件透明度');
     });
   });
+  if ($('pinCountdownWidgetBtn')) {
+    $('pinCountdownWidgetBtn').addEventListener('click', () => {
+      if (bridge && bridge.requestPinWidget) {
+        try { bridge.requestPinWidget('countdown'); return; } catch (_) {}
+      }
+      showToast('请在 Android App 中添加桌面小组件');
+    });
+  }
+  if ($('settingsMyStateSel')) {
+    $('settingsMyStateSel').value = holidayState || 'JHR';
+    $('settingsMyStateSel').addEventListener('change', async () => {
+      const next = $('settingsMyStateSel').value || 'JHR';
+      holidayState = next;
+      try { localStorage.setItem(HOLIDAY_STATE_KEY, next); } catch (_) {}
+      try { if (bridge && bridge.saveHolidayState) bridge.saveHolidayState(next); } catch (_) {}
+      syncedYearsSession.clear();
+      showToast('正在同步所选州属假期...');
+      try {
+        await fetchFromMalaysiaApi(viewYear);
+        persistMergedHolidays();
+        renderAll();
+        showToast('已切换并刷新该州假期');
+      } catch (e) {
+        showToast('切换成功，离线暂未刷新假期');
+      }
+    });
+  }
+  let recMode = 'countdown';
+  let recFilter = 'all';
+  function escRec(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function renderRecordsPage() {
+    const cdListEl = $('recCdList');
+    if (cdListEl) {
+      const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const rows = countdowns
+        .filter(it => recFilter === 'all' || (it.mode === 'countup' ? 'countup' : 'countdown') === recFilter)
+        .map(it => {
+          const isUp = it.mode === 'countup';
+          const r = isUp ? { dateStr: it.date, tDate: new Date(String(it.date || '').replace(/-/g, '/')) } : resolveCountdownTarget(it, todMid);
+          const diff = Math.round((r.tDate - todMid) / 86400000);
+          return { it, isUp, dateStr: r.dateStr, diff, sortVal: isUp ? (100000 + Math.max(0, -diff)) : (diff >= 0 ? diff : 200000 - diff) };
+        })
+        .sort((a, b) => a.sortVal - b.sortVal);
+      if (!rows.length) {
+        cdListEl.innerHTML = '<div style="font-size:13px;color:var(--text-sub);text-align:center;padding:12px 0;">暂无记录，点击右上角「+ 新增」添加</div>';
+      } else {
+        cdListEl.innerHTML = rows.map(x => {
+          const badge = x.isUp
+            ? `已过 ${Math.max(0, -x.diff)} 天`
+            : (x.diff === 0 ? '就在今天' : (x.diff > 0 ? `还有 ${x.diff} 天` : `已过 ${-x.diff} 天`));
+          const badgeColor = x.isUp ? '#7c3aed' : 'var(--primary)';
+          return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-2,rgba(128,128,128,0.08));gap:8px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:14px;font-weight:600;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escRec(x.it.title)}</div>
+              <div style="font-size:12px;color:var(--text-sub);margin-top:2px;">${escRec(x.dateStr)}${x.it.repeatYearly && !x.isUp ? ' · 每年重复' : ''}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span style="font-size:13px;font-weight:700;color:${badgeColor};">${badge}</span>
+              <button type="button" class="fortune-btn" data-rec-del="${escRec(x.it.id)}" style="padding:4px 8px;font-size:11px;">删除</button>
+            </div>
+          </div>`;
+        }).join('');
+        cdListEl.querySelectorAll('[data-rec-del]').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-rec-del');
+            countdowns = countdowns.filter(c => String(c.id) !== String(id));
+            saveCountdowns();
+            renderRecordsPage();
+            showToast('已删除');
+          });
+        });
+      }
+    }
+    const nlEl = $('recNotesList');
+    const ncEl = $('recNotesCount');
+    if (nlEl && typeof notes === 'object' && notes) {
+      const q = ($('recNotesSearch') ? $('recNotesSearch').value : '').trim().toLowerCase();
+      const entries = [];
+      for (const [dKey, arr] of Object.entries(notes)) {
+        if (!Array.isArray(arr)) continue;
+        arr.forEach(n => {
+          const txt = typeof n === 'string' ? n : (n && (n.text || n.title || '') || '');
+          if (!txt) return;
+          if (q && !dKey.toLowerCase().includes(q) && !txt.toLowerCase().includes(q)) return;
+          entries.push({ dKey, txt });
+        });
+      }
+      entries.sort((a, b) => b.dKey.localeCompare(a.dKey));
+      if (ncEl) ncEl.textContent = `${entries.length} 条`;
+      if (!entries.length) {
+        nlEl.innerHTML = '<div style="font-size:13px;color:var(--text-sub);text-align:center;padding:10px 0;">暂无匹配记事</div>';
+      } else {
+        nlEl.innerHTML = entries.slice(0, 60).map(e => `<div data-rec-jump="${escRec(e.dKey)}" style="padding:8px 10px;border-radius:10px;background:var(--surface-2,rgba(128,128,128,0.08));cursor:pointer;">
+          <div style="font-size:12px;color:var(--primary);font-weight:600;">${escRec(e.dKey)}</div>
+          <div style="font-size:13px;color:var(--text-main);margin-top:2px;word-break:break-word;">${escRec(e.txt)}</div>
+        </div>`).join('');
+        nlEl.querySelectorAll('[data-rec-jump]').forEach(el => {
+          el.addEventListener('click', () => {
+            const ds = el.getAttribute('data-rec-jump');
+            if (ds && /^\d{4}-\d{2}-\d{2}$/.test(ds)) {
+              const p = ds.split('-').map(Number);
+              viewYear = p[0];
+              viewMonth = p[1] - 1;
+              selectedDate = new Date(p[0], p[1] - 1, p[2]);
+              renderAll();
+              switchTab('calendar');
+            }
+          });
+        });
+      }
+    }
+  }
+  window.renderRecordsPage = renderRecordsPage;
+  if ($('recToggleFormBtn')) {
+    $('recToggleFormBtn').addEventListener('click', () => {
+      const card = $('recAddFormCard');
+      if (!card) return;
+      const show = card.style.display === 'none';
+      card.style.display = show ? 'block' : 'none';
+      if (show && $('recDateInput') && !$('recDateInput').value) {
+        $('recDateInput').value = fmtKey(today);
+      }
+    });
+  }
+  if ($('recCancelBtn')) {
+    $('recCancelBtn').addEventListener('click', () => {
+      if ($('recAddFormCard')) $('recAddFormCard').style.display = 'none';
+    });
+  }
+  document.querySelectorAll('#recModeSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      recMode = b.dataset.recMode || 'countdown';
+      document.querySelectorAll('#recModeSeg .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.recMode === recMode));
+    });
+  });
+  document.querySelectorAll('#recFilterSeg .seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      recFilter = b.dataset.recFilter || 'all';
+      document.querySelectorAll('#recFilterSeg .seg-btn').forEach(x => x.classList.toggle('active', x.dataset.recFilter === recFilter));
+      renderRecordsPage();
+    });
+  });
+  if ($('recSaveBtn')) {
+    $('recSaveBtn').addEventListener('click', () => {
+      const title = ($('recTitleInput') ? $('recTitleInput').value : '').trim();
+      const dateStr = ($('recDateInput') ? $('recDateInput').value : '').trim();
+      if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        showToast('请填写标题和有效日期');
+        return;
+      }
+      countdowns.push({
+        id: 'cd_' + Date.now(),
+        title,
+        date: dateStr,
+        mode: recMode,
+        repeatYearly: Boolean($('recRepeatChk') && $('recRepeatChk').checked && recMode === 'countdown'),
+        isLunar: false
+      });
+      saveCountdowns();
+      if ($('recTitleInput')) $('recTitleInput').value = '';
+      if ($('recAddFormCard')) $('recAddFormCard').style.display = 'none';
+      renderRecordsPage();
+      showToast('已保存并同步桌面小组件');
+    });
+  }
+  if ($('recNotesSearch')) {
+    $('recNotesSearch').addEventListener('input', renderRecordsPage);
+  }
   window.__onWidgetDeepLink = function(tab, dateStr) {
     if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
       const parts = dateStr.split('-').map(Number);
@@ -4146,7 +4408,9 @@
       selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
       renderAll();
     }
-    switchTab(tab === 'almanac' ? 'almanac' : 'calendar');
+    if (tab === 'almanac') switchTab('almanac');
+    else if (tab === 'records') switchTab('records');
+    else switchTab('calendar');
   };
   $('toggleAllNotesBtn').addEventListener('click', () => {
     if ($('notesSearchInput') && $('notesSearchInput').value.trim()) {
@@ -4196,7 +4460,7 @@
 
   function exportBackupAsFile() {
     const jsonStr = JSON.stringify(buildFullBackupPayload(), null, 2);
-    const fileName = `PersonalCalendar-backup-${fmtKey(new Date()).replace(/-/g, '')}.json`;
+    const fileName = `WannianliAlmanac-backup-${fmtKey(new Date()).replace(/-/g, '')}.json`;
     if (bridge && bridge.exportBackupFile) {
       try { bridge.exportBackupFile(jsonStr, fileName); return; } catch (_) {}
     }
@@ -4680,7 +4944,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.17';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.18';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -5485,7 +5749,16 @@
 
   // 自动同步马来西亚假期
   const HOLIDAY_API_BASE = 'https://malaysia-holiday.dydxsoft.my/api/v1/holidays';
-  const HOLIDAY_STATE_CODE = 'JHR';
+  const HOLIDAY_STATE_KEY = 'pc_my_holiday_state_v1';
+  let holidayState = 'JHR';
+  try {
+    const savedSt = localStorage.getItem(HOLIDAY_STATE_KEY);
+    if (savedSt) holidayState = savedSt;
+    if (bridge && bridge.getHolidayState) {
+      const nSt = bridge.getHolidayState();
+      if (nSt) holidayState = nSt;
+    }
+  } catch (_) {}
   const syncedYearsSession = new Set();
 
   function mergeMyHolidays(obj) {
@@ -5532,7 +5805,7 @@
 
   async function fetchFromMalaysiaApi(year) {
     if (year < 2000 || year > 2100) return 0;
-    const url = `${HOLIDAY_API_BASE}?year=${year}&state=${HOLIDAY_STATE_CODE}`;
+    const url = `${HOLIDAY_API_BASE}?year=${year}&state=${holidayState}`;
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status} (${year})`);
     const data = await res.json();
@@ -5707,7 +5980,7 @@
       const todMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
       const resolved = countdowns.map(item => {
         const r = resolveCountdownTarget(item, todMid);
-        return { id: item.id, title: item.title, date: r.dateStr };
+        return { id: item.id, title: item.title, date: r.dateStr, mode: item.mode === 'countup' ? 'countup' : 'countdown' };
       });
       bridge.saveCountdowns(JSON.stringify(resolved));
     } catch (_) {}

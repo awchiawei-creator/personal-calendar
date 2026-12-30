@@ -2,6 +2,18 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.18（VERSION_CODE=34）
+### 稳定性、独立记录页、倒计时小组件与大马州属切换
+- **底层稳定性**：
+  - `UpdateManager.java` 优化 APK 匹配逻辑，优先匹配当前版本对应的 `personal-wannianli-almanac-<tag>.apk`，避免 Release 残留旧包导致 SHA-256 校验失败。
+  - `.github/workflows/release-apk.yml` 上传前自动清理同 tag 下的旧 `.apk` 残留文件。
+- **新增「记录」独立页**：底栏升级为 5 Tab（日历 / 黄历 / 记录 / 运势 / 设置），集中管理倒计时、纪念日（已过 X 天）与日历记事汇总，支持搜索与一键跳转。
+- **新增 2×2 桌面小组件**：`CountdownWidgetProvider` 展示最近 3 条倒计时/纪念日，同步背景透明度与深浅色主题，支持应用内一键添加到桌面。
+- **支持切换马来西亚州属**：设置页新增 16 州/联邦直辖区选择（默认柔佛 `JHR`），切换后自动重新同步假期。
+- **细节打磨**：默认备份文件名统一为 `WannianliAlmanac-backup-YYYYMMDD.json`（兼容旧版备份）。
+
+---
+
 ## v13.17（VERSION_CODE=33）
 ### 桌面小组件交互升级
 - **应用内一键添加小组件**：在设置页「桌面月历小组件」与「今日概览小组件」新增「添加到桌面」按钮（基于 `AppWidgetManager.requestPinAppWidget()`，兼容不支持一键添加的桌面并给出提示）。

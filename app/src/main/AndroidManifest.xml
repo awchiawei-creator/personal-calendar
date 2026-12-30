@@ -69,6 +69,26 @@
                 android:resource="@xml/today_glance_widget_info" />
         </receiver>
 
+
+        <receiver
+            android:name=".CountdownWidgetProvider"
+            android:exported="true"
+            android:label="倒计时与纪念日">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.personal.calendar.ACTION_REFRESH_COUNTDOWN_WIDGET" />
+                <action android:name="com.personal.calendar.ACTION_REFRESH_WIDGET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/countdown_widget_info" />
+        </receiver>
+
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false" />

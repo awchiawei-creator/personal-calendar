@@ -24,6 +24,7 @@ public class HolidayStore {
     private static final String KEY_REGION_MODE = "region_mode";
     private static final String KEY_WEEK_START = "week_start";
     private static final String KEY_WIDGET_OPACITY = "widget_opacity";
+    private static final String KEY_HOLIDAY_STATE = "holiday_state";
     private static final String KEY_COUNTDOWNS_JSON = "countdowns_json";
     private static final String TAG = "HolidayStore";
 
@@ -482,6 +483,24 @@ public class HolidayStore {
             return isDark ? R.drawable.widget_bg_dark_translucent : R.drawable.widget_bg_light_translucent;
         }
         return isDark ? R.drawable.widget_bg_dark : R.drawable.widget_bg_light;
+    }
+
+
+    public static String getHolidayState(Context context) {
+        String val = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_HOLIDAY_STATE, "JHR");
+        if (val == null || val.trim().isEmpty()) return "JHR";
+        return val.trim().toUpperCase(java.util.Locale.US);
+    }
+
+    public static void setHolidayState(Context context, String state) {
+        String safe = (state != null && !state.trim().isEmpty())
+                ? state.trim().toUpperCase(java.util.Locale.US)
+                : "JHR";
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_HOLIDAY_STATE, safe)
+                .apply();
     }
 
     public static String getCountdownsJson(Context context) {
