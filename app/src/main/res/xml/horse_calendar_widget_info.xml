@@ -10,4 +10,4 @@
     android:initialLayout="@layout/widget_horse_calendar"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:description="跑马大字月历（白底粗体、宽格排版，方便长辈阅读）" />
+    android:description="@string/widget_horse_description" />
