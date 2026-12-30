@@ -1686,6 +1686,126 @@
   .tag.ledger-exp { background: rgba(239,68,68,0.12); color: #dc2626; }
   .tag.period-tag { background: rgba(236,72,153,0.14); color: #db2777; }
 
+
+  /* v13.29: 跑马大字视图（白底粗体、5列宽格，方便长辈阅读） */
+  body.horse-mode #calCard {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    padding: 8px 6px 10px;
+    color: #0f172a;
+  }
+  body.horse-mode #weekdays {
+    display: none !important;
+  }
+  body.horse-mode #calCard .swipe-hint {
+    color: #64748b;
+  }
+  body.horse-mode .grid.horse-grid {
+    display: grid;
+    gap: 3px;
+    row-gap: 3px;
+    touch-action: pan-y;
+  }
+  .horse-wk-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    padding: 4px 2px;
+    font-weight: 900;
+    line-height: 1.1;
+    user-select: none;
+    min-height: 62px;
+  }
+  .horse-wk-cell .wk-zh { font-size: 13px; font-weight: 900; }
+  .horse-wk-cell .wk-en { font-size: 9px; font-weight: 800; letter-spacing: 0.2px; margin-top: 2px; }
+  .horse-wk-cell.wk-0 { background: #fef9c3; color: #dc2626; border-color: #facc15; }
+  .horse-wk-cell.wk-1 { background: #dcfce7; color: #1e293b; border-color: #86efac; }
+  .horse-wk-cell.wk-2 { background: #dbeafe; color: #1e293b; border-color: #93c5fd; }
+  .horse-wk-cell.wk-3 { background: #f3e8ff; color: #1e293b; border-color: #d8b4fe; }
+  .horse-wk-cell.wk-4 { background: #fce7f3; color: #1e293b; border-color: #f9a8d4; }
+  .horse-wk-cell.wk-5 { background: #ffedd5; color: #1e293b; border-color: #fdba74; }
+  .horse-wk-cell.wk-6 { background: #e0e7ff; color: #1e3a8a; border-color: #a5b4fc; }
+
+  body.horse-mode .grid.horse-grid .cell {
+    height: auto;
+    min-height: 62px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 4px 2px;
+    justify-content: center;
+  }
+  body.horse-mode .grid.horse-grid .cell.empty-slot {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    cursor: default;
+    pointer-events: none;
+  }
+  body.horse-mode .grid.horse-grid .cell .num {
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1.05;
+    color: #1e293b;
+    letter-spacing: -0.5px;
+  }
+  body.horse-mode .grid.horse-grid .cell.sun-row .num,
+  body.horse-mode .grid.horse-grid .cell.holiday-my .num,
+  body.horse-mode .grid.horse-grid .cell.holiday-rest .num {
+    color: #dc2626;
+  }
+  body.horse-mode .grid.horse-grid .cell.sat-row .num {
+    color: #1d4ed8;
+  }
+  body.horse-mode .grid.horse-grid .cell .lunar {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    margin-top: 3px;
+    max-width: 96%;
+  }
+  body.horse-mode .grid.horse-grid .cell.solar-term .lunar,
+  body.horse-mode .grid.horse-grid .cell.festival .lunar {
+    color: #b91c1c;
+    font-weight: 800;
+  }
+  body.horse-mode .grid.horse-grid .cell.holiday-my,
+  body.horse-mode .grid.horse-grid .cell.holiday-rest {
+    background: #fef08a;
+    border-color: #eab308;
+  }
+  body.horse-mode .grid.horse-grid .cell.today {
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+  }
+  body.horse-mode .grid.horse-grid .cell.today .num {
+    color: #1d4ed8;
+  }
+  body.horse-mode .grid.horse-grid .cell.selected {
+    background: var(--primary) !important;
+    border-color: var(--primary) !important;
+  }
+  body.horse-mode .grid.horse-grid .cell.selected .num,
+  body.horse-mode .grid.horse-grid .cell.selected .lunar {
+    color: #ffffff !important;
+  }
+  body.horse-mode .grid.horse-grid .badge {
+    top: 2px;
+    right: 3px;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 0 3px;
+  }
+  body.horse-mode .grid.horse-grid .dot {
+    bottom: 3px;
+    right: 4px;
+    width: 5px;
+    height: 5px;
+  }
+
 </style>
 </head>
 <body>
@@ -2064,7 +2184,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.28</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.29</span>
   </div>
 
   <div class="settings-group">
@@ -2084,6 +2204,17 @@
         <button type="button" class="seg-btn" data-scale-val="1">标准</button>
         <button type="button" class="seg-btn" data-scale-val="1.1">偏大</button>
         <button type="button" class="seg-btn" data-scale-val="1.2">大号</button>
+      </div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">跑马大字视图</div>
+        <div class="setting-desc">白底粗体宽格排版，方便长辈阅读。</div>
+      </div>
+      <div class="seg-group" id="horseModeSeg">
+        <button type="button" class="seg-btn" data-horse-val="0">关闭</button>
+        <button type="button" class="seg-btn" data-horse-val="1">开启</button>
       </div>
     </div>
     <div class="settings-divider"></div>
@@ -3065,6 +3196,16 @@
   let savedWeekStart = localStorage.getItem(WEEK_KEY);
   if (savedWeekStart === null && bridge && bridge.getWeekStart) savedWeekStart = String(bridge.getWeekStart());
   let weekStart = Number(savedWeekStart ?? 1) === 0 ? 0 : 1;
+  const HORSE_MODE_KEY = 'mi_cal_v1329_horse_mode';
+  let horseMode = (() => {
+    try { return localStorage.getItem(HORSE_MODE_KEY) === '1'; } catch (_) { return false; }
+  })();
+  function applyHorseMode() {
+    document.body.classList.toggle('horse-mode', !!horseMode);
+    document.querySelectorAll('#horseModeSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', (b.dataset.horseVal === '1') === !!horseMode);
+    });
+  }
 
   let savedRegion = localStorage.getItem(REGION_KEY);
   if (!savedRegion && bridge && bridge.getRegionMode) savedRegion = bridge.getRegionMode();
@@ -3189,6 +3330,7 @@
     document.querySelectorAll('#regionSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.regionVal === region));
     document.querySelectorAll('#weekSeg .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.weekVal) === weekStart));
     applyTheme();
+    applyHorseMode();
   }
 
   function updateTodayHighlights() {
@@ -3300,6 +3442,83 @@
     const startDate = new Date(viewYear, viewMonth, 1 - offset);
     const grid = $('grid');
     grid.innerHTML = '';
+
+    if (horseMode) {
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const numWeeks = Math.ceil((offset + daysInMonth) / 7);
+      const order = weekStart === 1 ? [1,2,3,4,5,6,0] : [0,1,2,3,4,5,6];
+      const EN_WEEK = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+      grid.classList.add('horse-grid');
+      grid.style.gridTemplateColumns = `46px repeat(${numWeeks}, 1fr)`;
+
+      for (let r = 0; r < 7; r++) {
+        const dow = order[r];
+        const wkCell = document.createElement('div');
+        wkCell.className = `horse-wk-cell wk-${dow}`;
+        wkCell.innerHTML = `<span class="wk-zh">周${WEEK_NAMES[dow]}</span><span class="wk-en">${EN_WEEK[dow]}</span>`;
+        grid.appendChild(wkCell);
+
+        for (let w = 0; w < numWeeks; w++) {
+          const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + w * 7 + r);
+          const isOther = d.getMonth() !== viewMonth;
+          if (isOther) {
+            const empty = document.createElement('div');
+            empty.className = 'cell empty-slot';
+            grid.appendChild(empty);
+            continue;
+          }
+          const key = fmtKey(d);
+          const info = getLunarInfo(d);
+          const cnH = (region === 'cn' || region === 'both') ? CN_HOLIDAYS[key] : null;
+          const myH = (region === 'my' || region === 'both') ? MY_HOLIDAYS[key] : null;
+          const isToday = key === fmtKey(today);
+          const isSelected = key === fmtKey(selectedDate);
+          const hasNote = Array.isArray(notes[key]) && notes[key].length > 0;
+
+          let badgeHtml = '';
+          if (myH && (region === 'my' || !cnH)) {
+            badgeHtml = `<span class="badge my">假</span>`;
+          } else if (cnH) {
+            badgeHtml = `<span class="badge ${cnH.type}">${cnH.type === 'rest' ? '休' : '班'}</span>`;
+          }
+
+          const cell = document.createElement('div');
+          cell.className = 'cell' +
+            (dow === 0 ? ' sun-row' : '') +
+            (dow === 6 ? ' sat-row' : '') +
+            (isToday ? ' today' : '') +
+            (isSelected ? ' selected' : '') +
+            (info.isSolarTerm ? ' solar-term' : '') +
+            (info.isFestival ? ' festival' : '') +
+            (myH ? ' holiday-my' : '') +
+            (cnH && cnH.type === 'rest' ? ' holiday-rest' : '');
+
+          cell.innerHTML =
+            badgeHtml +
+            `<span class="num">${d.getDate()}</span>` +
+            `<span class="lunar">${escapeHtml(info.subText)}</span>` +
+            (hasNote ? `<span class="dot"></span>` : '') +
+            ((() => {
+              const ps = getPeriodDayStatus(key);
+              if (ps === 'actual') return '<span class="pdot"></span>';
+              if (ps === 'predicted') return '<span class="pdot pred"></span>';
+              return '';
+            })());
+
+          cell.addEventListener('click', () => {
+            selectedDate = d;
+            renderAll();
+          });
+          grid.appendChild(cell);
+        }
+      }
+      updateTodayHighlights();
+      renderLongWeekendBanner();
+      return;
+    }
+
+    grid.classList.remove('horse-grid');
+    grid.style.gridTemplateColumns = '';
 
     for (let i = 0; i < 42; i++) {
       const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
@@ -4582,7 +4801,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.28';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.29';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -4609,6 +4828,16 @@
       renderAll();
     });
   });
+  document.querySelectorAll('#horseModeSeg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      horseMode = btn.dataset.horseVal === '1';
+      try { localStorage.setItem(HORSE_MODE_KEY, horseMode ? '1' : '0'); } catch (_) {}
+      applyHorseMode();
+      renderGrid();
+      showToast(horseMode ? '已开启跑马大字视图' : '已切换回标准月历');
+    });
+  });
+
   document.querySelectorAll('#weekSeg .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       weekStart = Number(btn.dataset.weekVal) === 0 ? 0 : 1;
@@ -5340,6 +5569,7 @@
   const BACKUP_KEYS = {
     accent: 'mi_cal_v1311_accent',
     fontScale: 'mi_cal_v1311_font_scale',
+    horseMode: 'mi_cal_v1329_horse_mode',
     lang: 'mi_cal_v1313_lang',
     widgetOpacity: 'pc_widget_opacity_v1',
     holidayUrl: 'mi_cal_lite_my_holidays_url',
@@ -5372,6 +5602,7 @@
         theme: safeStrGet(THEME_KEY, theme),
         accent: safeStrGet(BACKUP_KEYS.accent, ''),
         fontScale: safeStrGet(BACKUP_KEYS.fontScale, ''),
+        horseMode: horseMode ? '1' : '0',
         lang: safeStrGet(BACKUP_KEYS.lang, ''),
         widgetOpacity: safeStrGet(BACKUP_KEYS.widgetOpacity, ''),
         region: safeStrGet(REGION_KEY, region),
@@ -5668,7 +5899,12 @@
           localStorage.setItem(BACKUP_KEYS.accent, p.accent);
           restoredPrefs = true;
         }
-        if (typeof p.fontScale === 'string' && p.fontScale) {
+        if (p.horseMode === '1' || p.horseMode === '0') {
+        horseMode = p.horseMode === '1';
+        try { localStorage.setItem(HORSE_MODE_KEY, p.horseMode); } catch (_) {}
+        applyHorseMode();
+      }
+      if (typeof p.fontScale === 'string' && p.fontScale) {
           localStorage.setItem(BACKUP_KEYS.fontScale, p.fontScale);
           restoredPrefs = true;
         }
@@ -6018,7 +6254,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.28';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.29';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
