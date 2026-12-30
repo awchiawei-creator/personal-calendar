@@ -1593,6 +1593,7 @@
       margin-top: 0 !important;
       margin-bottom: 0 !important;
     }
+    #pageCalendar > #tongshengQuickCard,
     #pageCalendar > .detail:not(#dayNotesBox) {
       grid-column: 2;
       grid-row: 2 / span 2;
@@ -1938,6 +1939,60 @@
     color: #fef08a;
   }
 
+
+  /* v13.34: Widget picker modal & holiday/today overlay clarity */
+  .cell.today.holiday-my,
+  .cell.today.school-holiday {
+    box-shadow: inset 0 0 0 2px #eab308;
+  }
+  .cell.selected.holiday-my,
+  .cell.selected.school-holiday {
+    box-shadow: inset 0 0 0 2.5px #facc15;
+  }
+  .widget-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .widget-pick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+  }
+  .widget-pick-btn:active {
+    opacity: 0.85;
+  }
+  .widget-pick-title {
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .widget-pick-desc {
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .ts-date-head {
+    padding-bottom: 9px;
+    margin-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ts-yiji-box {
+    margin-bottom: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
 </style>
 </head>
 <body>
@@ -1959,7 +2014,7 @@
     <div class="weekdays" id="weekdays"></div>
     <div class="grid" id="grid"></div>
     <div class="lw-banner" id="longWeekendBanner" style="margin:8px 0 2px;"></div>
-    <div class="swipe-hint">左右滑动切换月份 · 点击下方黄历看详情</div>
+    <div class="swipe-hint">左右滑动切换月份 · 点击假期看解说</div>
   </div>
   <div class="detail" id="dayNotesBox" style="display:none;margin-top:12px;padding:13px 16px;">
     <div class="notes-head" style="margin-bottom:6px;">
@@ -1972,36 +2027,22 @@
     <div id="dayRecTags" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
     <ul class="note-list" id="noteList" style="margin:0;"></ul>
   </div>
-  <div class="detail" id="holidayDetailCard" style="display:none;margin-top:12px;padding:13px 16px;">
-    <div class="holiday-card-head">
-      <span class="holiday-card-title">假期资讯</span>
-      <span id="holidayDiffBadge"></span>
-    </div>
-    <div class="holiday-card-list" id="holidayCardList"></div>
-  </div>
-  <div class="detail" id="almanacDetailCard" style="margin-top:12px;">
-    <div class="detail-top">
-      <div>
-        <div class="detail-lunar" id="detailLunar">农历</div>
-        <div class="detail-sub" id="detailSub">公历信息</div>
-      </div>
-    </div>
-    <div class="almanac" id="almanacCard" role="button" tabindex="0" aria-label="查看详细黄历">
-      <div class="almanac-head">
-        <div class="almanac-meta" id="almanacMeta"></div>
-        <span class="almanac-more">详情 ›</span>
-      </div>
-      <div class="almanac-row"><span class="pill yi">宜</span><span id="almanacYi">-</span></div>
-      <div class="almanac-row"><span class="pill ji">忌</span><span id="almanacJi">-</span></div>
-    </div>
-  </div>
   <div class="tongsheng-card" id="tongshengQuickCard">
+    <div class="ts-date-head">
+      <div class="detail-lunar" id="detailLunar">农历</div>
+      <div class="detail-sub" id="detailSub">公历信息</div>
+    </div>
     <div class="ts-head">
       <div class="ts-title-wrap">
-        <span>通胜速览</span>
+        <span>当日通胜</span>
         <span class="ts-badge good" id="tsStarBadge">黄道</span>
       </div>
       <button type="button" class="ts-more-btn" id="tsOpenFullBtn">完整通胜 ›</button>
+    </div>
+    <div class="ts-yiji-box" id="almanacCard" role="button" tabindex="0" aria-label="查看详细黄历">
+      <div class="almanac-head" style="display:none;"><div class="almanac-meta" id="almanacMeta"></div></div>
+      <div class="almanac-row" style="margin-bottom:5px;"><span class="pill yi">宜</span><span id="almanacYi">-</span></div>
+      <div class="almanac-row"><span class="pill ji">忌</span><span id="almanacJi">-</span></div>
     </div>
     <div class="ts-grid">
       <div class="ts-cell"><div class="ts-k">建除十二神</div><div class="ts-v" id="tsJianchu">-</div></div>
@@ -2333,7 +2374,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.33</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.34</span>
   </div>
 
   <div class="settings-group">
@@ -2432,27 +2473,13 @@
     <div class="settings-divider"></div>
     <div class="setting-row">
       <div style="min-width:0;flex:1;padding-right:8px;">
-        <div class="setting-label">桌面月历小组件</div>
-        <div class="setting-desc">点击日期直达详情，标题栏支持翻月与回今天。</div>
+        <div class="setting-label">桌面小组件</div>
+        <div class="setting-desc">可添加跑马大字月历、标准月历、今日概览或倒计时。</div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;">
-        <button type="button" class="fortune-btn primary" id="pinMonthWidgetBtn">添加到桌面</button>
+        <button type="button" class="fortune-btn primary" id="openWidgetPickerBtn">添加组件</button>
         <button type="button" class="fortune-btn" id="refreshWidgetBtn">刷新</button>
       </div>
-    </div>
-    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-      <div style="min-width:0;flex:1;padding-right:8px;">
-        <div class="setting-label">今日概览小组件</div>
-        <div class="setting-desc">点日期进黄历，点倒计时/假期条回日历。</div>
-      </div>
-      <button type="button" class="fortune-btn" id="pinTodayWidgetBtn">添加到桌面</button>
-    </div>
-    <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-      <div style="min-width:0;flex:1;padding-right:8px;">
-        <div class="setting-label">倒计时与纪念日小组件</div>
-        <div class="setting-desc">在桌面展示最近 3 条倒计时或纪念日。</div>
-      </div>
-      <button type="button" class="fortune-btn" id="pinCountdownWidgetBtn">添加到桌面</button>
     </div>
     <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <div>
@@ -2795,6 +2822,37 @@
 <div class="toast" id="toast"></div>
 
 <!-- 年月选择弹窗 -->
+
+
+<div class="modal-backdrop" id="widgetPickerModal">
+  <div class="modal" style="max-width:340px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <div style="font-size:17px;font-weight:800;">选择要添加的桌面组件</div>
+      <button type="button" class="sheet-icon-btn" id="closeWidgetPicker" aria-label="Close">×</button>
+    </div>
+    <div class="widget-picker-list">
+      <button type="button" class="widget-pick-btn" data-widget-type="horse">
+        <span class="widget-pick-title">跑马大字月历</span>
+        <span class="widget-pick-desc">传统跑马排版、大红字与黄色假期高亮</span>
+      </button>
+      <button type="button" class="widget-pick-btn" data-widget-type="month">
+        <span class="widget-pick-title">标准月历</span>
+        <span class="widget-pick-desc">简洁月视图，标题栏支持翻月与回今天</span>
+      </button>
+      <button type="button" class="widget-pick-btn" data-widget-type="today">
+        <span class="widget-pick-title">今日概览</span>
+        <span class="widget-pick-desc">展示当日公历、农历、宜忌与假期倒计时</span>
+      </button>
+      <button type="button" class="widget-pick-btn" data-widget-type="countdown">
+        <span class="widget-pick-title">倒计时与纪念日</span>
+        <span class="widget-pick-desc">在桌面展示最近 3 条倒计时或纪念日</span>
+      </button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="widgetPickerCancelBtn">取消</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="holidayPopupModal">
   <div class="modal" style="max-width:340px;">
@@ -3511,7 +3569,7 @@
     if (info && info.solarTerm === '清明') return '🌿';
     if (info && info.solarTerm === '冬至') return '🥣';
     if (myH) return '🎊';
-    if (schH) return '🎒';
+    if (schH) return '';
     return '';
   }
 
@@ -5159,7 +5217,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.33';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.34';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5228,6 +5286,30 @@
     }
     showToast('请在 Android App 中使用桌面小组件');
   });
+  if ($('openWidgetPickerBtn') && $('widgetPickerModal')) {
+    $('openWidgetPickerBtn').addEventListener('click', () => $('widgetPickerModal').classList.add('open'));
+  }
+  if ($('closeWidgetPicker') && $('widgetPickerModal')) {
+    $('closeWidgetPicker').addEventListener('click', () => $('widgetPickerModal').classList.remove('open'));
+  }
+  if ($('widgetPickerCancelBtn') && $('widgetPickerModal')) {
+    $('widgetPickerCancelBtn').addEventListener('click', () => $('widgetPickerModal').classList.remove('open'));
+  }
+  if ($('widgetPickerModal')) {
+    $('widgetPickerModal').addEventListener('click', (e) => {
+      if (e.target === $('widgetPickerModal')) $('widgetPickerModal').classList.remove('open');
+    });
+    $('widgetPickerModal').querySelectorAll('[data-widget-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const wType = btn.dataset.widgetType;
+        $('widgetPickerModal').classList.remove('open');
+        if (bridge && bridge.requestPinWidget) {
+          try { bridge.requestPinWidget(wType); return; } catch (_) {}
+        }
+        showToast('请在 Android App 中添加桌面小组件');
+      });
+    });
+  }
   if ($('pinMonthWidgetBtn')) {
     $('pinMonthWidgetBtn').addEventListener('click', () => {
       if (bridge && bridge.requestPinWidget) {
@@ -6630,7 +6712,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.33';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.34';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
