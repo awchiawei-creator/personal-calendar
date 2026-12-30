@@ -2,6 +2,13 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.27（VERSION_CODE=43）
+### 桌面月历小组件支持更窄尺寸调整
+- **收窄月历小组件最小宽度**：在 `app/src/main/res/xml/month_calendar_widget_info.xml` 中补充 `android:minResizeWidth="140dp"` 和 `android:minResizeHeight="140dp"`，并将默认 `minWidth`/`minHeight` 调整为 `180dp`/`160dp`、`targetCellWidth`/`targetCellHeight` 调整为 `3`/`3`。
+- **扁平化打包结构**：发布压缩包不再包含 `personal-calendar-main/` 外层目录，方便直接上传覆盖。
+
+---
+
 ## v13.26（VERSION_CODE=42）
 ### 修复星座与八字时辰下拉框 & 统一当天记录开支样式
 - **修复八字「出生时辰」下拉框无反应**：`initBaziForm()` 此前位于 `renderAll()` 函数作用域内部，切换子页时调用会抛出 `ReferenceError`；现已改为全局可调用并新增顶层 `populateBaziHourOptions()` 启动填充，确保 12 时辰立即可选（同时加固「速配」「周易」子页切换）。
