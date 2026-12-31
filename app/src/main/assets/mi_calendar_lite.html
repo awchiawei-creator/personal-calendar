@@ -2268,6 +2268,61 @@
     }
   }
 
+
+/* v13.40: Global confirm modal */
+.app-confirm-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.48);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+.app-confirm-mask.show { display: flex; }
+.app-confirm-box {
+  width: 100%;
+  max-width: 340px;
+  background: var(--card, #ffffff);
+  color: var(--text, #111827);
+  border: 1px solid var(--line, rgba(0,0,0,0.08));
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+.app-confirm-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.app-confirm-msg {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--sub, #6b7280);
+  margin: 0 0 16px;
+}
+.app-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+.app-confirm-btn {
+  flex: 1;
+  border: 1px solid var(--line, rgba(0,0,0,0.12));
+  background: var(--bg, #f3f4f6);
+  color: var(--text, #111827);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.app-confirm-btn.danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
 </style>
 </head>
 <body>
@@ -2646,7 +2701,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.39</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.40</span>
   </div>
 
   <div class="settings-group">
@@ -5301,6 +5356,37 @@
     }
   }
 
+  // === v13.40: Global confirm modal helper ===
+  let _confirmActionCb = null;
+  function showConfirmModal(title, message, confirmText, onConfirm) {
+    const mask = $('appConfirmModal');
+    if (!mask) {
+      if (window.confirm(message || title || '确定要执行此操作吗？')) {
+        if (typeof onConfirm === 'function') onConfirm();
+      }
+      return;
+    }
+    if ($('appConfirmTitle')) $('appConfirmTitle').textContent = title || '确认操作';
+    if ($('appConfirmMsg')) $('appConfirmMsg').textContent = message || '确定要执行此操作吗？';
+    if ($('appConfirmOkBtn')) $('appConfirmOkBtn').textContent = confirmText || '确认删除';
+    _confirmActionCb = typeof onConfirm === 'function' ? onConfirm : null;
+    mask.classList.add('show');
+  }
+  function closeConfirmModal() {
+    const mask = $('appConfirmModal');
+    if (mask) mask.classList.remove('show');
+    _confirmActionCb = null;
+  }
+  if ($('appConfirmCancelBtn')) $('appConfirmCancelBtn').addEventListener('click', closeConfirmModal);
+  if ($('appConfirmOkBtn')) $('appConfirmOkBtn').addEventListener('click', () => {
+    const fn = _confirmActionCb;
+    closeConfirmModal();
+    if (typeof fn === 'function') fn();
+  });
+  if ($('appConfirmModal')) $('appConfirmModal').addEventListener('click', e => {
+    if (e.target === $('appConfirmModal')) closeConfirmModal();
+  });
+
   function renderTarotHistory() {
     const hist = loadTarotHistory();
     const el = $('tarotHistoryList');
@@ -5364,12 +5450,14 @@
     });
     el.querySelectorAll('.tr-del-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const list = loadTarotHistory();
-        const idx = Number(btn.dataset.idx);
-        list.splice(idx, 1);
-        try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list)); } catch (_) {}
-        renderTarotHistory();
-        showToast('已删除该条记录');
+        showConfirmModal('删除塔罗记录', '确定要删除这条抽牌记录吗？删除后无法恢复。', '确认删除', () => {
+          const list = loadTarotHistory();
+          const idx = Number(btn.dataset.idx);
+          list.splice(idx, 1);
+          try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list)); } catch (_) {}
+          renderTarotHistory();
+          showToast('已删除该条记录');
+        });
       });
     });
   }
@@ -5469,9 +5557,11 @@
     recordIfAllRevealed();
   });
   $('tarotClearHistBtn').addEventListener('click', () => {
-    try { localStorage.removeItem(TAROT_HISTORY_KEY); } catch (_) {}
-    renderTarotHistory();
-    showToast('已清空塔罗记录');
+    showConfirmModal('清空塔罗记录', '确定要清空全部塔罗抽牌记录吗？清空后无法恢复。', '确认清空', () => {
+      try { localStorage.removeItem(TAROT_HISTORY_KEY); } catch (_) {}
+      renderTarotHistory();
+      showToast('已清空塔罗记录');
+    });
   });
 
   // 设置页 & 全部记事管理 & 备份/导入
@@ -5762,10 +5852,12 @@
         cdListEl.querySelectorAll('[data-rec-del]').forEach(b => {
           b.addEventListener('click', () => {
             const id = b.getAttribute('data-rec-del');
-            countdowns = countdowns.filter(c => String(c.id) !== String(id));
-            saveCountdowns();
-            renderRecordsPage();
-            showToast('已删除');
+            showConfirmModal('删除倒计时', '确定要删除这条倒计时记录吗？删除后无法恢复。', '确认删除', () => {
+              countdowns = countdowns.filter(c => String(c.id) !== String(id));
+              saveCountdowns();
+              renderRecordsPage();
+              showToast('已删除');
+            });
           });
         });
       }
@@ -5814,14 +5906,18 @@
             const [dKey, idxStr] = (btn.getAttribute('data-rec-note-del') || '').split('|');
             const idx = Number(idxStr);
             if (Array.isArray(notes[dKey]) && idx >= 0 && idx < notes[dKey].length) {
-              notes[dKey].splice(idx, 1);
-              if (notes[dKey].length === 0) delete notes[dKey];
-              localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
-              renderGrid();
-              renderDetail();
-              renderAllNotesSection();
-              renderRecordsPage();
-              showToast('已删除记事');
+              showConfirmModal('删除记事', '确定要删除这条记事吗？删除后无法恢复。', '确认删除', () => {
+                if (Array.isArray(notes[dKey]) && idx >= 0 && idx < notes[dKey].length) {
+                  notes[dKey].splice(idx, 1);
+                  if (notes[dKey].length === 0) delete notes[dKey];
+                  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+                  renderGrid();
+                  renderDetail();
+                  renderAllNotesSection();
+                  renderRecordsPage();
+                  showToast('已删除记事');
+                }
+              });
             }
           });
         });
@@ -6128,11 +6224,13 @@
         listEl.querySelectorAll('[data-lg-del]').forEach(b => {
           b.addEventListener('click', () => {
             const id = b.getAttribute('data-lg-del');
-            ledgerEntries = ledgerEntries.filter(x => String(x.id) !== String(id));
-            saveLedgerEntries();
-            renderLedgerPane();
-            renderDetail();
-            showToast('已删除该笔记录');
+            showConfirmModal('删除记账记录', '确定要删除这笔收支记录吗？删除后无法恢复。', '确认删除', () => {
+              ledgerEntries = ledgerEntries.filter(x => String(x.id) !== String(id));
+              saveLedgerEntries();
+              renderLedgerPane();
+              renderDetail();
+              showToast('已删除该笔记录');
+            });
           });
         });
       }
@@ -6247,11 +6345,13 @@
         listEl.querySelectorAll('[data-pd-del]').forEach(b => {
           b.addEventListener('click', () => {
             const id = b.getAttribute('data-pd-del');
-            periodLogs = periodLogs.filter(x => String(x.id) !== String(id));
-            savePeriodLogs();
-            renderPeriodPane();
-            renderAll();
-            showToast('已删除经期记录');
+            showConfirmModal('删除经期记录', '确定要删除这条经期记录吗？删除后无法恢复。', '确认删除', () => {
+              periodLogs = periodLogs.filter(x => String(x.id) !== String(id));
+              savePeriodLogs();
+              renderPeriodPane();
+              renderAll();
+              showToast('已删除经期记录');
+            });
           });
         });
       }
@@ -7271,7 +7371,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.39';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.40';
     ctx.fillText(`仅供参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -7500,10 +7600,12 @@
     }
   }
   function clearMatchResult() {
-    lastMatchData = null;
-    const box = $('matchResultBox');
-    if (box) box.innerHTML = '<div class="match-empty-tip">已清除结果，重新点击「开始配对」即可再次测算。</div>';
-    showToast('已清除速配结果');
+    showConfirmModal('清除速配结果', '确定要清除当前的双人速配结果吗？', '确认清除', () => {
+      lastMatchData = null;
+      const box = $('matchResultBox');
+      if (box) box.innerHTML = '<div class="match-empty-tip">已清除结果，重新点击「开始配对」即可再次测算。</div>';
+      showToast('已清除速配结果');
+    });
   }
   initMatchSelectors();
   renderMatchEmptyIfNeeded();
@@ -7912,9 +8014,11 @@
     showToast('已保存抽牌日记');
   });
   if ($('tarotClearDiaryBtn')) $('tarotClearDiaryBtn').addEventListener('click', () => {
-    localStorage.removeItem(TAROT_DIARY_KEY);
-    renderTarotDiary();
-    showToast('已清空抽牌日记');
+    showConfirmModal('清空抽牌日记', '确定要清空全部抽牌日记吗？清空后无法恢复。', '确认清空', () => {
+      localStorage.removeItem(TAROT_DIARY_KEY);
+      renderTarotDiary();
+      showToast('已清空抽牌日记');
+    });
   });
   renderTarotCheckinStatus();
   renderTarotDiary();
@@ -8647,11 +8751,13 @@
       btn.addEventListener('click', e => {
         e.stopPropagation();
         const delId = btn.dataset.delId;
-        if (bridge && bridge.cancelReminder) { try { bridge.cancelReminder('cd_' + delId); } catch (_) {} }
-        countdowns = countdowns.filter(x => x.id !== delId);
-        saveCountdowns();
-        renderCountdowns();
-        showToast('已删除倒计时');
+        showConfirmModal('删除倒计时', '确定要删除这条倒计时吗？相关提醒也会同步取消。', '确认删除', () => {
+          if (bridge && bridge.cancelReminder) { try { bridge.cancelReminder('cd_' + delId); } catch (_) {} }
+          countdowns = countdowns.filter(x => x.id !== delId);
+          saveCountdowns();
+          renderCountdowns();
+          showToast('已删除倒计时');
+        });
       });
     });
   }
@@ -8977,5 +9083,15 @@
   setTimeout(() => syncAllHolidays(false), 1000);
 })();
 </script>
+<div class="app-confirm-mask" id="appConfirmModal" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
+  <div class="app-confirm-box">
+    <h3 class="app-confirm-title" id="appConfirmTitle">确认删除</h3>
+    <p class="app-confirm-msg" id="appConfirmMsg">确定要执行此操作吗？</p>
+    <div class="app-confirm-actions">
+      <button type="button" class="app-confirm-btn" id="appConfirmCancelBtn">取消</button>
+      <button type="button" class="app-confirm-btn danger" id="appConfirmOkBtn">确认删除</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
