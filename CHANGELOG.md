@@ -2,6 +2,15 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.41（VERSION_CODE=57）
+### 修复确认弹窗按钮无法点击的问题
+- **根本原因**：v13.40 中 `#appConfirmModal` 节点被插入到 `</body>` 前（位于主 `<script>` 之后），导致同步执行事件绑定时按钮尚未进入 DOM，点击「取消 / 确认删除 / 遮罩」无响应。
+- **修复方式**：
+  - 将 `#appConfirmModal` 移至主 `<script>` 之前，确保脚本执行时节点已存在。
+  - 增加 `bindConfirmModalEvents()` 防重复绑定保护，在 `showConfirmModal()` 触发时再次兜底绑定。
+
+---
+
 ## v13.40（VERSION_CODE=56）
 ### 全局删除与清除操作统一二次确认
 - **新增自定义确认弹窗组件（`showConfirmModal`）**：

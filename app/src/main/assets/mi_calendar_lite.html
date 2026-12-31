@@ -2701,7 +2701,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.40</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.41</span>
   </div>
 
   <div class="settings-group">
@@ -3282,6 +3282,16 @@
 <script src="ziwei_engine.js"></script>
 <script src="shengxiao_engine.js"></script>
 <script src="tarot_engine.js"></script>
+<div class="app-confirm-mask" id="appConfirmModal" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
+  <div class="app-confirm-box">
+    <h3 class="app-confirm-title" id="appConfirmTitle">确认删除</h3>
+    <p class="app-confirm-msg" id="appConfirmMsg">确定要执行此操作吗？</p>
+    <div class="app-confirm-actions">
+      <button type="button" class="app-confirm-btn" id="appConfirmCancelBtn">取消</button>
+      <button type="button" class="app-confirm-btn danger" id="appConfirmOkBtn">确认删除</button>
+    </div>
+  </div>
+</div>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -5356,9 +5366,33 @@
     }
   }
 
-  // === v13.40: Global confirm modal helper ===
+  // === v13.40/v13.41: Global confirm modal helper ===
   let _confirmActionCb = null;
+  function bindConfirmModalEvents() {
+    const mask = $('appConfirmModal');
+    const cancelBtn = $('appConfirmCancelBtn');
+    const okBtn = $('appConfirmOkBtn');
+    if (cancelBtn && !cancelBtn.dataset.bound) {
+      cancelBtn.dataset.bound = '1';
+      cancelBtn.addEventListener('click', closeConfirmModal);
+    }
+    if (okBtn && !okBtn.dataset.bound) {
+      okBtn.dataset.bound = '1';
+      okBtn.addEventListener('click', () => {
+        const fn = _confirmActionCb;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+    }
+    if (mask && !mask.dataset.bound) {
+      mask.dataset.bound = '1';
+      mask.addEventListener('click', e => {
+        if (e.target === mask) closeConfirmModal();
+      });
+    }
+  }
   function showConfirmModal(title, message, confirmText, onConfirm) {
+    bindConfirmModalEvents();
     const mask = $('appConfirmModal');
     if (!mask) {
       if (window.confirm(message || title || '确定要执行此操作吗？')) {
@@ -5377,15 +5411,7 @@
     if (mask) mask.classList.remove('show');
     _confirmActionCb = null;
   }
-  if ($('appConfirmCancelBtn')) $('appConfirmCancelBtn').addEventListener('click', closeConfirmModal);
-  if ($('appConfirmOkBtn')) $('appConfirmOkBtn').addEventListener('click', () => {
-    const fn = _confirmActionCb;
-    closeConfirmModal();
-    if (typeof fn === 'function') fn();
-  });
-  if ($('appConfirmModal')) $('appConfirmModal').addEventListener('click', e => {
-    if (e.target === $('appConfirmModal')) closeConfirmModal();
-  });
+  bindConfirmModalEvents();
 
   function renderTarotHistory() {
     const hist = loadTarotHistory();
@@ -7371,7 +7397,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.40';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.41';
     ctx.fillText(`仅供参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -9083,15 +9109,5 @@
   setTimeout(() => syncAllHolidays(false), 1000);
 })();
 </script>
-<div class="app-confirm-mask" id="appConfirmModal" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
-  <div class="app-confirm-box">
-    <h3 class="app-confirm-title" id="appConfirmTitle">确认删除</h3>
-    <p class="app-confirm-msg" id="appConfirmMsg">确定要执行此操作吗？</p>
-    <div class="app-confirm-actions">
-      <button type="button" class="app-confirm-btn" id="appConfirmCancelBtn">取消</button>
-      <button type="button" class="app-confirm-btn danger" id="appConfirmOkBtn">确认删除</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
