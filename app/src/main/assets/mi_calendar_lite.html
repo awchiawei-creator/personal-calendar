@@ -2003,10 +2003,11 @@
     opacity: 0.85;
   }
 
-  /* v13.35: Horse calendar dark mode (charcoal + warm amber gold + coral red) */
+  /* v13.36: Horse calendar dark mode fix (solid charcoal + amber gold + coral red + system dark) */
   :root[data-theme="dark"] body.horse-mode #calCard {
-    background: #121214;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: #121214 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f3f4f6;
   }
   :root[data-theme="dark"] body.horse-mode #calCard .swipe-hint {
     color: #9ca3af;
@@ -2014,9 +2015,10 @@
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell {
     background: #1e1e22;
     border-color: rgba(255, 255, 255, 0.08);
+    color: #f3f4f6;
   }
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.empty-slot {
-    background: rgba(255, 255, 255, 0.02);
+    background: #161619;
     border-color: rgba(255, 255, 255, 0.04);
   }
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell .num {
@@ -2039,7 +2041,7 @@
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-my,
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-rest,
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) {
-    background: rgba(250, 204, 21, 0.16);
+    background: #2b2615;
     border-color: rgba(250, 204, 21, 0.45);
   }
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-my .num,
@@ -2051,8 +2053,8 @@
     color: #fef08a;
   }
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.today {
-    background: rgba(248, 113, 113, 0.16);
-    border-color: rgba(248, 113, 113, 0.55);
+    background: #2f1c1d;
+    border: 1.5px solid rgba(248, 113, 113, 0.72);
   }
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.today .num {
     color: #f87171;
@@ -2070,11 +2072,40 @@
     border-color: rgba(255, 255, 255, 0.08);
     color: #d4d4d8;
   }
-  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.sun {
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.wk-0 {
+    background: #261b1b;
     color: #f87171;
+    border-color: rgba(248, 113, 113, 0.30);
   }
-  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.sat {
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.wk-1 {
+    background: #19221e;
+    color: #86efac;
+    border-color: rgba(134, 239, 172, 0.22);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.wk-2 {
+    background: #19202a;
     color: #93c5fd;
+    border-color: rgba(147, 197, 253, 0.22);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.wk-3 {
+    background: #211b28;
+    color: #d8b4fe;
+    border-color: rgba(216, 180, 254, 0.22);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.wk-4 {
+    background: #251b23;
+    color: #f9a8d4;
+    border-color: rgba(249, 168, 212, 0.22);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.wk-5 {
+    background: #261f19;
+    color: #fdba74;
+    border-color: rgba(253, 186, 116, 0.22);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.wk-6 {
+    background: #1b1e2b;
+    color: #a5b4fc;
+    border-color: rgba(165, 180, 252, 0.25);
   }
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .badge {
     background: rgba(250, 204, 21, 0.25);
@@ -2082,6 +2113,118 @@
   }
   :root[data-theme="dark"] body.horse-mode .grid.horse-grid .dot {
     background: #f87171;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) body.horse-mode #calCard {
+      background: #121214 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+      color: #f3f4f6;
+    }
+    :root:not([data-theme="light"]) body.horse-mode #calCard .swipe-hint {
+      color: #9ca3af;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell {
+      background: #1e1e22;
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #f3f4f6;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.empty-slot {
+      background: #161619;
+      border-color: rgba(255, 255, 255, 0.04);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell .num {
+      color: #f3f4f6;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.sun-row .num,
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.holiday-rest .num {
+      color: #f87171;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.sat-row .num {
+      color: #93c5fd;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell .lunar {
+      color: #a1a1aa;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.solar-term .lunar,
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.festival .lunar {
+      color: #fb923c;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.holiday-my,
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.holiday-rest,
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) {
+      background: #2b2615;
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.holiday-my .num,
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) .num {
+      color: #fde047;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.holiday-my .lunar,
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) .lunar {
+      color: #fef08a;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.today {
+      background: #2f1c1d;
+      border: 1.5px solid rgba(248, 113, 113, 0.72);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.today .num {
+      color: #f87171;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.selected {
+      background: #dc2626 !important;
+      border-color: #f87171 !important;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.selected .num,
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .cell.selected .lunar {
+      color: #ffffff !important;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell {
+      background: #1a1a1e;
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #d4d4d8;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell.wk-0 {
+      background: #261b1b;
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.30);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell.wk-1 {
+      background: #19221e;
+      color: #86efac;
+      border-color: rgba(134, 239, 172, 0.22);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell.wk-2 {
+      background: #19202a;
+      color: #93c5fd;
+      border-color: rgba(147, 197, 253, 0.22);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell.wk-3 {
+      background: #211b28;
+      color: #d8b4fe;
+      border-color: rgba(216, 180, 254, 0.22);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell.wk-4 {
+      background: #251b23;
+      color: #f9a8d4;
+      border-color: rgba(249, 168, 212, 0.22);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell.wk-5 {
+      background: #261f19;
+      color: #fdba74;
+      border-color: rgba(253, 186, 116, 0.22);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .horse-wk-cell.wk-6 {
+      background: #1b1e2b;
+      color: #a5b4fc;
+      border-color: rgba(165, 180, 252, 0.25);
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .badge {
+      background: rgba(250, 204, 21, 0.25);
+      color: #fef08a;
+    }
+    :root:not([data-theme="light"]) body.horse-mode .grid.horse-grid .dot {
+      background: #f87171;
+    }
   }
 
 </style>
@@ -2442,7 +2585,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.35</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.36</span>
   </div>
 
   <div class="settings-group">
@@ -5290,7 +5433,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.35';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.36';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -6785,7 +6928,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.35';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.36';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
