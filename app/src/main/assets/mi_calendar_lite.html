@@ -2323,6 +2323,24 @@
   color: #ffffff;
 }
 
+
+/* v13.42: Dark mode top & modal navigation button contrast optimization */
+:root[data-theme="dark"] .icon-btn:not(.today-pill) {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+}
+:root[data-theme="dark"] .icon-btn.today-pill,
+:root[data-theme="dark"] .icon-btn.today-pill.highlight {
+  color: #EF4444;
+  border-color: #EF4444;
+  background: rgba(239, 68, 68, 0.14);
+}
+:root[data-theme="dark"] .sheet-icon-btn {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
 </style>
 </head>
 <body>
@@ -2701,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.41</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.42</span>
   </div>
 
   <div class="settings-group">
@@ -3738,33 +3756,100 @@
   ];
   const WEEK_NAMES = ['日','一','二','三','四','五','六'];
 
-  const lunarFmt = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
+  // === v13.42: Standard 1900-2100 Lunar Calendar Lookup Table (timezone-proof) ===
+  const LUNAR_INFO = [
+    0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+    0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+    0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+    0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+    0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+    0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+    0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+    0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+    0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+    0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+    0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+    0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+    0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+    0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+    0x0d520
+  ];
+  const LUNAR_MONTH_NAMES = ['', '正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+  const _LUNAR_BASE_UTC = Date.UTC(1900, 0, 31);
+
+  function _lunarLeapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+  function _lunarLeapDays(y) { return _lunarLeapMonth(y) ? ((LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29) : 0; }
+  function _lunarMonthDays(y, m) { return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29; }
+  function _lunarYearDays(y) {
+    let total = 348;
+    const info = LUNAR_INFO[y - 1900];
+    for (let i = 0x8000; i > 0x8; i >>= 1) {
+      if (info & i) total += 1;
+    }
+    return total + _lunarLeapDays(y);
+  }
+  function solarToLunarByTable(year, month, day) {
+    const currUtc = Date.UTC(year, month - 1, day);
+    let offset = Math.round((currUtc - _LUNAR_BASE_UTC) / 86400000);
+    if (offset < 0) offset = 0;
+    let ly = 1900;
+    while (ly < 2100) {
+      const yDays = _lunarYearDays(ly);
+      if (offset < yDays) break;
+      offset -= yDays;
+      ly += 1;
+    }
+    const leap = _lunarLeapMonth(ly);
+    let isLeap = false;
+    let lm = 1;
+    for (let step = 1; step <= 13; step++) {
+      let mDays;
+      if (leap > 0 && step === leap + 1) {
+        isLeap = true;
+        lm = leap;
+        mDays = _lunarLeapDays(ly);
+      } else if (leap > 0 && step > leap + 1) {
+        isLeap = false;
+        lm = step - 1;
+        mDays = _lunarMonthDays(ly, lm);
+      } else {
+        isLeap = false;
+        lm = step;
+        mDays = _lunarMonthDays(ly, lm);
+      }
+      if (offset < mDays) break;
+      offset -= mDays;
+    }
+    const ld = offset + 1;
+    return { lYear: ly, mNum: lm, dayNum: ld, isLeap };
+  }
 
   function getLunarInfo(date) {
-    const parts = lunarFmt.formatToParts(date);
-    const yearName = (parts.find(p => p.type === 'yearName') || {}).value || '';
-    const monthText = (parts.find(p => p.type === 'month') || {}).value || '';
-    const dayNum = parseInt((parts.find(p => p.type === 'day') || {}).value || '1', 10);
-    const isLeap = monthText.includes('闰');
-    const monthIdxMap = {
-      '正月':1,'二月':2,'三月':3,'四月':4,'五月':5,'六月':6,
-      '七月':7,'八月':8,'九月':9,'十月':10,'十一月':11,'冬月':11,'十二月':12,'腊月':12
-    };
-    const mNum = monthIdxMap[monthText.replace('闰', '')] || 1;
-    const branch = yearName.charAt(1);
-    const zodiac = BRANCHES.includes(branch) ? ZODIAC[BRANCHES.indexOf(branch)] : '';
+    const y = date.getFullYear();
+    const m = date.getMonth() + 1;
+    const d = date.getDate();
+    const res = solarToLunarByTable(y, m, d);
+    const yIdx = ((res.lYear - 4) % 60 + 60) % 60;
+    const yearName = STEMS[yIdx % 10] + BRANCHES[yIdx % 12];
+    const zodiac = ZODIAC[yIdx % 12];
+    const monthText = (res.isLeap ? '闰' : '') + (LUNAR_MONTH_NAMES[res.mNum] || `${res.mNum}月`);
+    const dayNum = res.dayNum;
+    const mNum = res.mNum;
+    const isLeap = res.isLeap;
 
-    const tmr = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-    const tmrParts = lunarFmt.formatToParts(tmr);
-    const tmrM = (tmrParts.find(p => p.type === 'month') || {}).value || '';
-    const tmrD = parseInt((tmrParts.find(p => p.type === 'day') || {}).value || '0', 10);
-    const isEve = tmrM === '正月' && tmrD === 1;
+    const tmr = new Date(y, m - 1, d + 1);
+    const tmrRes = solarToLunarByTable(tmr.getFullYear(), tmr.getMonth() + 1, tmr.getDate());
+    const isEve = !tmrRes.isLeap && tmrRes.mNum === 1 && tmrRes.dayNum === 1;
 
     const lFest = !isLeap ? (isEve ? '除夕' : LUNAR_FESTIVALS[`${mNum}-${dayNum}`] || '') : '';
-    const sFest = SOLAR_FESTIVALS[`${date.getMonth() + 1}-${date.getDate()}`] || '';
-    const solarTerm = getSolarTermsForYear(date.getFullYear())[fmtKey(date)] || '';
+    const sFest = SOLAR_FESTIVALS[`${m}-${d}`] || '';
+    const solarTerm = getSolarTermsForYear(y)[fmtKey(date)] || '';
     const dayText = LUNAR_DAYS[dayNum] || `${dayNum}`;
 
     return {
@@ -7397,7 +7482,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.41';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.42';
     ctx.fillText(`仅供参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
