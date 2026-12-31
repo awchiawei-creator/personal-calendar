@@ -581,8 +581,16 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
+        private long lastSaveCardTime = 0L;
+        private long lastShareCardTime = 0L;
+
         @JavascriptInterface
         public void saveCardImage(String dataUrl, String fileName) {
+            long now = System.currentTimeMillis();
+            if (now - lastSaveCardTime < 2000L) {
+                return;
+            }
+            lastSaveCardTime = now;
             try {
                 byte[] png = decodeDataUrl(dataUrl);
                 if (png == null || png.length == 0) {
@@ -628,6 +636,11 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void shareCardImage(String dataUrl, String fileName) {
+            long now = System.currentTimeMillis();
+            if (now - lastShareCardTime < 2000L) {
+                return;
+            }
+            lastShareCardTime = now;
             try {
                 byte[] png = decodeDataUrl(dataUrl);
                 if (png == null || png.length == 0) {

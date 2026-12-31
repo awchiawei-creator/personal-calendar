@@ -2620,13 +2620,13 @@
       <div id="baziResultBox" style="margin-top:12px;"></div>
     </div>
   </div>
-  <div class="fortune-disclaimer">以上运势及测算结果仅供娱乐参考，请勿作为重大决策依据。</div>
+  <div class="fortune-disclaimer">以上运势及测算结果仅供参考，请勿作为重大决策依据。</div>
 </section>
 
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.37</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.38</span>
   </div>
 
   <div class="settings-group">
@@ -5520,7 +5520,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.37';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.38';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -7025,13 +7025,19 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.37';
-    ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.38';
+    ctx.fillText(`仅供参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
   }
 
+  let _lastCardExportAt = 0;
   function exportCard(dataUrl, fileName, action) {
+    const now = Date.now();
+    if (now - _lastCardExportAt < 2200) {
+      return;
+    }
+    _lastCardExportAt = now;
     if (action === 'share' && bridge && bridge.shareCardImage) {
       bridge.shareCardImage(dataUrl, fileName);
       return;
@@ -8461,12 +8467,12 @@
     if (tabs) {
       const periods = [['today', '今日'], ['week', '本周'], ['month', '本月'], ['year', '本年']];
       tabs.innerHTML = periods.map(([k, lbl]) =>
-        `<button type="button" class="horo-period-btn${activeSxPeriod === k ? ' active' : ''}" data-sx-p="${k}">${lbl}</button>`
+        `<button type="button" class="horo-period-tab${activeSxPeriod === k ? ' active' : ''}" data-sx-p="${k}">${lbl}</button>`
       ).join('');
-      tabs.querySelectorAll('.horo-period-btn').forEach(btn => {
+      tabs.querySelectorAll('.horo-period-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           activeSxPeriod = btn.dataset.sxP;
-          tabs.querySelectorAll('.horo-period-btn').forEach(b => b.classList.toggle('active', b.dataset.sxP === activeSxPeriod));
+          tabs.querySelectorAll('.horo-period-tab').forEach(b => b.classList.toggle('active', b.dataset.sxP === activeSxPeriod));
           renderShengxiaoPane();
         });
       });
