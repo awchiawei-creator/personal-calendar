@@ -1587,18 +1587,11 @@
       min-width: 0;
     }
     #pageCalendar > #dayNotesBox {
-      grid-column: 1;
-      grid-row: 3;
+      grid-column: 2;
+      grid-row: 2;
       min-width: 0;
       margin-top: 0 !important;
       margin-bottom: 0 !important;
-    }
-    #pageCalendar > #tongshengQuickCard,
-    #pageCalendar > .detail:not(#dayNotesBox) {
-      grid-column: 2;
-      grid-row: 2 / span 2;
-      min-width: 0;
-      margin-top: 0 !important;
     }
     #pageCalendar .cell {
       min-height: 60px;
@@ -1993,6 +1986,104 @@
     border: 1px solid var(--border);
   }
 
+
+  /* v13.35: Persistent day notes empty state & fortune disclaimer */
+  .day-notes-empty {
+    font-size: 13px;
+    color: var(--sub);
+    padding: 10px 2px 4px;
+  }
+  .fortune-disclaimer {
+    margin: 14px 4px 4px;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--sub);
+    opacity: 0.85;
+  }
+
+  /* v13.35: Horse calendar dark mode (charcoal + warm amber gold + coral red) */
+  :root[data-theme="dark"] body.horse-mode #calCard {
+    background: #121214;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  :root[data-theme="dark"] body.horse-mode #calCard .swipe-hint {
+    color: #9ca3af;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell {
+    background: #1e1e22;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.empty-slot {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: rgba(255, 255, 255, 0.04);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell .num {
+    color: #f3f4f6;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.sun-row .num,
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-rest .num {
+    color: #f87171;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.sat-row .num {
+    color: #93c5fd;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell .lunar {
+    color: #a1a1aa;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.solar-term .lunar,
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.festival .lunar {
+    color: #fb923c;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-my,
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-rest,
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) {
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.45);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-my .num,
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) .num {
+    color: #fde047;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.holiday-my .lunar,
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.school-holiday:not(.holiday-my) .lunar {
+    color: #fef08a;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.today {
+    background: rgba(248, 113, 113, 0.16);
+    border-color: rgba(248, 113, 113, 0.55);
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.today .num {
+    color: #f87171;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.selected {
+    background: #dc2626 !important;
+    border-color: #f87171 !important;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.selected .num,
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .cell.selected .lunar {
+    color: #ffffff !important;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell {
+    background: #1a1a1e;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #d4d4d8;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.sun {
+    color: #f87171;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .horse-wk-cell.sat {
+    color: #93c5fd;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .badge {
+    background: rgba(250, 204, 21, 0.25);
+    color: #fef08a;
+  }
+  :root[data-theme="dark"] body.horse-mode .grid.horse-grid .dot {
+    background: #f87171;
+  }
+
 </style>
 </head>
 <body>
@@ -2014,9 +2105,9 @@
     <div class="weekdays" id="weekdays"></div>
     <div class="grid" id="grid"></div>
     <div class="lw-banner" id="longWeekendBanner" style="margin:8px 0 2px;"></div>
-    <div class="swipe-hint">左右滑动切换月份 · 点击假期看解说</div>
+    <div class="swipe-hint">左右滑动切换月份 · 点击日期看假期或通胜</div>
   </div>
-  <div class="detail" id="dayNotesBox" style="display:none;margin-top:12px;padding:13px 16px;">
+  <div class="detail" id="dayNotesBox" style="display:block;margin-top:12px;padding:13px 16px;">
     <div class="notes-head" style="margin-bottom:6px;">
       <span style="font-size:13.5px;font-weight:700;color:var(--text);">当天记录</span>
       <span style="display:flex;align-items:center;gap:8px;">
@@ -2025,34 +2116,10 @@
       </span>
     </div>
     <div id="dayRecTags" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+    <div class="day-notes-empty" id="dayNotesEmpty" style="display:none;">当日暂无记录</div>
     <ul class="note-list" id="noteList" style="margin:0;"></ul>
   </div>
-  <div class="tongsheng-card" id="tongshengQuickCard">
-    <div class="ts-date-head">
-      <div class="detail-lunar" id="detailLunar">农历</div>
-      <div class="detail-sub" id="detailSub">公历信息</div>
-    </div>
-    <div class="ts-head">
-      <div class="ts-title-wrap">
-        <span>当日通胜</span>
-        <span class="ts-badge good" id="tsStarBadge">黄道</span>
-      </div>
-      <button type="button" class="ts-more-btn" id="tsOpenFullBtn">完整通胜 ›</button>
-    </div>
-    <div class="ts-yiji-box" id="almanacCard" role="button" tabindex="0" aria-label="查看详细黄历">
-      <div class="almanac-head" style="display:none;"><div class="almanac-meta" id="almanacMeta"></div></div>
-      <div class="almanac-row" style="margin-bottom:5px;"><span class="pill yi">宜</span><span id="almanacYi">-</span></div>
-      <div class="almanac-row"><span class="pill ji">忌</span><span id="almanacJi">-</span></div>
-    </div>
-    <div class="ts-grid">
-      <div class="ts-cell"><div class="ts-k">建除十二神</div><div class="ts-v" id="tsJianchu">-</div></div>
-      <div class="ts-cell"><div class="ts-k">二十八星宿</div><div class="ts-v" id="tsMansion">-</div></div>
-      <div class="ts-cell"><div class="ts-k">生肖冲煞</div><div class="ts-v" id="tsClash">-</div></div>
-      <div class="ts-cell"><div class="ts-k">日柱纳音</div><div class="ts-v" id="tsNayin">-</div></div>
-    </div>
-    <div class="ts-dir-row" id="tsDirections">财神 - · 喜神 - · 福神 -</div>
-    <div class="ts-pengzu" id="tsPengzu">彭祖百忌：-</div>
-  </div>
+
 </section>
 
 <!-- Tab 2: 黄历 -->
@@ -2369,12 +2436,13 @@
       <div id="baziResultBox" style="margin-top:12px;"></div>
     </div>
   </div>
+  <div class="fortune-disclaimer">以上运势及测算结果仅供娱乐参考，请勿作为重大决策依据。</div>
 </section>
 
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.34</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.35</span>
   </div>
 
   <div class="settings-group">
@@ -3907,6 +3975,8 @@
             selectedDate = d;
             renderAll();
             if (myH || schH) openHolidayPopup(d, myH, schH);
+        else if (typeof openAlmanacModal === 'function') openAlmanacModal();
+            else if (typeof openAlmanacModal === 'function') openAlmanacModal();
           });
           grid.appendChild(cell);
         }
@@ -4031,9 +4101,9 @@
     const diff = Math.round((selMid - todMid) / 86400000);
     const diffText = diff === 0 ? '今天' : (diff > 0 ? `还有 ${diff} 天` : `已过去 ${Math.abs(diff)} 天`);
 
-    $('detailLunar').textContent = `${info.monthText}${info.dayText}`;
+    if ($('detailLunar')) $('detailLunar').textContent = `${info.monthText}${info.dayText}`;
     const extras = [info.solarTerm, info.festival].filter(Boolean).join(' · ');
-    $('detailSub').textContent =
+    if ($('detailSub')) $('detailSub').textContent =
       `${selectedDate.getFullYear()}年${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日 周${WEEK_NAMES[selectedDate.getDay()]} · ${almanac.yearGZ}${almanac.yearZodiac}年${extras ? ' · ' + extras : ''}`;
 
     const holCard = $('holidayDetailCard');
@@ -4065,8 +4135,8 @@
       holDiff.innerHTML = `<span class="tag${diff > 0 ? ' diff-future' : ''}">${diffText}</span>`;
     }
 
-    $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
-    $('almanacYi').textContent = almanac.yi;
+    if ($('almanacMeta')) $('almanacMeta').innerHTML = `<span>${almanac.dayGZ}</span><span>${almanac.jcName}</span><span>${almanac.clash}</span>`;
+    if ($('almanacYi')) $('almanacYi').textContent = almanac.yi;
     if ($('tsStarBadge')) {
       $('tsStarBadge').textContent = `${almanac.dayStar.good ? '黄道' : '黑道'} · ${almanac.dayStar.name}`;
       $('tsStarBadge').className = `ts-badge ${almanac.dayStar.good ? 'good' : 'bad'}`;
@@ -4079,7 +4149,7 @@
       $('tsDirections').innerHTML = `<b>财神</b> ${almanac.caiShen} · <b>喜神</b> ${almanac.xiShen} · <b>福神</b> ${almanac.fuShen}<br><b>阳贵</b> ${almanac.yangGui} · <b>阴贵</b> ${almanac.yinGui}`;
     }
     if ($('tsPengzu')) $('tsPengzu').textContent = `彭祖百忌：${almanac.pengzuStem} · ${almanac.pengzuBranch}`;
-    $('almanacJi').textContent = almanac.ji;
+    if ($('almanacJi')) $('almanacJi').textContent = almanac.ji;
 
     const recTags = [];
     const ledgerItems = [];
@@ -4112,7 +4182,8 @@
     const listTotal = list.length + ledgerItems.length;
     const totalCount = listTotal + recTags.length;
     const box = $('dayNotesBox');
-    if (box) box.style.display = totalCount > 0 ? 'block' : 'none';
+    if (box) box.style.display = 'block';
+    if ($('dayNotesEmpty')) $('dayNotesEmpty').style.display = totalCount > 0 ? 'none' : 'block';
     if ($('dayNotesCount')) {
       $('dayNotesCount').textContent = (recTags.length === 0 && ledgerItems.length === 0) ? `${list.length} 条` : `${totalCount} 项`;
     }
@@ -4332,8 +4403,10 @@
     renderAll();
   }
 
-  $('almanacCard').addEventListener('click', openAlmanacModal);
-  $('almanacCard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlmanacModal(); } });
+  if ($('almanacCard')) {
+    $('almanacCard').addEventListener('click', openAlmanacModal);
+    $('almanacCard').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlmanacModal(); } });
+  }
   $('closeAlmanac').addEventListener('click', closeAlmanacModal);
   $('hlPrevDay').addEventListener('click', () => shiftSelectedDay(-1));
   $('hlNextDay').addEventListener('click', () => shiftSelectedDay(1));
@@ -5217,7 +5290,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.34';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.35';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -6712,7 +6785,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.34';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.35';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
