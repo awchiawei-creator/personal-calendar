@@ -2,6 +2,14 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.43（VERSION_CODE=59）
+### 修复点击日期不弹通胜弹窗 + 全量排查
+- **普通月历模式点击日期补齐通胜弹窗**：在标准月历格子点击事件中补上 `else if (typeof openAlmanacModal === 'function') openAlmanacModal();`，与跑马日历体验一致（点击假期日期弹假期详情，点击普通日期直接弹出通胜黄历详情）。
+- **清理重复分支**：移除跑马日历格子点击事件中多余的一行重复 `else if`。
+- **全量排查**：校验 HTML DOM ID 引用、事件绑定守卫、农历查表算法（`LUNAR_INFO` / `ziwei_engine.js`）、`tarot_engine.js`、`shengxiao_engine.js`、47 个 XML 及 8 个 Java 文件，均无语法或引用报错。
+
+---
+
 ## v13.42（VERSION_CODE=58）
 ### 彻底根治农历日期偏移 Bug + 深色模式导航按钮对比度优化
 - **内置 1900–2100 标准农历查表数据（彻底移除 `u-ca-chinese` / `Intl` 依赖）**：
