@@ -576,7 +576,7 @@ public class MonthCalendarWidgetProvider extends AppWidgetProvider {
                 views.setTextColor(NUM_IDS[i], colorTodayText);
                 views.setTextColor(SUB_IDS[i], colorTodaySub);
             } else if (myHol != null && isCurrentMonth) {
-                views.setInt(CELL_IDS[i], "setBackgroundResource", R.drawable.widget_horse_cell_holiday);
+                views.setInt(CELL_IDS[i], "setBackgroundResource", isDark ? R.drawable.widget_horse_cell_holiday_dark : R.drawable.widget_horse_cell_holiday);
                 views.setTextColor(NUM_IDS[i], Color.parseColor("#DC2626"));
                 views.setTextColor(SUB_IDS[i], Color.parseColor("#B91C1C"));
             } else {

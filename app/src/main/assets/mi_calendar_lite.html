@@ -2227,6 +2227,47 @@
     }
   }
 
+
+  /* v13.37: Month-switching page transition animations */
+  #calCard {
+    perspective: 1100px;
+    overflow: hidden;
+  }
+  @keyframes calSlideNext {
+    from { opacity: 0.25; transform: translate3d(28px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes calSlidePrev {
+    from { opacity: 0.25; transform: translate3d(-28px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes calFlipNext {
+    from { opacity: 0.25; transform: rotateY(22deg) scale(0.97); transform-origin: right center; }
+    to { opacity: 1; transform: rotateY(0deg) scale(1); transform-origin: right center; }
+  }
+  @keyframes calFlipPrev {
+    from { opacity: 0.25; transform: rotateY(-22deg) scale(0.97); transform-origin: left center; }
+    to { opacity: 1; transform: rotateY(0deg) scale(1); transform-origin: left center; }
+  }
+  @keyframes calFadeRise {
+    from { opacity: 0.15; transform: translate3d(0, 12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  #grid.anim-slide-next { animation: calSlideNext 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  #grid.anim-slide-prev { animation: calSlidePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  #grid.anim-flip-next { animation: calFlipNext 0.34s cubic-bezier(0.22, 1, 0.36, 1); backface-visibility: hidden; }
+  #grid.anim-flip-prev { animation: calFlipPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1); backface-visibility: hidden; }
+  #grid.anim-fade-rise { animation: calFadeRise 0.24s ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    #grid.anim-slide-next,
+    #grid.anim-slide-prev,
+    #grid.anim-flip-next,
+    #grid.anim-flip-prev,
+    #grid.anim-fade-rise {
+      animation: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2585,7 +2626,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.36</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.37</span>
   </div>
 
   <div class="settings-group">
@@ -2618,6 +2659,20 @@
         <button type="button" class="seg-btn" data-horse-val="1">开启</button>
       </div>
     </div>
+    <div class="settings-divider"></div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">翻页动画</div>
+        <div class="setting-desc">切换月份时的过渡效果。</div>
+      </div>
+      <div class="seg-group" id="pageAnimSeg">
+        <button type="button" class="seg-btn" data-anim-val="slide">轻滑</button>
+        <button type="button" class="seg-btn" data-anim-val="flip">3D翻页</button>
+        <button type="button" class="seg-btn" data-anim-val="fade">淡入</button>
+        <button type="button" class="seg-btn" data-anim-val="none">关闭</button>
+      </div>
+    </div>
+
     <div class="settings-divider"></div>
     <div class="setting-row">
       <span class="setting-label">主题配色</span>
@@ -3668,6 +3723,35 @@
       b.classList.toggle('active', (b.dataset.horseVal === '1') === !!horseMode);
     });
   }
+  const PAGE_ANIM_KEY = 'mi_cal_v1337_page_anim';
+  let pageAnim = (() => {
+    try {
+      const v = localStorage.getItem(PAGE_ANIM_KEY);
+      return ['slide', 'flip', 'fade', 'none'].includes(v) ? v : 'slide';
+    } catch (_) { return 'slide'; }
+  })();
+  function applyPageAnim() {
+    document.querySelectorAll('#pageAnimSeg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.animVal === pageAnim);
+    });
+  }
+  function playGridAnim(delta) {
+    if (pageAnim === 'none') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const g = $('grid');
+    if (!g) return;
+    g.classList.remove('anim-slide-next', 'anim-slide-prev', 'anim-flip-next', 'anim-flip-prev', 'anim-fade-rise');
+    void g.offsetWidth;
+    let cls = '';
+    if (pageAnim === 'slide') cls = delta >= 0 ? 'anim-slide-next' : 'anim-slide-prev';
+    else if (pageAnim === 'flip') cls = delta >= 0 ? 'anim-flip-next' : 'anim-flip-prev';
+    else if (pageAnim === 'fade') cls = 'anim-fade-rise';
+    if (cls) {
+      g.classList.add(cls);
+      g.addEventListener('animationend', () => g.classList.remove(cls), { once: true });
+    }
+  }
+
 
   let region = 'my';
   try { localStorage.setItem(REGION_KEY, 'my'); } catch (_) {}
@@ -4540,10 +4624,13 @@
     ensureYearSynced(viewYear);
   }
   function jumpToToday() {
+    const prevIdx = viewYear * 12 + viewMonth;
     viewYear = today.getFullYear();
     viewMonth = today.getMonth();
+    const nextIdx = viewYear * 12 + viewMonth;
     selectedDate = new Date(today);
     renderAll();
+    if (prevIdx !== nextIdx) playGridAnim(nextIdx > prevIdx ? 1 : -1);
   }
 
   if ($('almanacCard')) {
@@ -5433,7 +5520,7 @@
   }
 
   function renderSettingsPage() {
-    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.36';
+    const ver = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.37';
     $('settingsVersionBadge').textContent = `v${ver}`;
     $('aboutText').textContent = '个人万年历 · 专为日常打造，提供马中假期、重要日期倒计时、老黄历及多种离线占卜参考。记事与排盘资料均本地存储，安心好用。';
     const saved = localStorage.getItem(HOLIDAY_URL_KEY) || (bridge && bridge.getHolidayUrl ? bridge.getHolidayUrl() : '');
@@ -5487,6 +5574,16 @@
       showToast(horseMode ? '已开启跑马大字视图' : '已切换回标准月历');
     });
   });
+  document.querySelectorAll('#pageAnimSeg .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pageAnim = btn.dataset.animVal || 'slide';
+      try { localStorage.setItem(PAGE_ANIM_KEY, pageAnim); } catch (_) {}
+      applyPageAnim();
+      playGridAnim(1);
+    });
+  });
+  applyPageAnim();
+
 
   document.querySelectorAll('#weekSeg .seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -6928,7 +7025,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.36';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.37';
     ctx.fillText(`仅作娱乐参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -7666,6 +7763,7 @@
     viewYear = d.getFullYear();
     viewMonth = d.getMonth();
     renderGrid();
+    playGridAnim(delta);
     ensureYearSynced(viewYear);
   }
   $('prevBtn').addEventListener('click', () => shiftMonth(-1));
