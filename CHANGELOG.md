@@ -2,6 +2,13 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.52（VERSION_CODE=68，MIN_APP_VERSION_CODE=66）
+### 修复纯前端更新误判为新底座版本的问题
+- **拆分最低兼容底座版本号（`version.properties`）**：新增 `MIN_APP_VERSION_CODE=66`，与当前 `VERSION_CODE=68` 解耦。
+- **更新自动打包清单逻辑（`.github/workflows/release-apk.yml`）**：生成 `web-bundle-manifest.json` 时优先读取 `MIN_APP_VERSION_CODE`，未配置时再回退读取 `VERSION_CODE`，确保纯前端资源更新可直接走无感热更新。
+
+---
+
 ## v13.51（VERSION_CODE=67）
 ### 修复全量备份导入报错 `countNotesEntries is not defined`
 - **修复函数作用域问题（`mi_calendar_lite.html`）**：此前 `countNotesEntries`、`AUTO_SNAPSHOT_KEY` 与 `saveAutoSnapshot` 定义在 `renderAll()` 内部作用域，导致外层的 `handleLoadedBackupText` 与 `confirmBackupAction` 调用时抛出 `ReferenceError`。现已在 `handleLoadedBackupText` 前的顶层作用域补齐 `countNotesEntries` 定义，并在 `confirmBackupAction` 中对 `saveAutoSnapshot` 做安全兜底，彻底恢复全量备份导入与导入前自动快照。

@@ -1,2 +1,2 @@
-• 修复导入备份时报错 countNotesEntries is not defined 的作用域问题
-• 同步修复导入前自动快照调用 saveAutoSnapshot 的作用域，确保确认导入全量备份正常完成
+• 拆分 MIN_APP_VERSION_CODE 与 VERSION_CODE，修复纯前端改动误提示前往下载页的问题
+• 后续仅修改网页端资源（HTML/JS）将直接走无感热更新，无需重新安装 APK
