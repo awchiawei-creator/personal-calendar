@@ -2,6 +2,14 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.50（VERSION_CODE=66）
+### 移除 REQUEST_INSTALL_PACKAGES 权限与 APK 下载安装入口
+- **精简权限（`AndroidManifest.xml` / `file_paths.xml`）**：彻底移除 `REQUEST_INSTALL_PACKAGES` 高危权限与 `updates/` 共享路径，仅保留卡片分享所需的 `shared_cards/`。
+- **清理 APK 安装逻辑（`MainActivity.java` / 移除 `UpdateManager.java`）**：删除 `UpdateManager.java`、`downloadAndInstallUpdate()` 及应用内 APK 下载/安装弹窗，避免静态扫描特征触发 Play 保护机制误报。
+- **保留无感热更新与手动升级引导**：日常功能/界面/假期仍通过 `HotUpdateManager` 后台静默更新；若未来某版本 `minAppVersionCode` 高于底座 APK，仅提示用户点击「前往 GitHub 下载页」手动更新（调用系统浏览器打开 Releases 页面）。
+
+---
+
 ## v13.49（VERSION_CODE=65）
 ### 修复全量备份导入失败问题
 - **改用 Base64 安全传递备份数据**：`MainActivity.java` 在 `REQ_IMPORT_BACKUP` 中改为直接读取原始 UTF-8 字节、自动剥离 UTF-8 BOM（`﻿`）、检查空文件后以 `Base64.NO_WRAP` 回传 WebView（`window.__onBackupFileBase64`），彻底规避 `BufferedReader` / `JSONObject.quote` 与 `evaluateJavascript` 的字符串转义及编码异常。

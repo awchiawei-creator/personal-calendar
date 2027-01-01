@@ -16,7 +16,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import com.personalcalendar.update.HotUpdateManager;
-import com.personalcalendar.update.UpdateManager;
 
 import org.json.JSONObject;
 
@@ -45,11 +44,7 @@ import android.content.pm.PackageManager;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private final UpdateManager updateManager = new UpdateManager();
     private final HotUpdateManager hotUpdateManager = new HotUpdateManager();
-    private volatile String pendingApkUrl;
-    private volatile String pendingApkName;
-    private volatile String pendingShaUrl;
     private volatile String pendingTagName;
     private volatile String pendingBackupJson;
     public static final String EXTRA_TARGET_TAB = "extra_target_tab";
@@ -97,9 +92,6 @@ public class MainActivity extends Activity {
 
         // 每次启动刷新一次桌面卡片，确保升级后旧缓存立刻按最新逻辑重绘
         notifyWidgetRefresh();
-
-        // 启动时自动清理已安装/残留的旧 APK 安装包
-        updateManager.cleanupOldApks(this);
 
         // 覆盖升级后首次打开弹窗提示本版更新内容（全新首次安装静默跳过）
         checkAndShowWhatsNewIfUpgraded();
@@ -212,38 +204,17 @@ public class MainActivity extends Activity {
 
             @Override
             public void onNeedFullApkUpdate(String latestTag, String releaseNotes) {
-                updateManager.checkLatest(BuildConfig.APP_VERSION_NAME, new UpdateManager.Callback() {
-            @Override
-            public void onStatus(String message) {
-            }
-
-            @Override
-            public void onNoUpdate(String currentVersion) {
-            }
-
-            @Override
-            public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
                 String ignoredTag = sp.getString(KEY_IGNORED_TAG, "");
                 if (latestTag != null && latestTag.equals(ignoredTag)) {
                     return;
                 }
                 pendingTagName = latestTag;
-                pendingApkUrl = apkUrl;
-                pendingApkName = apkName;
-                pendingShaUrl = shaUrl;
-                String msg = "发现新版本 " + latestTag + "（" + apkName + "）";
+                String msg = "发现新的底座版本 " + latestTag + "，需前往 GitHub 手动下载更新。";
                 String notesPart = (releaseNotes != null && !releaseNotes.trim().isEmpty())
                         ? "\n\n更新内容：\n" + releaseNotes.trim()
                         : "";
-                emitUpdateEvent("available", msg, latestTag, apkName);
-                showUpdateDialog("发现新版本", msg + notesPart + "\n\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true, true);
-            }
-
-                    @Override
-                    public void onError(String error) {
-                        // 自动检测失败时保持静默，不打扰使用
-                    }
-                });
+                emitUpdateEvent("available", msg, latestTag, null);
+                showUpdateDialog("发现新底座版本", msg + notesPart, true, true);
             }
 
             @Override
@@ -338,38 +309,24 @@ public class MainActivity extends Activity {
         showUpdateDialog(title, message, canInstall, false);
     }
 
-    private void showUpdateDialog(String title, String message, boolean canInstall, boolean allowIgnore) {
+    private void openReleasePageInBrowser() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/awchiawei-creator/wannianli-almanac/releases/latest"));
+            startActivity(intent);
+        } catch (Exception e) {
+            toastUi("无法打开浏览器，请手动访问 GitHub Releases 页面");
+        }
+    }
+
+    private void showUpdateDialog(String title, String message, boolean canOpenPage, boolean allowIgnore) {
         runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             AlertDialog.Builder b = new AlertDialog.Builder(MainActivity.this)
                     .setTitle(title)
                     .setMessage(message);
-            if (canInstall && pendingApkUrl != null && pendingApkName != null && pendingShaUrl != null) {
-                b.setPositiveButton("下载并安装", (d, w) -> {
-                    emitUpdateEvent("status", "准备下载 " + (pendingTagName != null ? pendingTagName : pendingApkName) + "...", pendingTagName, pendingApkName);
-                    updateManager.downloadVerifyAndInstall(MainActivity.this, pendingApkUrl, pendingApkName, pendingShaUrl, new UpdateManager.Callback() {
-                        @Override
-                        public void onStatus(String msg) {
-                            emitUpdateEvent("status", msg, pendingTagName, pendingApkName);
-                        }
-
-                        @Override
-                        public void onNoUpdate(String currentVersion) {
-                            emitUpdateEvent("upToDate", "当前已是最新版本（v" + currentVersion + "）", null, null);
-                        }
-
-                        @Override
-                        public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
-                            emitUpdateEvent("available", "发现新版本 " + latestTag, latestTag, apkName);
-                        }
-
-                        @Override
-                        public void onError(String error) {
-                            emitUpdateEvent("error", error, pendingTagName, pendingApkName);
-                            showUpdateDialog("更新失败", error, false);
-                        }
-                    });
-                });
+            if (canOpenPage) {
+                b.setPositiveButton("前往下载页", (d, w) -> openReleasePageInBrowser());
                 b.setNegativeButton("稍后", null);
                 if (allowIgnore && pendingTagName != null && !pendingTagName.isEmpty()) {
                     final String tagToIgnore = pendingTagName;
@@ -729,43 +686,13 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onNeedFullApkUpdate(String latestTag, String releaseNotes) {
-                    updateManager.checkLatest(BuildConfig.APP_VERSION_NAME, new UpdateManager.Callback() {
-                @Override
-                public void onStatus(String message) {
-                    emitUpdateEvent("status", message, null, null);
-                }
-
-                @Override
-                public void onNoUpdate(String currentVersion) {
-                    pendingApkUrl = null;
-                    pendingApkName = null;
-                    pendingShaUrl = null;
-                    pendingTagName = null;
-                    String msg = "当前已是最新版本（v" + currentVersion + "）";
-                    emitUpdateEvent("upToDate", msg, null, null);
-                    showUpdateDialog("检查更新", msg, false);
-                }
-
-                @Override
-                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
                     pendingTagName = latestTag;
-                    pendingApkUrl = apkUrl;
-                    pendingApkName = apkName;
-                    pendingShaUrl = shaUrl;
-                    String msg = "发现新版本 " + latestTag + "（" + apkName + "）";
+                    String msg = "发现新的底座版本 " + latestTag + "，需前往 GitHub 手动下载更新。";
                     String notesPart = (releaseNotes != null && !releaseNotes.trim().isEmpty())
                             ? "\n\n更新内容：\n" + releaseNotes.trim()
                             : "";
-                    emitUpdateEvent("available", msg, latestTag, apkName);
-                    showUpdateDialog("发现新版本", msg + notesPart + "\n\n点击「下载并安装」会自动校验 SHA-256 并启动安装。", true);
-                }
-
-                        @Override
-                        public void onError(String error) {
-                            emitUpdateEvent("error", error, null, null);
-                            showUpdateDialog("检查更新失败", error, false);
-                        }
-                    });
+                    emitUpdateEvent("available", msg, latestTag, null);
+                    showUpdateDialog("发现新底座版本", msg + notesPart, true);
                 }
 
                 @Override
@@ -777,33 +704,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void downloadAndInstallUpdate() {
-            if (pendingApkUrl == null || pendingApkName == null || pendingShaUrl == null) {
-                emitUpdateEvent("error", "请先点击「检查更新」获取最新版本信息", null, null);
-                return;
-            }
-            emitUpdateEvent("status", "准备下载 " + (pendingTagName != null ? pendingTagName : pendingApkName) + "...", pendingTagName, pendingApkName);
-            updateManager.downloadVerifyAndInstall(MainActivity.this, pendingApkUrl, pendingApkName, pendingShaUrl, new UpdateManager.Callback() {
-                @Override
-                public void onStatus(String message) {
-                    emitUpdateEvent("status", message, pendingTagName, pendingApkName);
-                }
-
-                @Override
-                public void onNoUpdate(String currentVersion) {
-                    emitUpdateEvent("upToDate", "当前已是最新版本（v" + currentVersion + "）", null, null);
-                }
-
-                @Override
-                public void onUpdateAvailable(String latestTag, String apkUrl, String apkName, String shaUrl, String releaseNotes) {
-                    emitUpdateEvent("available", "发现新版本 " + latestTag, latestTag, apkName);
-                }
-
-                @Override
-                public void onError(String error) {
-                    emitUpdateEvent("error", error, pendingTagName, pendingApkName);
-                }
-            });
+        public void openReleasePage() {
+            runOnUiThread(MainActivity.this::openReleasePageInBrowser);
         }
     }
 
