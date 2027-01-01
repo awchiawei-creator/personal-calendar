@@ -2719,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.44</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.45</span>
   </div>
 
   <div class="settings-group">
@@ -7174,131 +7174,384 @@
     return y + lines * lineHeight;
   }
 
+  function measureWrapLines(ctx, text, maxWidth, maxLines) {
+    const chars = String(text || '').split('');
+    const out = [];
+    let line = '';
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (ch === '\n') {
+        out.push(line);
+        line = '';
+        if (maxLines && out.length >= maxLines) return out;
+        continue;
+      }
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        out.push(line);
+        line = ch;
+        if (maxLines && out.length >= maxLines) return out;
+      } else {
+        line = test;
+      }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+
   function drawRoundedRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
   }
 
+  function getCardTheme(themeName) {
+    const themes = {
+      horoscope: {
+        bg0: '#17143a', bg1: '#2a1f63', bg2: '#3b1d7a',
+        cardBg: 'rgba(19, 16, 48, 0.72)',
+        border: 'rgba(216, 180, 254, 0.32)',
+        accent: '#fbbf24', accentSoft: 'rgba(251, 191, 36, 0.16)',
+        title: '#ffffff', sub: 'rgba(226, 232, 240, 0.85)',
+        body: '#f1f5f9', muted: 'rgba(203, 213, 225, 0.72)',
+        chipBg: 'rgba(255, 255, 255, 0.11)', chipBorder: 'rgba(255, 255, 255, 0.2)', chipText: '#f8fafc',
+        trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.06)',
+        footerLine: 'rgba(255, 255, 255, 0.16)', isDark: true, deco: 'stars'
+      },
+      lot: {
+        bg0: '#f9f1de', bg1: '#f2e4c4', bg2: '#ecdbb6',
+        cardBg: '#fffaf0',
+        border: '#b91c1c',
+        accent: '#b91c1c', accentSoft: 'rgba(185, 28, 28, 0.09)',
+        title: '#7f1d1d', sub: '#78350f',
+        body: '#292524', muted: '#78716c',
+        chipBg: 'rgba(185, 28, 28, 0.08)', chipBorder: 'rgba(185, 28, 28, 0.26)', chipText: '#991b1b',
+        trackBg: 'rgba(120, 53, 15, 0.12)', secBg: 'rgba(254, 243, 199, 0.45)',
+        footerLine: 'rgba(185, 28, 28, 0.22)', isDark: false, deco: 'xuan'
+      },
+      shengxiao: {
+        bg0: '#6b1212', bg1: '#991b1b', bg2: '#b45309',
+        cardBg: 'rgba(69, 10, 10, 0.56)',
+        border: 'rgba(253, 224, 71, 0.45)',
+        accent: '#fde047', accentSoft: 'rgba(253, 224, 71, 0.14)',
+        title: '#fef9c3', sub: 'rgba(254, 243, 199, 0.85)',
+        body: '#fffbeb', muted: 'rgba(253, 230, 138, 0.78)',
+        chipBg: 'rgba(253, 224, 71, 0.15)', chipBorder: 'rgba(253, 224, 71, 0.35)', chipText: '#fef9c3',
+        trackBg: 'rgba(255, 255, 255, 0.16)', secBg: 'rgba(0, 0, 0, 0.18)',
+        footerLine: 'rgba(253, 224, 71, 0.25)', isDark: true, deco: 'goldframe'
+      },
+      tarot: {
+        bg0: '#0b1120', bg1: '#151e35', bg2: '#1e1b4b',
+        cardBg: 'rgba(15, 23, 42, 0.78)',
+        border: 'rgba(212, 175, 55, 0.65)',
+        accent: '#e5c158', accentSoft: 'rgba(229, 193, 88, 0.14)',
+        title: '#fef3c7', sub: 'rgba(226, 232, 240, 0.82)',
+        body: '#f1f5f9', muted: 'rgba(148, 163, 184, 0.85)',
+        chipBg: 'rgba(229, 193, 88, 0.12)', chipBorder: 'rgba(229, 193, 88, 0.35)', chipText: '#fde68a',
+        trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.05)',
+        footerLine: 'rgba(229, 193, 88, 0.28)', isDark: true, deco: 'tarot'
+      },
+      ziwei: {
+        bg0: '#18181b', bg1: '#27272a', bg2: '#3f2e1f',
+        cardBg: 'rgba(24, 24, 27, 0.82)',
+        border: 'rgba(245, 158, 11, 0.5)',
+        accent: '#fbbf24', accentSoft: 'rgba(245, 158, 11, 0.14)',
+        title: '#fef3c7', sub: 'rgba(228, 228, 231, 0.85)',
+        body: '#f4f4f5', muted: 'rgba(161, 161, 170, 0.85)',
+        chipBg: 'rgba(245, 158, 11, 0.13)', chipBorder: 'rgba(245, 158, 11, 0.35)', chipText: '#fde68a',
+        trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.05)',
+        footerLine: 'rgba(245, 158, 11, 0.24)', isDark: true, deco: 'goldframe'
+      },
+      yijing: {
+        bg0: '#e9f3ee', bg1: '#d8eae2', bg2: '#cce0d7',
+        cardBg: 'rgba(255, 255, 255, 0.86)',
+        border: 'rgba(15, 118, 110, 0.42)',
+        accent: '#0f766e', accentSoft: 'rgba(15, 118, 110, 0.10)',
+        title: '#134e4a', sub: '#334155',
+        body: '#1e293b', muted: '#475569',
+        chipBg: 'rgba(15, 118, 110, 0.09)', chipBorder: 'rgba(15, 118, 110, 0.28)', chipText: '#115e59',
+        trackBg: 'rgba(15, 118, 110, 0.12)', secBg: 'rgba(240, 253, 250, 0.7)',
+        footerLine: 'rgba(15, 118, 110, 0.22)', isDark: false, deco: 'celadon'
+      },
+      bazi: {
+        bg0: '#f5efe2', bg1: '#ebe1cd', bg2: '#e2d5bc',
+        cardBg: '#fffcf5',
+        border: 'rgba(120, 53, 15, 0.36)',
+        accent: '#9a3412', accentSoft: 'rgba(154, 52, 18, 0.09)',
+        title: '#451a03', sub: '#78350f',
+        body: '#292524', muted: '#78716c',
+        chipBg: 'rgba(154, 52, 18, 0.08)', chipBorder: 'rgba(154, 52, 18, 0.25)', chipText: '#7c2d12',
+        trackBg: 'rgba(120, 53, 15, 0.12)', secBg: 'rgba(254, 243, 199, 0.4)',
+        footerLine: 'rgba(120, 53, 15, 0.22)', isDark: false, deco: 'xuan'
+      },
+      match: {
+        bg0: '#fff1f2', bg1: '#ffe4e6', bg2: '#fecdd3',
+        cardBg: 'rgba(255, 255, 255, 0.88)',
+        border: 'rgba(225, 29, 72, 0.30)',
+        accent: '#e11d48', accentSoft: 'rgba(225, 29, 72, 0.09)',
+        title: '#881337', sub: '#9f1239',
+        body: '#1f2937', muted: '#6b7280',
+        chipBg: 'rgba(225, 29, 72, 0.09)', chipBorder: 'rgba(225, 29, 72, 0.25)', chipText: '#9f1239',
+        trackBg: 'rgba(225, 29, 72, 0.12)', secBg: 'rgba(255, 241, 242, 0.85)',
+        footerLine: 'rgba(225, 29, 72, 0.22)', isDark: false, deco: 'rose'
+      }
+    };
+    return themes[themeName] || themes.horoscope;
+  }
+
   function buildShareCardDataUrl(opts) {
     const W = 1080;
-    const H = opts.height || 1440;
+    const padX = 76;
+    const innerW = W - padX * 2;
+    const th = getCardTheme(opts.theme);
+    const acc = th.accent;
+    const lInfo = getLunarInfo(today);
+
+    // Scratch canvas for dynamic height measurement
+    const mCanvas = document.createElement('canvas');
+    const mCtx = mCanvas.getContext('2d');
+
+    let estY = 278; // header + date subtitle
+    if (opts.hero) estY += 168;
+    if (opts.emblem && opts.emblem.type === 'yijing') estY += 326;
+    else if (opts.emblem && opts.emblem.type === 'tarot') estY += 352;
+    else if (opts.emblem && opts.emblem.type === 'ziwei') estY += 264;
+    if (opts.poemLines && opts.poemLines.length) estY += opts.poemLines.length * 88 + 90;
+    if (opts.quote) {
+      mCtx.font = 'bold 34px sans-serif';
+      const qLines = measureWrapLines(mCtx, opts.quote, innerW - 96, 3);
+      estY += qLines.length * 52 + 68;
+    }
+    if (opts.pillars && opts.pillars.length) estY += 238;
+    if (opts.bars && opts.bars.length) estY += opts.bars.length * 64 + 34;
+    if (opts.chips && opts.chips.length) {
+      mCtx.font = 'bold 28px sans-serif';
+      let cx = padX;
+      let rows = 1;
+      opts.chips.forEach(c => {
+        const label = typeof c === 'string' ? c : c.text;
+        const dotW = (c && typeof c === 'object' && c.dot) ? 28 : 0;
+        const tw = Math.ceil(mCtx.measureText(label).width) + 46 + dotW;
+        if (cx + tw > W - padX) { cx = padX; rows++; }
+        cx += tw + 14;
+      });
+      estY += rows * 58 + (rows - 1) * 14 + 34;
+    }
+    const measuredSections = (opts.sections || []).map(sec => {
+      mCtx.font = '32px sans-serif';
+      const lines = measureWrapLines(mCtx, sec.text, innerW - 72, sec.maxLines || 6);
+      const secH = 66 + lines.length * 50 + 28;
+      estY += secH + 22;
+      return { heading: sec.heading, lines, secH };
+    });
+
+    const footerH = 112;
+    const H = Math.max(820, Math.min(2200, estY + footerH + 40));
+
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
-    const dk = document.documentElement.dataset.theme === 'dark';
-    const acc = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || (dk ? '#f87171' : '#0d84ff');
-    const sealColor = dk ? '#d97706' : '#c2410c';
 
-    // Outer background
+    // Background gradient
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-    if (dk) { bgGrad.addColorStop(0, '#0f1014'); bgGrad.addColorStop(1, '#1a1c24'); }
-    else { bgGrad.addColorStop(0, '#eef2f9'); bgGrad.addColorStop(1, '#fdf7ef'); }
+    bgGrad.addColorStop(0, th.bg0);
+    bgGrad.addColorStop(0.55, th.bg1);
+    bgGrad.addColorStop(1, th.bg2);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Inner Card
-    ctx.fillStyle = dk ? '#181a20' : '#fffdf9';
-    drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 36);
-    ctx.fill();
-
-    // Subtle outer border (Scheme 4 accent)
-    ctx.strokeStyle = dk ? 'rgba(217,119,6,0.35)' : 'rgba(194,65,12,0.18)';
-    ctx.lineWidth = 2.5;
-    drawRoundedRect(ctx, 64, 64, W - 128, H - 128, 28);
-    ctx.stroke();
-
-    // Accent header bar
-    ctx.fillStyle = acc;
-    drawRoundedRect(ctx, 48, 48, W - 96, 206, [36, 36, 0, 0]);
-    ctx.fill();
-
-    // Header text
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.font = 'bold 26px sans-serif';
-    ctx.fillText(opts.kicker || '个人万年历 · 每日运势', 96, 118);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 50px sans-serif';
-    const rawTitle = String(opts.title || '今日运势');
-    ctx.fillText(rawTitle.length > 16 ? rawTitle.slice(0, 16) + '…' : rawTitle, 96, 186);
-
-    // Optional seal badge in header right (Scheme 4 accent)
-    if (opts.seal) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-      ctx.lineWidth = 3;
-      drawRoundedRect(ctx, W - 186, 98, 90, 90, 16);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,0.95)';
-      ctx.font = 'bold 46px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(opts.seal, W - 141, 160);
-      ctx.textAlign = 'left';
+    // Subtle thematic background decorations
+    if (th.deco === 'stars') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(W - 140, 180, 260, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W - 140, 180, 340, 0, Math.PI * 2); ctx.stroke();
+      const stars = [[120,140,3],[280,90,2],[880,110,3.5],[960,260,2.5],[150,460,2],[920,580,3],[110,H-220,2.5],[950,H-180,3.5],[780,H-120,2],[220,H-110,2],[540,95,2]];
+      stars.forEach(([sx,sy,sr]) => {
+        ctx.fillStyle = 'rgba(254,243,199,0.55)';
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+    } else if (th.deco === 'rose') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(244,63,94,0.08)';
+      ctx.beginPath(); ctx.arc(W - 100, 110, 210, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(110, H - 120, 230, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (th.deco === 'goldframe' || th.deco === 'tarot') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(253,224,71,0.06)';
+      ctx.beginPath(); ctx.arc(W - 90, 90, 220, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
-    // Date subtitle
-    const lInfo = getLunarInfo(today);
-    ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
-    ctx.font = '26px sans-serif';
-    ctx.fillText(`${fmtKey(today)}  ·  农历${lInfo.monthText}${lInfo.dayText}`, 96, 308);
+    // Inner Card container
+    ctx.fillStyle = th.cardBg;
+    drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 38);
+    ctx.fill();
 
-    let cy = 348;
+    // Outer & inner decorative borders
+    ctx.strokeStyle = th.border;
+    ctx.lineWidth = (th.deco === 'xuan' || th.deco === 'tarot') ? 4 : 2.5;
+    drawRoundedRect(ctx, 58, 58, W - 116, H - 116, 28);
+    ctx.stroke();
+
+    if (th.deco === 'xuan' || th.deco === 'tarot') {
+      ctx.strokeStyle = th.deco === 'xuan' ? 'rgba(185,28,28,0.35)' : 'rgba(229,193,88,0.38)';
+      ctx.lineWidth = 1.8;
+      drawRoundedRect(ctx, 70, 70, W - 140, H - 140, 20);
+      ctx.stroke();
+      // Traditional corner squares
+      const corners = [[58,58],[W-82,58],[58,H-82],[W-82,H-82]];
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 3;
+      corners.forEach(([cx0,cy0]) => { ctx.strokeRect(cx0, cy0, 24, 24); });
+    }
+
+    // Header badge / seal on right
+    if (opts.seal) {
+      ctx.save();
+      const bx = W - padX - 102;
+      const by = 92;
+      ctx.fillStyle = th.accentSoft;
+      ctx.strokeStyle = acc;
+      ctx.lineWidth = 3.5;
+      drawRoundedRect(ctx, bx, by, 102, 102, th.deco === 'stars' ? 51 : 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = acc;
+      ctx.font = 'bold 52px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.seal, bx + 51, by + 69);
+      ctx.restore();
+    }
+
+    // Kicker & big title
+    ctx.fillStyle = acc;
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(opts.kicker || '个人万年历 · 每日运势', padX + 14, 126);
+
+    ctx.fillStyle = th.title;
+    ctx.font = 'bold 62px sans-serif';
+    const rawTitle = String(opts.title || '今日运势');
+    ctx.fillText(rawTitle.length > 13 ? rawTitle.slice(0, 13) + '…' : rawTitle, padX + 14, 198);
+
+    // Date subtitle
+    ctx.fillStyle = th.sub;
+    ctx.font = '28px sans-serif';
+    ctx.fillText(`${fmtKey(today)}  ·  农历${lInfo.monthText}${lInfo.dayText}`, padX + 14, 246);
+
+    let cy = 278;
+
+    // Divider under header
+    ctx.strokeStyle = th.footerLine;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padX, cy);
+    ctx.lineTo(W - padX, cy);
+    ctx.stroke();
+    cy += 34;
 
     // 1) Hero metric box
     if (opts.hero) {
-      ctx.fillStyle = dk ? 'rgba(255,255,255,0.06)' : 'rgba(13,132,255,0.07)';
-      drawRoundedRect(ctx, 96, cy, W - 192, 134, 22);
+      ctx.fillStyle = th.accentSoft;
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 2;
+      drawRoundedRect(ctx, padX, cy, innerW, 138, 24);
       ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = acc;
-      ctx.font = 'bold 58px sans-serif';
+      ctx.font = 'bold 56px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(opts.hero, W / 2, cy + 72);
-      ctx.fillStyle = dk ? '#d1d5db' : '#374151';
-      ctx.font = '26px sans-serif';
-      ctx.fillText(opts.heroSub || '', W / 2, cy + 114);
+      if (opts.heroSub) {
+        ctx.fillStyle = th.sub;
+        ctx.font = '28px sans-serif';
+        ctx.fillText(opts.heroSub, W / 2, cy + 116);
+      }
       ctx.textAlign = 'left';
-      cy += 164;
+      cy += 168;
     }
 
-    // 2) Optional centered emblem (Scheme 3: tarot / yijing / ziwei)
-    if (opts.emblem && opts.emblem.type === 'yijing') {
-      const boxH = 290;
-      ctx.fillStyle = dk ? 'rgba(255,255,255,0.04)' : '#faf5ec';
-      ctx.strokeStyle = dk ? 'rgba(255,255,255,0.12)' : 'rgba(194,65,12,0.22)';
+    // 2) Quote banner
+    if (opts.quote) {
+      ctx.font = 'bold 34px sans-serif';
+      const qLines = measureWrapLines(ctx, opts.quote, innerW - 96, 3);
+      const qh = qLines.length * 52 + 40;
+      ctx.fillStyle = th.secBg;
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 1.8;
+      drawRoundedRect(ctx, padX, cy, innerW, qh, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = th.title;
+      ctx.textAlign = 'center';
+      qLines.forEach((ln, idx) => {
+        ctx.fillText(ln, W / 2, cy + 54 + idx * 52);
+      });
+      ctx.textAlign = 'left';
+      cy += qh + 28;
+    }
+
+    // 3) Large centered poem lines (Daily lot)
+    if (opts.poemLines && opts.poemLines.length) {
+      const ph = opts.poemLines.length * 88 + 56;
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.strokeStyle = 'rgba(185,28,28,0.22)';
       ctx.lineWidth = 2;
-      drawRoundedRect(ctx, 96, cy, W - 192, boxH, 24);
+      drawRoundedRect(ctx, padX, cy, innerW, ph, 24);
       ctx.fill();
       ctx.stroke();
 
-      // Draw 6 hexagram lines from top (index 5) to bottom (index 0)
+      ctx.fillStyle = '#1c1917';
+      ctx.font = 'bold 54px sans-serif';
+      ctx.textAlign = 'center';
+      opts.poemLines.forEach((ln, idx) => {
+        ctx.fillText(ln, W / 2, cy + 78 + idx * 88);
+      });
+      ctx.textAlign = 'left';
+      cy += ph + 32;
+    }
+
+    // 4) Optional emblem (yijing / tarot / ziwei)
+    if (opts.emblem && opts.emblem.type === 'yijing') {
+      const boxH = 296;
+      ctx.fillStyle = th.secBg;
+      ctx.strokeStyle = th.border;
+      ctx.lineWidth = 2.5;
+      drawRoundedRect(ctx, padX, cy, innerW, boxH, 24);
+      ctx.fill();
+      ctx.stroke();
+
       const lines = opts.emblem.lines || [];
       const mov = opts.emblem.movingLine || 0;
-      const lx = W / 2 - 140;
-      const lw = 280;
+      const lx = W / 2 - 160;
+      const lw = 320;
       let ly = cy + 44;
       for (let rev = 0; rev < 6; rev++) {
         const pos = 6 - rev;
         const bit = lines[pos - 1];
         const isMov = pos === mov;
-        ctx.fillStyle = isMov ? acc : (dk ? '#e5e7eb' : '#1f2937');
+        ctx.fillStyle = isMov ? '#dc2626' : th.title;
         if (bit) {
-          drawRoundedRect(ctx, lx, ly, lw, 16, 6);
+          drawRoundedRect(ctx, lx, ly, lw, 18, 7);
           ctx.fill();
         } else {
-          drawRoundedRect(ctx, lx, ly, 120, 16, 6);
+          drawRoundedRect(ctx, lx, ly, 138, 18, 7);
           ctx.fill();
-          drawRoundedRect(ctx, lx + 160, ly, 120, 16, 6);
+          drawRoundedRect(ctx, lx + 182, ly, 138, 18, 7);
           ctx.fill();
         }
         if (isMov) {
-          ctx.fillStyle = acc;
-          ctx.font = 'bold 22px sans-serif';
-          ctx.fillText('动', lx + lw + 18, ly + 15);
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 26px sans-serif';
+          ctx.fillText('动', lx + lw + 20, ly + 17);
         }
         ly += 36;
       }
-      ctx.fillStyle = dk ? '#e5e7eb' : '#1f2937';
-      ctx.font = 'bold 26px sans-serif';
+      ctx.fillStyle = th.title;
+      ctx.font = 'bold 28px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(opts.emblem.caption || '', W / 2, cy + boxH - 18);
       ctx.textAlign = 'left';
@@ -7306,180 +7559,227 @@
     } else if (opts.emblem && opts.emblem.type === 'tarot') {
       const cards = opts.emblem.cards || [];
       const n = Math.min(3, Math.max(1, cards.length));
-      const boxH = 290;
-      const gap = 24;
-      const totalW = W - 192;
-      const cw = n === 1 ? 260 : Math.floor((totalW - gap * (n - 1)) / n);
-      const startX = n === 1 ? Math.floor((W - cw) / 2) : 96;
+      const boxH = 322;
+      const gap = 22;
+      const cw = n === 1 ? 300 : Math.floor((innerW - gap * (n - 1)) / n);
+      const startX = n === 1 ? Math.floor((W - cw) / 2) : padX;
       for (let i = 0; i < n; i++) {
         const c = cards[i];
         const x = startX + i * (cw + gap);
-        ctx.fillStyle = dk ? '#20232d' : '#faf5ec';
-        ctx.strokeStyle = c.reversed ? '#f59e0b' : sealColor;
-        ctx.lineWidth = 3;
-        drawRoundedRect(ctx, x, cy, cw, boxH, 20);
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
+        ctx.strokeStyle = c.reversed ? '#f59e0b' : acc;
+        ctx.lineWidth = 3.5;
+        drawRoundedRect(ctx, x, cy, cw, boxH, 22);
         ctx.fill();
         ctx.stroke();
 
-        ctx.strokeStyle = dk ? 'rgba(255,255,255,0.12)' : 'rgba(194,65,12,0.18)';
-        ctx.lineWidth = 1.5;
-        drawRoundedRect(ctx, x + 12, cy + 12, cw - 24, boxH - 24, 14);
+        ctx.strokeStyle = 'rgba(229, 193, 88, 0.35)';
+        ctx.lineWidth = 1.6;
+        drawRoundedRect(ctx, x + 12, cy + 12, cw - 24, boxH - 24, 15);
         ctx.stroke();
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
-        ctx.font = '22px sans-serif';
-        ctx.fillText(c.position || '', x + cw / 2, cy + 52);
+        ctx.fillStyle = th.muted;
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(c.position || '', x + cw / 2, cy + 56);
 
         ctx.fillStyle = acc;
-        ctx.font = 'bold 34px sans-serif';
-        const cname = String(c.name || '').slice(0, 6);
-        ctx.fillText(cname, x + cw / 2, cy + 146);
+        ctx.font = 'bold 38px sans-serif';
+        ctx.fillText(String(c.name || '').slice(0, 6), x + cw / 2, cy + 158);
 
-        ctx.fillStyle = c.reversed ? '#f59e0b' : '#10b981';
+        // Badge pill for upright/reversed
+        const oTxt = c.orientationLabel || (c.reversed ? '逆位' : '正位');
+        ctx.fillStyle = c.reversed ? 'rgba(245,158,11,0.2)' : 'rgba(16,185,129,0.2)';
+        drawRoundedRect(ctx, x + cw / 2 - 48, cy + 190, 96, 40, 20);
+        ctx.fill();
+        ctx.fillStyle = c.reversed ? '#fbbf24' : '#34d399';
         ctx.font = 'bold 24px sans-serif';
-        ctx.fillText(c.orientationLabel || (c.reversed ? '逆位' : '正位'), x + cw / 2, cy + 206);
+        ctx.fillText(oTxt, x + cw / 2, cy + 219);
 
-        ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
-        ctx.font = '20px sans-serif';
-        const kw = String(c.keywords || '').slice(0, 10);
-        ctx.fillText(kw, x + cw / 2, cy + 250);
+        ctx.fillStyle = th.sub;
+        ctx.font = '22px sans-serif';
+        ctx.fillText(String(c.keywords || '').slice(0, 9), x + cw / 2, cy + 276);
       }
       ctx.textAlign = 'left';
       cy += boxH + 30;
     } else if (opts.emblem && opts.emblem.type === 'ziwei') {
-      const boxH = 230;
-      ctx.fillStyle = dk ? '#20232d' : '#faf5ec';
-      ctx.strokeStyle = sealColor;
+      const boxH = 234;
+      ctx.fillStyle = th.secBg;
+      ctx.strokeStyle = th.border;
       ctx.lineWidth = 2.5;
-      drawRoundedRect(ctx, 96, cy, W - 192, boxH, 24);
+      drawRoundedRect(ctx, padX, cy, innerW, boxH, 24);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = 'center';
       ctx.fillStyle = acc;
-      ctx.font = 'bold 40px sans-serif';
-      ctx.fillText(opts.emblem.mainText || '命宫主星', W / 2, cy + 78);
+      ctx.font = 'bold 46px sans-serif';
+      ctx.fillText(opts.emblem.mainText || '命宫主星', W / 2, cy + 82);
 
-      ctx.fillStyle = dk ? '#e5e7eb' : '#1f2937';
+      ctx.fillStyle = th.title;
+      ctx.font = '28px sans-serif';
+      ctx.fillText(opts.emblem.sub1 || '', W / 2, cy + 138);
+
+      ctx.fillStyle = th.muted;
       ctx.font = '26px sans-serif';
-      ctx.fillText(opts.emblem.sub1 || '', W / 2, cy + 132);
-
-      ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
-      ctx.font = '24px sans-serif';
-      ctx.fillText(opts.emblem.sub2 || '', W / 2, cy + 182);
+      ctx.fillText(opts.emblem.sub2 || '', W / 2, cy + 188);
       ctx.textAlign = 'left';
       cy += boxH + 30;
     }
 
-    // 3) Optional 4-pillar boxes (bazi)
+    // 5) 4-pillar boxes (bazi)
     if (opts.pillars && opts.pillars.length) {
       const gap = 18;
-      const pw = Math.floor((W - 192 - gap * 3) / 4);
-      const ph = 180;
+      const pw = Math.floor((innerW - gap * 3) / 4);
+      const ph = 208;
       opts.pillars.forEach((p, idx) => {
-        const px = 96 + idx * (pw + gap);
-        ctx.fillStyle = dk ? 'rgba(255,255,255,0.05)' : '#faf5ec';
-        ctx.strokeStyle = dk ? 'rgba(255,255,255,0.12)' : 'rgba(13,132,255,0.18)';
+        const px = padX + idx * (pw + gap);
+        ctx.fillStyle = th.secBg;
+        ctx.strokeStyle = th.border;
         ctx.lineWidth = 2;
-        drawRoundedRect(ctx, px, cy, pw, ph, 18);
+        drawRoundedRect(ctx, px, cy, pw, ph, 20);
         ctx.fill();
         ctx.stroke();
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
-        ctx.font = '22px sans-serif';
-        ctx.fillText(p.lbl, px + pw / 2, cy + 38);
+        ctx.fillStyle = th.muted;
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(p.lbl, px + pw / 2, cy + 40);
         ctx.fillStyle = acc;
-        ctx.font = 'bold 42px sans-serif';
-        ctx.fillText(p.stem, px + pw / 2, cy + 88);
-        ctx.fillStyle = dk ? '#f3f4f6' : '#111827';
-        ctx.fillText(p.branch, px + pw / 2, cy + 134);
-        ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
-        ctx.font = '20px sans-serif';
-        ctx.fillText(p.el, px + pw / 2, cy + 164);
+        ctx.font = 'bold 50px sans-serif';
+        ctx.fillText(p.stem, px + pw / 2, cy + 98);
+        ctx.fillStyle = th.title;
+        ctx.fillText(p.branch, px + pw / 2, cy + 154);
+        ctx.fillStyle = th.muted;
+        ctx.font = '24px sans-serif';
+        ctx.fillText(p.el, px + pw / 2, cy + 190);
       });
       ctx.textAlign = 'left';
       cy += ph + 30;
     }
 
-    // 4) Optional data bars (Scheme 2: shengxiao / match / bazi)
+    // 6) Data bars
     if (opts.bars && opts.bars.length) {
-      const labelW = 110;
-      const valW = 84;
-      const trackX = 96 + labelW;
-      const trackW = W - 192 - labelW - valW;
+      const labelW = 148;
+      const valW = 96;
+      const trackX = padX + labelW;
+      const trackW = innerW - labelW - valW;
       opts.bars.forEach(b => {
         const maxV = b.max || 100;
         const pct = Math.max(0, Math.min(1, (b.value || 0) / maxV));
-        ctx.fillStyle = dk ? '#e5e7eb' : '#1f2937';
-        ctx.font = 'bold 26px sans-serif';
-        ctx.fillText(b.label, 96, cy + 26);
+        ctx.fillStyle = th.body;
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText(b.label, padX, cy + 32);
 
-        ctx.fillStyle = dk ? 'rgba(255,255,255,0.09)' : 'rgba(15,23,42,0.08)';
-        drawRoundedRect(ctx, trackX, cy + 8, trackW, 20, 10);
+        ctx.fillStyle = th.trackBg;
+        drawRoundedRect(ctx, trackX, cy + 10, trackW, 26, 13);
         ctx.fill();
 
         if (pct > 0) {
           ctx.fillStyle = b.color || acc;
-          drawRoundedRect(ctx, trackX, cy + 8, Math.max(20, Math.round(trackW * pct)), 20, 10);
+          drawRoundedRect(ctx, trackX, cy + 10, Math.max(26, Math.round(trackW * pct)), 26, 13);
           ctx.fill();
         }
-        ctx.fillStyle = dk ? '#d1d5db' : '#374151';
-        ctx.font = 'bold 24px sans-serif';
+        ctx.fillStyle = th.title;
+        ctx.font = 'bold 28px sans-serif';
         ctx.textAlign = 'right';
-        ctx.fillText(b.display != null ? String(b.display) : String(b.value), W - 96, cy + 26);
+        ctx.fillText(b.display != null ? String(b.display) : String(b.value), W - padX, cy + 32);
         ctx.textAlign = 'left';
-        cy += 48;
+        cy += 64;
       });
-      cy += 16;
+      cy += 22;
     }
 
-    // 5) Optional pill chips (Scheme 2)
+    // 7) Pill chips
     if (opts.chips && opts.chips.length) {
-      let cx = 96;
-      const ch = 44;
+      let cx = padX;
+      const ch = 58;
       const rowGap = 14;
-      ctx.font = '22px sans-serif';
-      opts.chips.forEach(text => {
-        const tw = Math.ceil(ctx.measureText(text).width) + 36;
-        if (cx + tw > W - 96) {
-          cx = 96;
+      ctx.font = 'bold 28px sans-serif';
+      opts.chips.forEach(c => {
+        const text = typeof c === 'string' ? c : c.text;
+        const dotColor = (c && typeof c === 'object') ? c.dot : null;
+        const dotW = dotColor ? 28 : 0;
+        const tw = Math.ceil(ctx.measureText(text).width) + 46 + dotW;
+        if (cx + tw > W - padX) {
+          cx = padX;
           cy += ch + rowGap;
         }
-        ctx.fillStyle = dk ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.06)';
-        drawRoundedRect(ctx, cx, cy, tw, ch, 22);
+        ctx.fillStyle = th.chipBg;
+        ctx.strokeStyle = th.chipBorder;
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, cx, cy, tw, ch, 29);
         ctx.fill();
-        ctx.fillStyle = dk ? '#e5e7eb' : '#374151';
-        ctx.fillText(text, cx + 18, cy + 29);
-        cx += tw + 12;
+        ctx.stroke();
+
+        let tx = cx + 23;
+        if (dotColor) {
+          ctx.fillStyle = dotColor;
+          ctx.beginPath();
+          ctx.arc(tx + 9, cy + ch / 2, 10, 0, Math.PI * 2);
+          ctx.fill();
+          tx += dotW;
+        }
+        ctx.fillStyle = th.chipText;
+        ctx.fillText(text, tx, cy + 38);
+        cx += tw + 14;
       });
-      cy += ch + 30;
+      cy += ch + 34;
     }
 
-    // 6) Body sections
-    (opts.sections || []).forEach(sec => {
-      if (cy > H - 180) return;
+    // 8) Structured content sections
+    measuredSections.forEach(sec => {
+      ctx.fillStyle = th.secBg;
+      ctx.strokeStyle = th.footerLine;
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, padX, cy, innerW, sec.secH, 22);
+      ctx.fill();
+      ctx.stroke();
+
       ctx.fillStyle = acc;
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText(sec.heading, 96, cy + 28);
-      cy += 44;
-      ctx.fillStyle = dk ? '#e5e7eb' : '#1f2937';
-      ctx.font = '25px sans-serif';
-      cy = wrapCanvasText(ctx, sec.text, 96, cy + 24, W - 192, 38, sec.maxLines || 5) + 24;
+      ctx.font = 'bold 31px sans-serif';
+      ctx.fillText(sec.heading, padX + 36, cy + 44);
+
+      ctx.fillStyle = th.body;
+      ctx.font = '32px sans-serif';
+      sec.lines.forEach((ln, idx) => {
+        ctx.fillText(ln, padX + 36, cy + 94 + idx * 50);
+      });
+      cy += sec.secH + 22;
     });
 
-    // Footer
-    ctx.strokeStyle = dk ? '#2a2d36' : '#e5e7eb';
+    // Stamp seal in lower right for daily lot
+    if (opts.bottomStamp) {
+      ctx.save();
+      ctx.translate(W - padX - 88, H - 150);
+      ctx.rotate(-0.08);
+      ctx.strokeStyle = '#b91c1c';
+      ctx.fillStyle = 'rgba(185,28,28,0.08)';
+      ctx.lineWidth = 4;
+      drawRoundedRect(ctx, 0, 0, 84, 84, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#b91c1c';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(opts.bottomStamp, 42, 58);
+      ctx.restore();
+    }
+
+    // Clean Footer
+    const fy = H - 86;
+    ctx.strokeStyle = th.footerLine;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(96, H - 128);
-    ctx.lineTo(W - 96, H - 128);
+    ctx.moveTo(padX, fy - 34);
+    ctx.lineTo(W - padX, fy - 34);
     ctx.stroke();
-    ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
-    ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.44';
-    ctx.fillText(`仅供参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
+
+    ctx.fillStyle = th.muted;
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('仅供参考 · 个人万年历', W / 2, fy + 6);
+    ctx.textAlign = 'left';
 
     return canvas.toDataURL('image/png');
   }
@@ -7511,24 +7811,38 @@
   let lastBaziCardData = null;
 
   function handleHoroCard(action) {
-    const titleEl = $('horoPageTitle');
-    const bodyEl = $('horoPageBody');
-    const raw = (bodyEl ? bodyEl.innerText : '').trim().replace(/\n{2,}/g, '\n');
-    const snippet = raw.length > 260 ? raw.slice(0, 260) + '…' : (raw || '今日运势顺遂，保持好心情。');
-    const bars = [];
-    if (bodyEl) {
-      bodyEl.querySelectorAll('.horo-bar-row, .sx-bar-item').forEach(row => {
-        const lbl = (row.querySelector('span')?.textContent || '').trim();
-        const numText = (row.querySelector('b')?.textContent || '').replace(/[^0-9]/g, '');
-        if (lbl && numText) bars.push({ label: lbl.slice(0, 4), value: Number(numText), display: numText + '%' });
-      });
+    const slug = getZodiacSlug();
+    const data = getEffectiveHoroscope(slug, activeHoroPeriod, false);
+    const barColors = ['#60a5fa', '#f472b6', '#fbbf24', '#34d399', '#a78bfa'];
+    const bars = (data.dims || []).filter(d => d.pct != null || d.star > 0).slice(0, 5).map((d, i) => {
+      const pct = d.pct != null ? d.pct : Math.min(100, d.star * 20);
+      return { label: d.label.slice(0, 4), value: pct, display: pct + '%', color: barColors[i % barColors.length] };
+    });
+    const chips = [];
+    if (data.luckyColor) chips.push({ text: `幸运色 ${data.luckyColor}`, dot: '#60a5fa' });
+    if (data.luckyNumber) chips.push(`幸运数字 ${data.luckyNumber}`);
+    if (data.luckyConstellation) chips.push(`速配 ${data.luckyConstellation}`);
+    const cleanYi = stripTodoPrefix(data.yi, '宜');
+    const cleanJi = stripTodoPrefix(data.ji, '忌');
+    const sections = [];
+    if (cleanYi || cleanJi) {
+      const lines = [];
+      if (cleanYi) lines.push(`宜：${cleanYi}`);
+      if (cleanJi) lines.push(`忌：${cleanJi}`);
+      sections.push({ heading: '今日宜忌', text: lines.join('\n'), maxLines: 3 });
     }
+    const summaryText = data.summary || ((data.dims || []).find(d => d.text)?.text) || '今日运势顺遂，保持好心情。';
+    sections.push({ heading: '运势指引', text: summaryText, maxLines: 5 });
+
     const url = buildShareCardDataUrl({
-      kicker: '个人万年历 · 星座运势',
-      title: (titleEl ? titleEl.textContent : '星座运势').trim(),
+      theme: 'horoscope',
+      kicker: `个人万年历 · 星座${data.periodLabel || '运势'}`,
+      title: `${data.name} · ${data.periodLabel || '今日运势'}`,
       seal: '星',
-      bars: bars.slice(0, 5),
-      sections: [{ heading: '今日运势摘录', text: snippet, maxLines: 6 }]
+      quote: data.shortComment ? `「${data.shortComment}」` : '',
+      bars,
+      chips,
+      sections
     });
     exportCard(url, `horoscope_${fmtKey(today)}.png`, action);
   }
@@ -7540,16 +7854,17 @@
     }
     const d = lastSxCardData;
     const url = buildShareCardDataUrl({
+      theme: 'shengxiao',
       kicker: `个人万年历 · 生肖${d.periodLabel}运势`,
       title: `${d.icon} 生肖${d.name}`,
       seal: d.name,
       hero: `${d.tag} · ${d.stars}`,
       heroSub: `${d.branch} · ${d.elem} · 参考年份 ${d.years}`,
       bars: [
-        { label: '事业工作', value: d.scores.work, color: '#3b82f6' },
-        { label: '财运收支', value: d.scores.money, color: '#f59e0b' },
-        { label: '感情人际', value: d.scores.love, color: '#ec4899' },
-        { label: '健康作息', value: d.scores.health, color: '#10b981' }
+        { label: '事业工作', value: d.scores.work, display: d.scores.work + '%', color: '#60a5fa' },
+        { label: '财运收支', value: d.scores.money, display: d.scores.money + '%', color: '#fbbf24' },
+        { label: '感情人际', value: d.scores.love, display: d.scores.love + '%', color: '#f472b6' },
+        { label: '健康作息', value: d.scores.health, display: d.scores.health + '%', color: '#34d399' }
       ],
       chips: [
         `幸运色 ${d.lucky.color}`,
@@ -7564,14 +7879,24 @@
   }
 
   function handleLotCard(action) {
-    const stickEl = $('stickCard');
-    const raw = (stickEl ? stickEl.innerText : '').trim().replace(/\n{2,}/g, '\n');
-    const snippet = raw.length > 300 ? raw.slice(0, 300) + '…' : (raw || '平安顺遂，心诚则灵。');
+    const key = fmtKey(today);
+    let overrides = {};
+    try { overrides = JSON.parse(localStorage.getItem(STICK_OVERRIDE_KEY) || '{}') || {}; } catch (_) {}
+    const stick = getDailyStick(key, overrides[key]);
+    const poemParts = String(stick.poem || '平安顺遂，心诚则灵。')
+      .split(/[，。；,;\n]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
     const url = buildShareCardDataUrl({
+      theme: 'lot',
       kicker: '个人万年历 · 每日一签',
       title: '今日灵签',
       seal: '签',
-      sections: [{ heading: '签文与解签', text: snippet, maxLines: 10 }]
+      hero: `${stick.title} · ${stick.level}`,
+      heroSub: `${key} 求签`,
+      poemLines: poemParts.length ? poemParts : ['平安顺遂', '心诚则灵'],
+      sections: [{ heading: '解签建议', text: stick.advice || '心怀善念，顺势而为。', maxLines: 4 }],
+      bottomStamp: '吉'
     });
     exportCard(url, `daily_lot_${fmtKey(today)}.png`, action);
   }
@@ -7584,6 +7909,7 @@
     const c = lastZiweiChart;
     const sihuaText = (c.sihuaSummary || []).map(i => `化${i.hua}：${i.star}（${i.palace}·${i.branch}）`).join('\n');
     const url = buildShareCardDataUrl({
+      theme: 'ziwei',
       kicker: '个人万年历 · 紫微斗数',
       title: `${$('zwName')?.value.trim() || '紫微命盘'}`,
       seal: '紫',
@@ -7613,6 +7939,7 @@
       maxLines: 3
     }));
     const url = buildShareCardDataUrl({
+      theme: 'tarot',
       kicker: `个人万年历 · ${tarotState.spreadName || '塔罗占卜'}`,
       title: '塔罗牌阵解读',
       seal: '塔',
@@ -7629,6 +7956,7 @@
     }
     const y = lastYjCardData;
     const url = buildShareCardDataUrl({
+      theme: 'yijing',
       kicker: `个人万年历 · ${y.modeName}`,
       title: `${y.upperSym}${y.lowerSym} ${y.hexName}`,
       seal: '卦',
@@ -7653,6 +7981,7 @@
     }
     const b = lastBaziCardData;
     const url = buildShareCardDataUrl({
+      theme: 'bazi',
       kicker: '个人万年历 · 八字简盘',
       title: `日主 ${b.dayStem}（${b.dayEl}）`,
       seal: '命',
@@ -7677,14 +8006,15 @@
     }
     const r = lastMatchData;
     const url = buildShareCardDataUrl({
+      theme: 'match',
       kicker: '个人万年历 · 缘分合盘',
       title: `${r.nameA} × ${r.nameB}`,
       seal: '缘',
       hero: `${r.total}%`,
       heroSub: r.vibe,
       bars: [
-        { label: '星座契合', value: r.zScore, color: '#3b82f6' },
-        { label: '生肖契合', value: r.sScore, color: '#f59e0b' }
+        { label: '星座契合', value: r.zScore, display: r.zScore + '%', color: '#3b82f6' },
+        { label: '生肖契合', value: r.sScore, display: r.sScore + '%', color: '#f59e0b' }
       ],
       sections: [
         { heading: `星座 · ${r.zA} × ${r.zB}（${r.zScore} 分）`, text: r.zDesc, maxLines: 3 },
