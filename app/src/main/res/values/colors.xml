@@ -7,5 +7,5 @@
     <color name="widget_text_muted">#C0C5CE</color>
     <color name="widget_weekend">#0D84FF</color>
     <color name="widget_my_holiday">#7C3AED</color>
-    <color name="widget_today_bg">#0D84FF</color>
+    <color name="widget_today_bg">#DC2626</color>
 </resources>

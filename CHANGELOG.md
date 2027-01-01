@@ -2,6 +2,19 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.44（VERSION_CODE=60）
+### 桌面小组件主题色统一 + 运势与分享卡片日期锁定为 today
+- **桌面小组件主题色与应用内统一**：
+  - 跑马日历小组件（`widget_horse_cell_today.xml` / `HorseCalendarWidgetProvider.java`）浅色模式「今天」格子高亮由蓝色改为红色主题（`#FEE2E2` 底 + `#DC2626` 描边与红字）。
+  - 右上角「今」按钮文字颜色统一为红色系（浅色 `#DC2626` / 深色 `#EF4444`），深浅色假期数字统一为红色系（浅色 `#DC2626` / 深色 `#F87171`）。
+  - 月历小组件「今天」主题色（`widget_today_bg_light.xml` / `widget_today_bg_dark.xml` / `colors.xml`）同步对齐为红色主题（浅色 `#DC2626` / 深色 `#EF4444`）。
+- **运势模块与分享卡片日期全部锁定为 `today`**：
+  - 修复 `renderFortunePage()` 中每日一签、顶部日期徽章与财神/喜神/福神方位跟随 `selectedDate` 变动的问题，统一改为使用 `today`。
+  - 修复星座运势（`getEffectiveHoroscope()` / `renderFortunePage()` / `renderHoroscopeModal()` / `openHoroscopeModal()`）、生肖运势（`se.getFortune`）及每日幸运指引（`renderLuckyGuide()`）误用 `selectedDate` 的问题，统一锁定为 `today`。
+  - 修复 `buildShareCardDataUrl()` 卡片日期副标题及全部 8 类导出卡片文件名（星座、生肖、每日一签、紫微、塔罗、周易、八字、速配）为 `fmtKey(today)`。
+
+---
+
 ## v13.43（VERSION_CODE=59）
 ### 修复点击日期不弹通胜弹窗 + 全量排查
 - **普通月历模式点击日期补齐通胜弹窗**：在标准月历格子点击事件中补上 `else if (typeof openAlmanacModal === 'function') openAlmanacModal();`，与跑马日历体验一致（点击假期日期弹假期详情，点击普通日期直接弹出通胜黄历详情）。

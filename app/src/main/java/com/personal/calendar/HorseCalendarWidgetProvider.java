@@ -368,7 +368,7 @@ public class HorseCalendarWidgetProvider extends AppWidgetProvider {
         views.setTextColor(R.id.horseWidgetPrev, Color.parseColor(isDark ? "#D4D4D8" : "#334155"));
         views.setTextColor(R.id.horseWidgetNext, Color.parseColor(isDark ? "#D4D4D8" : "#334155"));
         views.setInt(R.id.horseWidgetToday, "setBackgroundResource", isDark ? R.drawable.widget_horse_cell_today_dark : R.drawable.widget_horse_cell_today);
-        views.setTextColor(R.id.horseWidgetToday, Color.parseColor(isDark ? "#F87171" : "#1D4ED8"));
+        views.setTextColor(R.id.horseWidgetToday, Color.parseColor(isDark ? "#EF4444" : "#DC2626"));
         views.setTextViewText(R.id.horseWidgetTitle, String.format(Locale.CHINA, "%d年%d月", viewYear, viewMonth + 1));
         views.setOnClickPendingIntent(R.id.horseWidgetPrev, makeBroadcast(context, ACTION_PREV_MONTH, 501));
         views.setOnClickPendingIntent(R.id.horseWidgetNext, makeBroadcast(context, ACTION_NEXT_MONTH, 502));
@@ -388,7 +388,7 @@ public class HorseCalendarWidgetProvider extends AppWidgetProvider {
         int colorNormal = Color.parseColor(isDark ? "#F3F4F6" : "#1E293B");
         int colorSub = Color.parseColor(isDark ? "#A1A1AA" : "#475569");
         int colorAccentRed = Color.parseColor(isDark ? "#FB923C" : "#B91C1C");
-        int colorHolidayNum = Color.parseColor(isDark ? "#FDE047" : "#DC2626");
+        int colorHolidayNum = Color.parseColor(isDark ? "#F87171" : "#DC2626");
         int colorHolidaySub = Color.parseColor(isDark ? "#FEF08A" : "#B91C1C");
 
         for (int r = 0; r < 7; r++) {
@@ -467,7 +467,7 @@ public class HorseCalendarWidgetProvider extends AppWidgetProvider {
                 int numColor = isHoliday ? colorHolidayNum : (dow == 0 ? colorSun : (dow == 6 ? colorSat : colorNormal));
                 if (isToday) {
                     views.setInt(CELL_IDS[r][w], "setBackgroundResource", isDark ? R.drawable.widget_horse_cell_today_dark : R.drawable.widget_horse_cell_today);
-                    numColor = isDark ? colorSun : colorSat;
+                    numColor = colorSun;
                 } else if (isHoliday) {
                     views.setInt(CELL_IDS[r][w], "setBackgroundResource", isDark ? R.drawable.widget_horse_cell_holiday_dark : R.drawable.widget_horse_cell_holiday);
                 } else {

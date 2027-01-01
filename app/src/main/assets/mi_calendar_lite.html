@@ -2719,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.43</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.44</span>
   </div>
 
   <div class="settings-group">
@@ -4997,10 +4997,8 @@
   }
   function getEffectiveHoroscope(slug, period, useSelectedTodayRule) {
     const cache = loadHoroCache();
-    const isTodaySel = fmtKey(selectedDate) === fmtKey(today);
-    if (period === 'today' && useSelectedTodayRule && !isTodaySel) {
-      return buildOfflineHoroscope(slug, fmtKey(selectedDate), 'today');
-    }
+    // v13.44: Horoscope always locked to today
+    void useSelectedTodayRule;
     const cacheKey = getPeriodCacheKey(slug, period, today);
     const cached = cache[cacheKey];
     if (cached && cached.source === '在线接口' && Array.isArray(cached.dims)) return cached;
@@ -5074,9 +5072,9 @@
   }
 
   function renderFortunePage() {
-    const key = fmtKey(selectedDate);
-    const al = getAlmanac(selectedDate);
-    $('fortunePageDatePill').textContent = `${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日`;
+    const key = fmtKey(today);
+    const al = getAlmanac(today);
+    $('fortunePageDatePill').textContent = `${today.getMonth() + 1}月${today.getDate()}日`;
 
     $('fortuneDirs').innerHTML =
       `<span class="fortune-dir-chip">财神<b>${escapeHtml(al.caiShen)}</b></span>` +
@@ -5100,7 +5098,7 @@
 
     const slug = getZodiacSlug();
     const data = getEffectiveHoroscope(slug, activeHoroPeriod, activeHoroPeriod === 'today');
-    const isNonTodayView = activeHoroPeriod === 'today' && fmtKey(selectedDate) !== fmtKey(today);
+    const isNonTodayView = false;
     $('horoPageTitle').textContent = `${data.name} · ${data.periodLabel}`;
     const srcEl = $('horoPageSource');
     srcEl.textContent = data.source;
@@ -5126,7 +5124,7 @@
   function renderHoroscopeModal() {
     const slug = getZodiacSlug();
     const data = getEffectiveHoroscope(slug, activeHoroPeriod, activeHoroPeriod === 'today');
-    const isNonTodayView = activeHoroPeriod === 'today' && fmtKey(selectedDate) !== fmtKey(today);
+    const isNonTodayView = false;
     $('horoModalTitle').textContent = `${data.name} · 运势详解`;
     const badgeCls = data.source === '在线接口' ? 'fortune-badge' : 'fortune-badge offline';
     const opts = `<option value=""${!slug ? ' selected' : ''}>请选择星座</option>` + ZODIAC_SIGNS.map(z => `<option value="${z.slug}"${z.slug === slug ? ' selected' : ''}>${z.name}（${z.range}）</option>`).join('');
@@ -5155,9 +5153,7 @@
   function openHoroscopeModal() {
     renderHoroscopeModal();
     $('horoscopeModal').classList.add('open');
-    if (fmtKey(selectedDate) === fmtKey(today) || activeHoroPeriod !== 'today') {
-      fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
-    }
+    fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
   }
   function closeHoroscopeModal() { $('horoscopeModal').classList.remove('open'); }
 
@@ -7241,10 +7237,10 @@
     }
 
     // Date subtitle
-    const lInfo = getLunarInfo(selectedDate);
+    const lInfo = getLunarInfo(today);
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '26px sans-serif';
-    ctx.fillText(`${fmtKey(selectedDate)}  ·  农历${lInfo.monthText}${lInfo.dayText}`, 96, 308);
+    ctx.fillText(`${fmtKey(today)}  ·  农历${lInfo.monthText}${lInfo.dayText}`, 96, 308);
 
     let cy = 348;
 
@@ -7482,7 +7478,7 @@
     ctx.stroke();
     ctx.fillStyle = dk ? '#9ca3af' : '#6b7280';
     ctx.font = '22px sans-serif';
-    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.43';
+    const _cardVer = (bridge && bridge.getAppVersion) ? bridge.getAppVersion() : '13.44';
     ctx.fillText(`仅供参考 · 个人万年历 v${_cardVer}`, 96, H - 84);
 
     return canvas.toDataURL('image/png');
@@ -7534,7 +7530,7 @@
       bars: bars.slice(0, 5),
       sections: [{ heading: '今日运势摘录', text: snippet, maxLines: 6 }]
     });
-    exportCard(url, `horoscope_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `horoscope_${fmtKey(today)}.png`, action);
   }
 
   function handleSxCard(action) {
@@ -7564,7 +7560,7 @@
       ],
       sections: [{ heading: '核心点评', text: d.summary, maxLines: 4 }]
     });
-    exportCard(url, `shengxiao_${d.id}_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `shengxiao_${d.id}_${fmtKey(today)}.png`, action);
   }
 
   function handleLotCard(action) {
@@ -7577,7 +7573,7 @@
       seal: '签',
       sections: [{ heading: '签文与解签', text: snippet, maxLines: 10 }]
     });
-    exportCard(url, `daily_lot_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `daily_lot_${fmtKey(today)}.png`, action);
   }
 
   function handleZiweiCard(action) {
@@ -7602,7 +7598,7 @@
         { heading: '四化星曜摘要', text: sihuaText || '暂无四化信息', maxLines: 5 }
       ]
     });
-    exportCard(url, `ziwei_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `ziwei_${fmtKey(today)}.png`, action);
   }
 
   function handleTarotCard(action) {
@@ -7623,7 +7619,7 @@
       emblem: { type: 'tarot', cards: shown.slice(0, 3) },
       sections
     });
-    exportCard(url, `tarot_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `tarot_${fmtKey(today)}.png`, action);
   }
 
   function handleYijingCard(action) {
@@ -7647,7 +7643,7 @@
         { heading: '卦象解读与建议', text: y.summary, maxLines: 6 }
       ]
     });
-    exportCard(url, `yijing_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `yijing_${fmtKey(today)}.png`, action);
   }
 
   function handleBaziCard(action) {
@@ -7671,7 +7667,7 @@
       chips: [`偏旺：${b.strongest}`, `偏弱：${b.weakest}`, `喜补：${b.weakest}`],
       sections: [{ heading: '五行建议', text: b.tip, maxLines: 4 }]
     });
-    exportCard(url, `bazi_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `bazi_${fmtKey(today)}.png`, action);
   }
 
   function handleMatchCard(action) {
@@ -7696,7 +7692,7 @@
         { heading: '相处小贴士', text: r.tip, maxLines: 3 }
       ]
     });
-    exportCard(url, `match_${fmtKey(selectedDate)}.png`, action);
+    exportCard(url, `match_${fmtKey(today)}.png`, action);
   }
 
   if ($('horoSaveCardBtn')) $('horoSaveCardBtn').addEventListener('click', () => handleHoroCard('save'));
@@ -7889,7 +7885,7 @@
     const grid = $('luckyGuideGrid');
     if (!grid) return;
     const zSlug = (typeof getZodiacSlug === 'function' ? getZodiacSlug() : 'aries') || 'aries';
-    const dKey = fmtKey(selectedDate);
+    const dKey = fmtKey(today);
     let h = 2166136261;
     const seedStr = dKey + '|' + zSlug;
     for (let i = 0; i < seedStr.length; i++) {
@@ -9128,7 +9124,7 @@
       body.innerHTML = `<div class="horo-hero"><div class="horo-short" style="text-align:center;">请点击上方任意生肖查看今日 / 本周 / 本月 / 本年运势。</div></div>`;
       return;
     }
-    const res = se.getFortune(sxId, activeSxPeriod, selectedDate);
+    const res = se.getFortune(sxId, activeSxPeriod, today);
     const z = res.zodiac;
 
     const grid = $('sxGrid');
