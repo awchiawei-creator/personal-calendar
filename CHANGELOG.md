@@ -2,6 +2,14 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.48（VERSION_CODE=64）
+### 新增前端资源无感热更新（免重装 APK、避开 Play Protect 拦截）
+- **新增 `HotUpdateManager.java`**：自动从 GitHub Releases 检查 `web-bundle-manifest.json`，在后台静默下载 `web-bundle-vX.Y.zip` 并执行 SHA-256 校验与安全解压（含 Zip Slip 防护），下次启动自动生效，全程不下载也不安装 APK。
+- **自动回退机制**：`MainActivity` 启动时优先加载已热更新的 `mi_calendar_lite.html`（及相关 JS 引擎）；若用户安装了更新的内置 APK，自动清理旧热更新缓存。若 Release 标注 `minAppVersionCode` 高于当前 APK，则自动回退到原有整包 APK 更新流程。
+- **同步升级 GitHub Actions（`release-apk.yml`）**：每次发版自动打包 `web-bundle-vX.Y.zip` 与 `web-bundle-manifest.json` 一并上传至 Release Assets。
+
+---
+
 ## v13.47（VERSION_CODE=63）
 ### 主页日期改为二次点击弹窗并更新提示文案
 - **防误触二次点击交互**：主页标准月历与跑马日历视图中，首次点击日期仅选中并更新当日信息，不再立即弹窗；再次点击当前已选中的同一日期时，才弹出假期或通胜详情弹窗。
