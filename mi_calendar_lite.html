@@ -2719,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.48</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.49</span>
   </div>
 
   <div class="settings-group">
@@ -6666,9 +6666,12 @@
   }
 
   function handleLoadedBackupText(rawText) {
+    const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
     try {
-      const parsed = JSON.parse(rawText || '');
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式无效');
+      if (!cleaned) throw new Error('文件内容为空');
+      let parsed = JSON.parse(cleaned);
+      if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('JSON 根节点不是对象');
       const isFull = parsed.backupType === 'personal-calendar-full-v2'
         || parsed.backupType === 'personal-calendar-full-v1'
         || (parsed.notes && typeof parsed.notes === 'object')
@@ -6693,9 +6696,10 @@
       if (hasTarot) parts.push('塔罗记忆');
       $('backupPreviewBox').textContent = `检测到：${parts.join(' · ')}。`;
       $('notesBackupModal').classList.add('open');
-    } catch (_) {
+    } catch (err) {
       pendingImportParsed = null;
-      showToast('所选文件不是有效的备份 JSON');
+      const reason = (err && err.message) ? err.message : '未知错误';
+      showToast(`备份解析失败：${reason}（长度 ${cleaned.length}）`);
     }
   }
 
@@ -6735,6 +6739,19 @@
   };
   window.__onBackupFileLoaded = function(rawText) {
     handleLoadedBackupText(rawText);
+  };
+  window.__onBackupFileBase64 = function(b64) {
+    try {
+      const bin = atob(String(b64 || ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const text = (typeof TextDecoder !== 'undefined')
+        ? new TextDecoder('utf-8').decode(bytes)
+        : decodeURIComponent(escape(bin));
+      handleLoadedBackupText(text);
+    } catch (err) {
+      showToast('备份解码失败：' + (err && err.message ? err.message : '未知错误'));
+    }
   };
 
   function triggerImportBackupFile() {

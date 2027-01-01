@@ -2,6 +2,13 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.49（VERSION_CODE=65）
+### 修复全量备份导入失败问题
+- **改用 Base64 安全传递备份数据**：`MainActivity.java` 在 `REQ_IMPORT_BACKUP` 中改为直接读取原始 UTF-8 字节、自动剥离 UTF-8 BOM（`﻿`）、检查空文件后以 `Base64.NO_WRAP` 回传 WebView（`window.__onBackupFileBase64`），彻底规避 `BufferedReader` / `JSONObject.quote` 与 `evaluateJavascript` 的字符串转义及编码异常。
+- **增强前端解析兼容性与报错信息**：`mi_calendar_lite.html` 新增 `__onBackupFileBase64` UTF-8 解码入口，`handleLoadedBackupText` 自动清理 BOM 与空白并兼容双重字符串化 JSON；解析或渲染异常时显示具体 `err.message` 与文本长度，不再统一隐藏为「所选文件不是有效的备份 JSON」。
+
+---
+
 ## v13.48（VERSION_CODE=64）
 ### 新增前端资源无感热更新（免重装 APK、避开 Play Protect 拦截）
 - **新增 `HotUpdateManager.java`**：自动从 GitHub Releases 检查 `web-bundle-manifest.json`，在后台静默下载 `web-bundle-vX.Y.zip` 并执行 SHA-256 校验与安全解压（含 Zip Slip 防护），下次启动自动生效，全程不下载也不安装 APK。

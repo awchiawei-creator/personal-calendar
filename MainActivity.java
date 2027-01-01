@@ -836,16 +836,34 @@ public class MainActivity extends Activity {
                 }
             }
         } else if (requestCode == REQ_IMPORT_BACKUP) {
-            try (InputStream is = getContentResolver().openInputStream(uri);
-                 BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = br.readLine()) != null) {
-                    sb.append(line).append('\n');
+            try (InputStream is = getContentResolver().openInputStream(uri)) {
+                if (is == null) throw new Exception("无法打开文件输入流");
+                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) != -1) {
+                    bos.write(buf, 0, n);
                 }
-                final String quoted = JSONObject.quote(sb.toString());
+                byte[] rawBytes = bos.toByteArray();
+                // 剥离 UTF-8 BOM (EF BB BF)
+                int offset = 0;
+                if (rawBytes.length >= 3
+                        && (rawBytes[0] & 0xFF) == 0xEF
+                        && (rawBytes[1] & 0xFF) == 0xBB
+                        && (rawBytes[2] & 0xFF) == 0xBF) {
+                    offset = 3;
+                }
+                String text = new String(rawBytes, offset, rawBytes.length - offset, StandardCharsets.UTF_8).trim();
+                if (text.isEmpty()) {
+                    toastUi("读取到的备份文件为空，请先保存到本地 Download 目录再试");
+                    return;
+                }
+                final String b64 = Base64.encodeToString(text.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
                 if (webView != null) {
-                    webView.post(() -> webView.evaluateJavascript("if(window.__onBackupFileLoaded) window.__onBackupFileLoaded(" + quoted + ");", null));
+                    webView.post(() -> webView.evaluateJavascript(
+                            "if(window.__onBackupFileBase64){window.__onBackupFileBase64('" + b64 + "');}",
+                            null
+                    ));
                 }
             } catch (Exception e) {
                 toastUi("读取备份文件失败：" + e.getMessage());
