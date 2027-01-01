@@ -2362,7 +2362,7 @@
     <div class="weekdays" id="weekdays"></div>
     <div class="grid" id="grid"></div>
     <div class="lw-banner" id="longWeekendBanner" style="margin:8px 0 2px;"></div>
-    <div class="swipe-hint">左右滑动切换月份 · 点击日期看假期或通胜</div>
+    <div class="swipe-hint">左右滑动切换月份 · 再点已选日期看假期或通胜</div>
   </div>
   <div class="detail" id="dayNotesBox" style="display:block;margin-top:12px;padding:13px 16px;">
     <div class="notes-head" style="margin-bottom:6px;">
@@ -2719,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.46</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.47</span>
   </div>
 
   <div class="settings-group">
@@ -4369,10 +4369,13 @@
             })());
 
           cell.addEventListener('click', () => {
+            if (isSelected) {
+              if (myH || schH) openHolidayPopup(d, myH, schH);
+              else if (typeof openAlmanacModal === 'function') openAlmanacModal();
+              return;
+            }
             selectedDate = d;
             renderAll();
-            if (myH || schH) openHolidayPopup(d, myH, schH);
-            else if (typeof openAlmanacModal === 'function') openAlmanacModal();
           });
           grid.appendChild(cell);
         }
@@ -4425,6 +4428,11 @@
         })());
 
       cell.addEventListener('click', () => {
+        if (isSelected) {
+          if (myH || schH) openHolidayPopup(d, myH, schH);
+          else if (typeof openAlmanacModal === 'function') openAlmanacModal();
+          return;
+        }
         selectedDate = d;
         if (d.getMonth() !== viewMonth || d.getFullYear() !== viewYear) {
           viewYear = d.getFullYear();
@@ -4432,8 +4440,6 @@
           ensureYearSynced(viewYear);
         }
         renderAll();
-        if (myH || schH) openHolidayPopup(d, myH, schH);
-        else if (typeof openAlmanacModal === 'function') openAlmanacModal();
       });
       grid.appendChild(cell);
     }
