@@ -109,7 +109,11 @@ jobs:
           OUT_DIR="app/build/outputs/apk/release"
           TAG_NAME="${{ steps.ver.outputs.tag_name }}"
           VER_NAME="${{ steps.ver.outputs.version_name }}"
-          MIN_CODE=$(grep -E '^VERSION_CODE=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          MIN_CODE=$(grep -E '^MIN_APP_VERSION_CODE=' version.properties | cut -d'=' -f2 | tr -d '[:space:]' || true)
+          if [ -z "$MIN_CODE" ]; then
+            MIN_CODE=$(grep -E '^VERSION_CODE=' version.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          fi
+          echo "Using minAppVersionCode=${MIN_CODE}"
           BUNDLE_NAME="web-bundle-${TAG_NAME}.zip"
           BUNDLE_PATH="$OUT_DIR/$BUNDLE_NAME"
           MANIFEST_PATH="$OUT_DIR/web-bundle-manifest.json"
