@@ -2729,7 +2729,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.53</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.54</span>
   </div>
 
   <div class="settings-group">
@@ -4194,17 +4194,18 @@
     btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
   });
 
-  // v13.53: 运势页左右滑动切换玩法（防斜滑误触 & 排除顶部 Tab / 横滚区 / 输入框 / 塔罗交互区）
+  // v13.54: 运势页左右滑动切换玩法（支持塔罗牌页与页面下方空白区域，排除顶部 Tab / 底部导航 / 弹窗 / 横滚区 / 输入框）
   (function initFortuneSwipe() {
     const pageEl = $('pageFortune');
     if (!pageEl) return;
     let startX = 0, startY = 0, tracking = false;
 
     function shouldIgnoreTarget(target) {
+      if (!pageEl.classList.contains('active')) return true;
       if (!target || typeof target.closest !== 'function') return true;
-      if (target.closest('#fortuneSubTabs, .sub-tabs, input, select, textarea, #paneFortuneTarot')) return true;
+      if (target.closest('#fortuneSubTabs, .sub-tabs, .bottom-nav, .modal-backdrop, .app-confirm-mask, input, select, textarea')) return true;
       let node = target;
-      while (node && node !== pageEl) {
+      while (node && node !== document.body && node !== document.documentElement) {
         if (node.scrollWidth > node.clientWidth + 4) {
           const ox = getComputedStyle(node).overflowX;
           if (ox === 'auto' || ox === 'scroll') return true;
@@ -4214,7 +4215,7 @@
       return false;
     }
 
-    pageEl.addEventListener('touchstart', e => {
+    document.addEventListener('touchstart', e => {
       if (!e.touches || e.touches.length !== 1 || shouldIgnoreTarget(e.target)) {
         tracking = false;
         return;
@@ -4224,10 +4225,13 @@
       tracking = true;
     }, { passive: true });
 
-    pageEl.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+    document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
 
-    pageEl.addEventListener('touchend', e => {
-      if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+    document.addEventListener('touchend', e => {
+      if (!tracking || !pageEl.classList.contains('active') || !e.changedTouches || !e.changedTouches.length) {
+        tracking = false;
+        return;
+      }
       tracking = false;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;

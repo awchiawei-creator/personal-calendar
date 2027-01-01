@@ -2,6 +2,13 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.54（VERSION_CODE=70，MIN_APP_VERSION_CODE=66）
+### 修复塔罗牌页与下方空白区域左右滑动切换
+- **塔罗牌页支持左右滑动（`mi_calendar_lite.html`）**：移除 `#paneFortuneTarot` 整体排除限制（塔罗牌为点击翻转、无横向拖拽冲突），保留输入框、顶部标签栏及横向滚动容器排除。
+- **下方空白区域支持滑动切换**：将运势页滑动监听由 `#pageFortune` 改为在 `document` 上按 `#pageFortune.active` 判断（并排除 `.bottom-nav` 与弹窗遮罩），解决速配、周易等较短子页面下方空白处无法触发左右滑动的问题。
+
+---
+
 ## v13.53（VERSION_CODE=69，MIN_APP_VERSION_CODE=66）
 ### 运势页面新增左右滑动切换玩法
 - **内容区滑动切换（`mi_calendar_lite.html`）**：在「运势」页下方内容区监听横向滑动，按顶部标签顺序切换玩法（纯前端改动，走无感热更新）。
