@@ -2,6 +2,12 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.51（VERSION_CODE=67）
+### 修复全量备份导入报错 `countNotesEntries is not defined`
+- **修复函数作用域问题（`mi_calendar_lite.html`）**：此前 `countNotesEntries`、`AUTO_SNAPSHOT_KEY` 与 `saveAutoSnapshot` 定义在 `renderAll()` 内部作用域，导致外层的 `handleLoadedBackupText` 与 `confirmBackupAction` 调用时抛出 `ReferenceError`。现已在 `handleLoadedBackupText` 前的顶层作用域补齐 `countNotesEntries` 定义，并在 `confirmBackupAction` 中对 `saveAutoSnapshot` 做安全兜底，彻底恢复全量备份导入与导入前自动快照。
+
+---
+
 ## v13.50（VERSION_CODE=66）
 ### 移除 REQUEST_INSTALL_PACKAGES 权限与 APK 下载安装入口
 - **精简权限（`AndroidManifest.xml` / `file_paths.xml`）**：彻底移除 `REQUEST_INSTALL_PACKAGES` 高危权限与 `updates/` 共享路径，仅保留卡片分享所需的 `shared_cards/`。

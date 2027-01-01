@@ -2719,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.50</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.51</span>
   </div>
 
   <div class="settings-group">
@@ -6665,6 +6665,18 @@
     }
   }
 
+  function countNotesEntries(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { days: 0, items: 0 };
+    let days = 0, items = 0;
+    for (const [k, v] of Object.entries(obj)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(v) && v.length > 0) {
+        days++;
+        items += v.length;
+      }
+    }
+    return { days, items };
+  }
+
   function handleLoadedBackupText(rawText) {
     const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
     try {
@@ -6781,7 +6793,7 @@
     const parsed = pendingImportParsed;
     if (!parsed) { closeBackupModal(); return; }
     try {
-      saveAutoSnapshot('导入前自动备份');
+      if (typeof saveAutoSnapshot === 'function') saveAutoSnapshot('导入前自动备份');
       const isFull = parsed.backupType === 'personal-calendar-full-v2'
         || parsed.backupType === 'personal-calendar-full-v1'
         || (parsed.notes && typeof parsed.notes === 'object')

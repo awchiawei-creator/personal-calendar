@@ -1,2 +1,2 @@
-• 移除 REQUEST_INSTALL_PACKAGES 安装未知应用权限及应用内 APK 下载安装代码，大幅降低 Play 保护机制误报风险
-• 日常更新全走前端资源无感热更新（SHA-256 校验）；仅在底座需大版本升级时提示前往 GitHub 下载页
+• 修复导入备份时报错 countNotesEntries is not defined 的作用域问题
+• 同步修复导入前自动快照调用 saveAutoSnapshot 的作用域，确保确认导入全量备份正常完成
