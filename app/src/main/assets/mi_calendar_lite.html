@@ -2719,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.47</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.50</span>
   </div>
 
   <div class="settings-group">
@@ -2932,11 +2932,11 @@
     <div class="setting-row">
       <div style="min-width:0;flex:1;padding-right:8px;">
         <div class="setting-label">检查新版本</div>
-        <div class="setting-desc" id="updateStatusText">点击检查 GitHub Releases 最新版本（含 SHA-256 校验）。</div>
+        <div class="setting-desc" id="updateStatusText">日常更新后台静默完成（含 SHA-256 校验），不下载或安装 APK。</div>
       </div>
       <button type="button" class="fortune-btn" id="checkUpdateBtn">检查更新</button>
     </div>
-    <button type="button" class="fortune-btn primary" id="installUpdateBtn" style="display:none;width:100%;margin-top:8px;">下载并安装新版本</button>
+    <button type="button" class="fortune-btn primary" id="installUpdateBtn" style="display:none;width:100%;margin-top:8px;">前往 GitHub 下载新版底座</button>
     <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <div style="min-width:0;flex:1;padding-right:8px;">
         <div class="setting-label">分享下载页</div>
@@ -6666,9 +6666,12 @@
   }
 
   function handleLoadedBackupText(rawText) {
+    const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
     try {
-      const parsed = JSON.parse(rawText || '');
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('格式无效');
+      if (!cleaned) throw new Error('文件内容为空');
+      let parsed = JSON.parse(cleaned);
+      if (typeof parsed === 'string') parsed = JSON.parse(parsed);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('JSON 根节点不是对象');
       const isFull = parsed.backupType === 'personal-calendar-full-v2'
         || parsed.backupType === 'personal-calendar-full-v1'
         || (parsed.notes && typeof parsed.notes === 'object')
@@ -6693,9 +6696,10 @@
       if (hasTarot) parts.push('塔罗记忆');
       $('backupPreviewBox').textContent = `检测到：${parts.join(' · ')}。`;
       $('notesBackupModal').classList.add('open');
-    } catch (_) {
+    } catch (err) {
       pendingImportParsed = null;
-      showToast('所选文件不是有效的备份 JSON');
+      const reason = (err && err.message) ? err.message : '未知错误';
+      showToast(`备份解析失败：${reason}（长度 ${cleaned.length}）`);
     }
   }
 
@@ -6735,6 +6739,19 @@
   };
   window.__onBackupFileLoaded = function(rawText) {
     handleLoadedBackupText(rawText);
+  };
+  window.__onBackupFileBase64 = function(b64) {
+    try {
+      const bin = atob(String(b64 || ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const text = (typeof TextDecoder !== 'undefined')
+        ? new TextDecoder('utf-8').decode(bytes)
+        : decodeURIComponent(escape(bin));
+      handleLoadedBackupText(text);
+    } catch (err) {
+      showToast('备份解码失败：' + (err && err.message ? err.message : '未知错误'));
+    }
   };
 
   function triggerImportBackupFile() {
@@ -9318,7 +9335,7 @@
       if (checkBtn) checkBtn.disabled = false;
       if (installBtn) {
         installBtn.style.display = 'block';
-        installBtn.textContent = `下载并安装 ${evt.tag || '新版本'}`;
+        installBtn.textContent = `前往 GitHub 下载 ${evt.tag || '新版底座'}`;
       }
       showToast(evt.message || '发现新版本');
     } else if (evt.type === 'upToDate' || evt.type === 'error') {
@@ -9396,10 +9413,10 @@
   }
   if ($('installUpdateBtn')) {
     $('installUpdateBtn').addEventListener('click', () => {
-      if (bridge && bridge.downloadAndInstallUpdate) {
-        try { bridge.downloadAndInstallUpdate(); return; } catch (_) {}
+      if (bridge && bridge.openReleasePage) {
+        try { bridge.openReleasePage(); return; } catch (_) {}
       }
-      showToast('无法启动下载安装');
+      window.open('https://github.com/awchiawei-creator/wannianli-almanac/releases/latest', '_blank');
     });
   }
 
