@@ -2719,7 +2719,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.45</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.46</span>
   </div>
 
   <div class="settings-group">
@@ -7205,6 +7205,7 @@
   }
 
   function getCardTheme(themeName) {
+    const isDark = document.documentElement.dataset.theme === 'dark';
     const themes = {
       horoscope: {
         bg0: '#17143a', bg1: '#2a1f63', bg2: '#3b1d7a',
@@ -7217,7 +7218,17 @@
         trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.06)',
         footerLine: 'rgba(255, 255, 255, 0.16)', isDark: true, deco: 'stars'
       },
-      lot: {
+      lot: isDark ? {
+        bg0: '#1e1612', bg1: '#2b1f18', bg2: '#3a271c',
+        cardBg: 'rgba(31, 22, 18, 0.88)',
+        border: 'rgba(239, 68, 68, 0.65)',
+        accent: '#f87171', accentSoft: 'rgba(239, 68, 68, 0.16)',
+        title: '#fef3c7', sub: 'rgba(253, 230, 138, 0.84)',
+        body: '#f5f5f4', muted: 'rgba(214, 211, 209, 0.78)',
+        chipBg: 'rgba(239, 68, 68, 0.14)', chipBorder: 'rgba(248, 113, 113, 0.36)', chipText: '#fecaca',
+        trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.05)',
+        footerLine: 'rgba(245, 158, 11, 0.28)', isDark: true, deco: 'xuan'
+      } : {
         bg0: '#f9f1de', bg1: '#f2e4c4', bg2: '#ecdbb6',
         cardBg: '#fffaf0',
         border: '#b91c1c',
@@ -7261,7 +7272,17 @@
         trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.05)',
         footerLine: 'rgba(245, 158, 11, 0.24)', isDark: true, deco: 'goldframe'
       },
-      yijing: {
+      yijing: isDark ? {
+        bg0: '#0d1f1c', bg1: '#122e29', bg2: '#173b34',
+        cardBg: 'rgba(15, 31, 28, 0.86)',
+        border: 'rgba(45, 212, 191, 0.42)',
+        accent: '#2dd4bf', accentSoft: 'rgba(45, 212, 191, 0.14)',
+        title: '#ccfbf1', sub: 'rgba(204, 251, 241, 0.80)',
+        body: '#ecfdf5', muted: 'rgba(153, 246, 228, 0.72)',
+        chipBg: 'rgba(45, 212, 191, 0.12)', chipBorder: 'rgba(45, 212, 191, 0.32)', chipText: '#99f6e4',
+        trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.05)',
+        footerLine: 'rgba(45, 212, 191, 0.24)', isDark: true, deco: 'celadon'
+      } : {
         bg0: '#e9f3ee', bg1: '#d8eae2', bg2: '#cce0d7',
         cardBg: 'rgba(255, 255, 255, 0.86)',
         border: 'rgba(15, 118, 110, 0.42)',
@@ -7272,7 +7293,17 @@
         trackBg: 'rgba(15, 118, 110, 0.12)', secBg: 'rgba(240, 253, 250, 0.7)',
         footerLine: 'rgba(15, 118, 110, 0.22)', isDark: false, deco: 'celadon'
       },
-      bazi: {
+      bazi: isDark ? {
+        bg0: '#1c1917', bg1: '#29221c', bg2: '#382c21',
+        cardBg: 'rgba(28, 25, 23, 0.88)',
+        border: 'rgba(217, 119, 6, 0.48)',
+        accent: '#f59e0b', accentSoft: 'rgba(245, 158, 11, 0.14)',
+        title: '#fef3c7', sub: 'rgba(253, 230, 138, 0.82)',
+        body: '#f5f5f4', muted: 'rgba(214, 211, 209, 0.78)',
+        chipBg: 'rgba(245, 158, 11, 0.13)', chipBorder: 'rgba(245, 158, 11, 0.34)', chipText: '#fde68a',
+        trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.05)',
+        footerLine: 'rgba(245, 158, 11, 0.26)', isDark: true, deco: 'xuan'
+      } : {
         bg0: '#f5efe2', bg1: '#ebe1cd', bg2: '#e2d5bc',
         cardBg: '#fffcf5',
         border: 'rgba(120, 53, 15, 0.36)',
@@ -7283,7 +7314,17 @@
         trackBg: 'rgba(120, 53, 15, 0.12)', secBg: 'rgba(254, 243, 199, 0.4)',
         footerLine: 'rgba(120, 53, 15, 0.22)', isDark: false, deco: 'xuan'
       },
-      match: {
+      match: isDark ? {
+        bg0: '#2a0f1a', bg1: '#3d1324', bg2: '#4c162c',
+        cardBg: 'rgba(34, 12, 22, 0.84)',
+        border: 'rgba(251, 113, 133, 0.42)',
+        accent: '#fb7185', accentSoft: 'rgba(251, 113, 133, 0.15)',
+        title: '#ffe4e6', sub: 'rgba(254, 205, 211, 0.85)',
+        body: '#fff1f2', muted: 'rgba(253, 164, 175, 0.78)',
+        chipBg: 'rgba(251, 113, 133, 0.14)', chipBorder: 'rgba(251, 113, 133, 0.36)', chipText: '#fecdd3',
+        trackBg: 'rgba(255, 255, 255, 0.14)', secBg: 'rgba(255, 255, 255, 0.05)',
+        footerLine: 'rgba(251, 113, 133, 0.26)', isDark: true, deco: 'rose'
+      } : {
         bg0: '#fff1f2', bg1: '#ffe4e6', bg2: '#fecdd3',
         cardBg: 'rgba(255, 255, 255, 0.88)',
         border: 'rgba(225, 29, 72, 0.30)',
@@ -7398,7 +7439,7 @@
     ctx.stroke();
 
     if (th.deco === 'xuan' || th.deco === 'tarot') {
-      ctx.strokeStyle = th.deco === 'xuan' ? 'rgba(185,28,28,0.35)' : 'rgba(229,193,88,0.38)';
+      ctx.strokeStyle = th.deco === 'xuan' ? (th.isDark ? 'rgba(248,113,113,0.36)' : 'rgba(185,28,28,0.35)') : 'rgba(229,193,88,0.38)';
       ctx.lineWidth = 1.8;
       drawRoundedRect(ctx, 70, 70, W - 140, H - 140, 20);
       ctx.stroke();
@@ -7497,14 +7538,14 @@
     // 3) Large centered poem lines (Daily lot)
     if (opts.poemLines && opts.poemLines.length) {
       const ph = opts.poemLines.length * 88 + 56;
-      ctx.fillStyle = 'rgba(255,255,255,0.72)';
-      ctx.strokeStyle = 'rgba(185,28,28,0.22)';
+      ctx.fillStyle = th.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.72)';
+      ctx.strokeStyle = th.isDark ? 'rgba(248,113,113,0.28)' : 'rgba(185,28,28,0.22)';
       ctx.lineWidth = 2;
       drawRoundedRect(ctx, padX, cy, innerW, ph, 24);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#1c1917';
+      ctx.fillStyle = th.isDark ? '#fef3c7' : '#1c1917';
       ctx.font = 'bold 54px sans-serif';
       ctx.textAlign = 'center';
       opts.poemLines.forEach((ln, idx) => {
@@ -7753,13 +7794,13 @@
       ctx.save();
       ctx.translate(W - padX - 88, H - 150);
       ctx.rotate(-0.08);
-      ctx.strokeStyle = '#b91c1c';
-      ctx.fillStyle = 'rgba(185,28,28,0.08)';
+      ctx.strokeStyle = th.isDark ? '#f87171' : '#b91c1c';
+      ctx.fillStyle = th.isDark ? 'rgba(239,68,68,0.16)' : 'rgba(185,28,28,0.08)';
       ctx.lineWidth = 4;
       drawRoundedRect(ctx, 0, 0, 84, 84, 12);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#b91c1c';
+      ctx.fillStyle = th.isDark ? '#fca5a5' : '#b91c1c';
       ctx.font = 'bold 44px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(opts.bottomStamp, 42, 58);
@@ -7848,11 +7889,26 @@
   }
 
   function handleSxCard(action) {
-    if (!lastSxCardData) {
+    let d = lastSxCardData;
+    if (!d) {
+      const se = window.ShengxiaoEngine;
+      const sxId = typeof getSelectedShengxiao === 'function' ? getSelectedShengxiao() : '';
+      if (se && sxId) {
+        const res = se.getFortune(sxId, activeSxPeriod, today);
+        const z = res.zodiac;
+        const periodMap = { today: '今日', week: '本周', month: '本月', year: '本年' };
+        d = {
+          id: z.id, name: z.name, icon: z.icon, branch: z.branch, elem: z.elem, years: z.years,
+          periodLabel: periodMap[activeSxPeriod] || '今日', stars: res.stars, tag: res.relation.tag,
+          summary: res.summary, scores: res.scores, lucky: res.lucky
+        };
+        lastSxCardData = d;
+      }
+    }
+    if (!d) {
       showToast('请先点击上方任意生肖查看运势');
       return;
     }
-    const d = lastSxCardData;
     const url = buildShareCardDataUrl({
       theme: 'shengxiao',
       kicker: `个人万年历 · 生肖${d.periodLabel}运势`,
