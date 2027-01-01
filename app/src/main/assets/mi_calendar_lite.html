@@ -425,6 +425,16 @@
   .sub-tab-btn.active { background: var(--primary); color: #fff; }
   .fortune-pane { display: none; flex-direction: column; gap: 12px; }
   .fortune-pane.active { display: flex; }
+  @keyframes fortuneSlideFromRight {
+    from { opacity: 0.35; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fortuneSlideFromLeft {
+    from { opacity: 0.35; transform: translateX(-18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .fortune-pane.slide-from-right { animation: fortuneSlideFromRight 0.2s ease-out; }
+  .fortune-pane.slide-from-left { animation: fortuneSlideFromLeft 0.2s ease-out; }
 
   .fortune-dirs { display: flex; flex-wrap: wrap; gap: 7px; }
   .fortune-dir-chip {
@@ -2719,7 +2729,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.52</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.53</span>
   </div>
 
   <div class="settings-group">
@@ -4126,13 +4136,19 @@
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  function switchFortuneSubtab(sub) {
+  function switchFortuneSubtab(sub, swipeDir) {
     if (sub === 'daily') sub = 'zodiac';
     if (!['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot', 'match', 'yijing', 'bazi'].includes(sub)) sub = 'zodiac';
     activeFortuneSubtab = sub;
+    let activeBtn = null;
     document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.subtab === sub);
+      const isAct = b.dataset.subtab === sub;
+      b.classList.toggle('active', isAct);
+      if (isAct) activeBtn = b;
     });
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+    }
     const paneMap = {
       zodiac: 'paneFortuneZodiac',
       shengxiao: 'paneFortuneShengxiao',
@@ -4143,9 +4159,20 @@
       yijing: 'paneFortuneYijing',
       bazi: 'paneFortuneBazi'
     };
-    document.querySelectorAll('.fortune-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.fortune-pane').forEach(p => {
+      p.classList.remove('active', 'slide-from-right', 'slide-from-left');
+    });
     const targetPane = $(paneMap[sub]);
-    if (targetPane) targetPane.classList.add('active');
+    if (targetPane) {
+      targetPane.classList.add('active');
+      if (swipeDir === 'next') {
+        void targetPane.offsetWidth;
+        targetPane.classList.add('slide-from-right');
+      } else if (swipeDir === 'prev') {
+        void targetPane.offsetWidth;
+        targetPane.classList.add('slide-from-left');
+      }
+    }
     if (sub === 'zodiac') fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
     if (sub === 'shengxiao') renderShengxiaoPane();
     if (sub === 'lot') renderFortunePage();
@@ -4166,6 +4193,59 @@
   document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => switchFortuneSubtab(btn.dataset.subtab));
   });
+
+  // v13.53: 运势页左右滑动切换玩法（防斜滑误触 & 排除顶部 Tab / 横滚区 / 输入框 / 塔罗交互区）
+  (function initFortuneSwipe() {
+    const pageEl = $('pageFortune');
+    if (!pageEl) return;
+    let startX = 0, startY = 0, tracking = false;
+
+    function shouldIgnoreTarget(target) {
+      if (!target || typeof target.closest !== 'function') return true;
+      if (target.closest('#fortuneSubTabs, .sub-tabs, input, select, textarea, #paneFortuneTarot')) return true;
+      let node = target;
+      while (node && node !== pageEl) {
+        if (node.scrollWidth > node.clientWidth + 4) {
+          const ox = getComputedStyle(node).overflowX;
+          if (ox === 'auto' || ox === 'scroll') return true;
+        }
+        node = node.parentElement;
+      }
+      return false;
+    }
+
+    pageEl.addEventListener('touchstart', e => {
+      if (!e.touches || e.touches.length !== 1 || shouldIgnoreTarget(e.target)) {
+        tracking = false;
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    pageEl.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+
+    pageEl.addEventListener('touchend', e => {
+      if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+
+      const btns = Array.from(document.querySelectorAll('#fortuneSubTabs .sub-tab-btn'));
+      if (btns.length < 2) return;
+      const order = btns.map(b => b.dataset.subtab);
+      const curIdx = order.indexOf(activeFortuneSubtab);
+      if (curIdx < 0) return;
+
+      if (dx < 0 && curIdx < order.length - 1) {
+        switchFortuneSubtab(order[curIdx + 1], 'next');
+      } else if (dx > 0 && curIdx > 0) {
+        switchFortuneSubtab(order[curIdx - 1], 'prev');
+      }
+    }, { passive: true });
+  })();
 
   // Theme & Controls
   function applyTheme() {

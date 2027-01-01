@@ -2,6 +2,14 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.53（VERSION_CODE=69，MIN_APP_VERSION_CODE=66）
+### 运势页面新增左右滑动切换玩法
+- **内容区滑动切换（`mi_calendar_lite.html`）**：在「运势」页下方内容区监听横向滑动，按顶部标签顺序切换玩法（纯前端改动，走无感热更新）。
+- **防误触与冲突隔离**：限制横向位移大于 `60px` 且 `|dx| > |dy| * 1.5` 才触发切换；排除顶部 `#fortuneSubTabs` 标签栏、输入框、横向滚动容器及「塔罗牌」面板区域。
+- **联动与过渡动画**：切换时自动将顶部对应标签平滑居中（`scrollIntoView`），并附带轻量级微位移淡入动画。
+
+---
+
 ## v13.52（VERSION_CODE=68，MIN_APP_VERSION_CODE=66）
 ### 修复纯前端更新误判为新底座版本的问题
 - **拆分最低兼容底座版本号（`version.properties`）**：新增 `MIN_APP_VERSION_CODE=66`，与当前 `VERSION_CODE=68` 解耦。
