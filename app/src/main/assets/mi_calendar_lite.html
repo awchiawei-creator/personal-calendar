@@ -2742,7 +2742,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.56</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.57</span>
   </div>
 
   <div class="settings-group">
@@ -3327,6 +3327,7 @@
 <script src="ziwei_engine.js"></script>
 <script src="shengxiao_engine.js"></script>
 <script src="tarot_engine.js"></script>
+<script src="notes_module.js"></script>
 <div class="app-confirm-mask" id="appConfirmModal" role="dialog" aria-modal="true" aria-labelledby="appConfirmTitle">
   <div class="app-confirm-box">
     <h3 class="app-confirm-title" id="appConfirmTitle">确认删除</h3>
@@ -6126,7 +6127,10 @@
             <div style="font-size:12px;color:var(--primary);font-weight:600;">${escRec(e.dKey)}</div>
             <div style="font-size:13px;color:var(--text);margin-top:2px;word-break:break-word;">${escRec(e.txt)}</div>
           </div>
-          <button type="button" class="fortune-btn" data-rec-note-del="${escRec(e.dKey)}|${e.idx}" style="padding:3px 7px;font-size:11px;flex-shrink:0;">删</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button type="button" class="fortune-btn" data-rec-note-edit="${escRec(e.dKey)}|${e.idx}" style="padding:3px 7px;font-size:11px;">改</button>
+            <button type="button" class="fortune-btn" data-rec-note-del="${escRec(e.dKey)}|${e.idx}" style="padding:3px 7px;font-size:11px;">删</button>
+          </div>
         </div>`).join('');
         nlEl.querySelectorAll('[data-rec-jump]').forEach(el => {
           el.addEventListener('click', () => {
@@ -6138,6 +6142,42 @@
               selectedDate = new Date(p[0], p[1] - 1, p[2]);
               renderAll();
               switchTab('calendar');
+            }
+          });
+        });
+        nlEl.querySelectorAll('[data-rec-note-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [dKey, idxStr] = (btn.getAttribute('data-rec-note-edit') || '').split('|');
+            const idx = Number(idxStr);
+            if (!Array.isArray(notes[dKey]) || idx < 0 || idx >= notes[dKey].length) return;
+            const curItem = notes[dKey][idx];
+            const curTxt = (window.NotesModule && typeof window.NotesModule.normalizeText === 'function')
+              ? window.NotesModule.normalizeText(curItem)
+              : (typeof curItem === 'string' ? curItem : (curItem && (curItem.text || curItem.title || '') || ''));
+            if (window.NotesModule && typeof window.NotesModule.openEditModal === 'function') {
+              window.NotesModule.openEditModal({
+                dKey,
+                idx,
+                text: curTxt,
+                onEmpty: () => showToast('记事内容不能为空'),
+                onSave: (newText) => {
+                  window.NotesModule.updateNote({
+                    notesObj: notes,
+                    dKey,
+                    idx,
+                    newText,
+                    notesKey: NOTES_KEY,
+                    onAfterSave: () => {
+                      renderGrid();
+                      renderDetail();
+                      renderAllNotesSection();
+                      renderRecordsPage();
+                      showToast('已修改记事');
+                    }
+                  });
+                  return true;
+                }
+              });
             }
           });
         });

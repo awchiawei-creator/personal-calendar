@@ -2,6 +2,14 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.57（VERSION_CODE=73，MIN_APP_VERSION_CODE=73）
+### 记事支持修改、模块拆分起步与热更新动态打包
+- **记事记录支持修改（`notes_module.js`、`mi_calendar_lite.html`）**：在「记录 → 记事」列表中为每条记事新增「改」按钮，点击后弹出编辑窗口（支持日期展示、Ctrl+Enter 快捷保存、Esc 关闭与空内容校验），保存后同步更新本地存储、日历网格、当日详情与记事列表。
+- **独立前端模块拆分起步（`app/src/main/assets/notes_module.js`）**：将记事编辑弹窗与更新逻辑拆分为独立的 `notes_module.js`，减轻 `mi_calendar_lite.html` 体积与维护复杂度。
+- **热更新自动动态打包（`.github/workflows/release-apk.yml`、`HotUpdateManager.java`）**：Release 打包热更新包改为自动收录 `app/src/main/assets/` 下全部 `*.html`、`*.js` 与 `whats_new.txt`；`HotUpdateManager.java` 同步加入 `notes_module.js` 完整性校验，后续新增 `.js` 模块可直接走热更新（本次含原生与工作流升级，需覆盖安装一次 APK）。
+
+---
+
 ## v13.56（VERSION_CODE=72，MIN_APP_VERSION_CODE=72）
 ### 直链下载更新、全局翻页动画与多项体验优化
 - **APK 直链自动下载（`HotUpdateManager.java`、`MainActivity.java`）**：检查到大版本更新时直接解析 Release 中的 `.apk` 下载直链（`browser_download_url`），点击「直接下载安装」即可由浏览器自动开始下载（不再需要在 GitHub 网页中找文件），失败时自动回退至 Releases 页面。（原生改动，需覆盖安装 APK。）

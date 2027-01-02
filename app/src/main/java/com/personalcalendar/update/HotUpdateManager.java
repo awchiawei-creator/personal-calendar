@@ -43,7 +43,8 @@ public class HotUpdateManager {
             "mi_calendar_lite.html",
             "ziwei_engine.js",
             "shengxiao_engine.js",
-            "tarot_engine.js"
+            "tarot_engine.js",
+            "notes_module.js"
     };
 
     private static final long SILENT_CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L; // 6小时内不重复静默检查

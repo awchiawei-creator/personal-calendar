@@ -117,7 +117,7 @@ jobs:
           BUNDLE_NAME="web-bundle-${TAG_NAME}.zip"
           BUNDLE_PATH="$OUT_DIR/$BUNDLE_NAME"
           MANIFEST_PATH="$OUT_DIR/web-bundle-manifest.json"
-          (cd app/src/main/assets && zip -q -r "$GITHUB_WORKSPACE/$BUNDLE_PATH" mi_calendar_lite.html ziwei_engine.js shengxiao_engine.js tarot_engine.js whats_new.txt)
+          (cd app/src/main/assets && zip -q -r "$GITHUB_WORKSPACE/$BUNDLE_PATH" . -i '*.html' '*.js' 'whats_new.txt')
           BUNDLE_SHA=$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')
           cat > "$MANIFEST_PATH" <<EOF
           {
