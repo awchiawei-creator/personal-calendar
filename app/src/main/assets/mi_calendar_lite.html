@@ -2265,17 +2265,27 @@
     from { opacity: 0.15; transform: translate3d(0, 12px, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
-  #grid.anim-slide-next { animation: calSlideNext 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
-  #grid.anim-slide-prev { animation: calSlidePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes calPaneFlipNext {
+    from { opacity: 0.3; transform: perspective(1000px) rotateY(10deg) scale(0.985); transform-origin: right center; }
+    to { opacity: 1; transform: perspective(1000px) rotateY(0deg) scale(1); transform-origin: right center; }
+  }
+  @keyframes calPaneFlipPrev {
+    from { opacity: 0.3; transform: perspective(1000px) rotateY(-10deg) scale(0.985); transform-origin: left center; }
+    to { opacity: 1; transform: perspective(1000px) rotateY(0deg) scale(1); transform-origin: left center; }
+  }
+  #grid.anim-slide-next, .fortune-pane.anim-slide-next, .rec-pane.anim-slide-next, .tab-page.anim-slide-next { animation: calSlideNext 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  #grid.anim-slide-prev, .fortune-pane.anim-slide-prev, .rec-pane.anim-slide-prev, .tab-page.anim-slide-prev { animation: calSlidePrev 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
   #grid.anim-flip-next { animation: calFlipNext 0.34s cubic-bezier(0.22, 1, 0.36, 1); backface-visibility: hidden; }
   #grid.anim-flip-prev { animation: calFlipPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1); backface-visibility: hidden; }
-  #grid.anim-fade-rise { animation: calFadeRise 0.24s ease-out; }
+  .fortune-pane.anim-flip-next, .rec-pane.anim-flip-next, .tab-page.anim-flip-next { animation: calPaneFlipNext 0.3s cubic-bezier(0.22, 1, 0.36, 1); backface-visibility: hidden; }
+  .fortune-pane.anim-flip-prev, .rec-pane.anim-flip-prev, .tab-page.anim-flip-prev { animation: calPaneFlipPrev 0.3s cubic-bezier(0.22, 1, 0.36, 1); backface-visibility: hidden; }
+  #grid.anim-fade-rise, .fortune-pane.anim-fade-rise, .rec-pane.anim-fade-rise, .tab-page.anim-fade-rise { animation: calFadeRise 0.24s ease-out; }
   @media (prefers-reduced-motion: reduce) {
-    #grid.anim-slide-next,
-    #grid.anim-slide-prev,
-    #grid.anim-flip-next,
-    #grid.anim-flip-prev,
-    #grid.anim-fade-rise {
+    .anim-slide-next,
+    .anim-slide-prev,
+    .anim-flip-next,
+    .anim-flip-prev,
+    .anim-fade-rise {
       animation: none !important;
     }
   }
@@ -2725,13 +2735,14 @@
       </div>
     </div>
   </div>
+  <div class="swipe-hint" style="margin-top:2px;">左右滑动卡片或空白处切换玩法</div>
   <div class="fortune-disclaimer">以上运势及测算结果仅供参考，请勿作为重大决策依据。</div>
 </section>
 
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.55</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.56</span>
   </div>
 
   <div class="settings-group">
@@ -2944,11 +2955,11 @@
     <div class="setting-row">
       <div style="min-width:0;flex:1;padding-right:8px;">
         <div class="setting-label">检查新版本</div>
-        <div class="setting-desc" id="updateStatusText">日常更新后台静默完成（含 SHA-256 校验），不下载或安装 APK。</div>
+        <div class="setting-desc" id="updateStatusText">小改版会后台自动更新（免重装）；大改版会提示一键下载新版 APK。</div>
       </div>
       <button type="button" class="fortune-btn" id="checkUpdateBtn">检查更新</button>
     </div>
-    <button type="button" class="fortune-btn primary" id="installUpdateBtn" style="display:none;width:100%;margin-top:8px;">前往 GitHub 下载新版底座</button>
+    <button type="button" class="fortune-btn primary" id="installUpdateBtn" style="display:none;width:100%;margin-top:8px;">直接下载新版安装包</button>
     <div class="setting-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
       <div style="min-width:0;flex:1;padding-right:8px;">
         <div class="setting-label">分享下载页</div>
@@ -3118,6 +3129,9 @@
         <span class="settings-group-title" style="margin:0;">本月明细</span>
         <span id="ledgerCountLabel" style="font-size:12px;color:var(--sub);">0 笔</span>
       </div>
+      <div style="padding:0 12px 8px;">
+        <input type="search" id="ledgerSearchInput" class="fortune-select" style="width:100%;text-align:left;" placeholder="搜索分类、备注、日期或金额...">
+      </div>
       <div id="ledgerList" style="display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;"></div>
     </div>
   </div>
@@ -3168,6 +3182,7 @@
       <div id="periodList" style="display:flex;flex-direction:column;gap:6px;padding:0 12px 12px;"></div>
     </div>
   </div>
+  <div class="swipe-hint" style="margin-top:2px;">左右滑动卡片或空白处切换功能</div>
 </section>
 
 <!-- 底部 4 Tab 导航栏 -->
@@ -3935,6 +3950,22 @@
   }
 
 
+  function playPaneAnim(el, dir) {
+    if (!el || pageAnim === 'none') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.classList.remove('anim-slide-next', 'anim-slide-prev', 'anim-flip-next', 'anim-flip-prev', 'anim-fade-rise', 'slide-from-right', 'slide-from-left');
+    void el.offsetWidth;
+    let cls = '';
+    if (pageAnim === 'slide') cls = dir === 'prev' ? 'anim-slide-prev' : 'anim-slide-next';
+    else if (pageAnim === 'flip') cls = dir === 'prev' ? 'anim-flip-prev' : 'anim-flip-next';
+    else if (pageAnim === 'fade') cls = 'anim-fade-rise';
+    if (cls) {
+      el.classList.add(cls);
+      el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    }
+  }
+
+
   let region = 'my';
   try { localStorage.setItem(REGION_KEY, 'my'); } catch (_) {}
   // v13.31: Malaysia KPM School Holidays (Group A: KDH, KTN, TRG; Group B: all other states)
@@ -4101,7 +4132,13 @@
   let viewMonth = today.getMonth();
   let selectedDate = new Date(today);
   let activeTab = 'calendar';
-  let activeFortuneSubtab = 'lot';
+  const FORTUNE_LAST_SUBTAB_KEY = 'mi_cal_v1356_last_fortune_subtab';
+  let activeFortuneSubtab = (() => {
+    try {
+      const v = localStorage.getItem(FORTUNE_LAST_SUBTAB_KEY);
+      return ['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot', 'match', 'yijing', 'bazi'].includes(v) ? v : 'lot';
+    } catch (_) { return 'lot'; }
+  })();
   let activeHoroPeriod = 'today';
   let allNotesExpanded = false;
   let backupMode = 'export';
@@ -4114,22 +4151,23 @@
       if (typeof openAlmanacModal === 'function') openAlmanacModal();
       return;
     }
-    if (!['calendar', 'records', 'fortune', 'settings'].includes(tab)) tab = 'calendar';
+    const tabOrder = ['calendar', 'records', 'fortune', 'settings'];
+    if (!tabOrder.includes(tab)) tab = 'calendar';
+    const prevIdx = tabOrder.indexOf(activeTab);
+    const nextIdx = tabOrder.indexOf(tab);
+    const dir = (prevIdx >= 0 && nextIdx !== prevIdx) ? (nextIdx > prevIdx ? 'next' : 'prev') : null;
     activeTab = tab;
-    document.querySelectorAll('.tab-page').forEach(sec => sec.classList.remove('active'));
+    document.querySelectorAll('.tab-page').forEach(sec => sec.classList.remove('active', 'anim-slide-next', 'anim-slide-prev', 'anim-flip-next', 'anim-flip-prev', 'anim-fade-rise'));
     document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
     const pageMap = { calendar: 'pageCalendar', records: 'pageRecords', fortune: 'pageFortune', settings: 'pageSettings' };
-    $(pageMap[tab]).classList.add('active');
+    const targetPage = $(pageMap[tab]);
+    if (targetPage) {
+      targetPage.classList.add('active');
+      if (dir) playPaneAnim(targetPage, dir);
+    }
     if (tab === 'records' && typeof renderRecordsPage === 'function') renderRecordsPage();
     if (tab === 'fortune') {
-      renderFortunePage();
-      if (activeFortuneSubtab === 'lot') renderFortunePage();
-      if (activeFortuneSubtab === 'shengxiao') renderShengxiaoPane();
-      if (activeFortuneSubtab === 'zodiac' || activeFortuneSubtab === 'daily') {
-        const savedSlug = getZodiacSlug();
-        if (savedSlug)
-        fetchHoroscopeIfNeeded(savedSlug, activeHoroPeriod, false);
-      }
+      switchFortuneSubtab(activeFortuneSubtab, null);
     }
     if (tab === 'settings') renderSettingsPage();
     window.scrollTo(0, 0);
@@ -4140,10 +4178,19 @@
 
   function switchFortuneSubtab(sub, swipeDir) {
     if (sub === 'daily') sub = 'zodiac';
-    if (!['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot', 'match', 'yijing', 'bazi'].includes(sub)) sub = 'zodiac';
+    const validSubs = ['zodiac', 'shengxiao', 'lot', 'ziwei', 'tarot', 'match', 'yijing', 'bazi'];
+    if (!validSubs.includes(sub)) sub = 'lot';
+    const btns = Array.from(document.querySelectorAll('#fortuneSubTabs .sub-tab-btn'));
+    const order = btns.map(b => b.dataset.subtab);
+    const prevIdx = order.indexOf(activeFortuneSubtab);
+    const nextIdx = order.indexOf(sub);
+    const animDir = swipeDir !== undefined
+      ? swipeDir
+      : (prevIdx >= 0 && nextIdx >= 0 && nextIdx !== prevIdx ? (nextIdx > prevIdx ? 'next' : 'prev') : null);
     activeFortuneSubtab = sub;
+    try { localStorage.setItem(FORTUNE_LAST_SUBTAB_KEY, sub); } catch (_) {}
     let activeBtn = null;
-    document.querySelectorAll('#fortuneSubTabs .sub-tab-btn').forEach(b => {
+    btns.forEach(b => {
       const isAct = b.dataset.subtab === sub;
       b.classList.toggle('active', isAct);
       if (isAct) activeBtn = b;
@@ -4162,18 +4209,12 @@
       bazi: 'paneFortuneBazi'
     };
     document.querySelectorAll('.fortune-pane').forEach(p => {
-      p.classList.remove('active', 'slide-from-right', 'slide-from-left');
+      p.classList.remove('active', 'slide-from-right', 'slide-from-left', 'anim-slide-next', 'anim-slide-prev', 'anim-flip-next', 'anim-flip-prev', 'anim-fade-rise');
     });
     const targetPane = $(paneMap[sub]);
     if (targetPane) {
       targetPane.classList.add('active');
-      if (swipeDir === 'next') {
-        void targetPane.offsetWidth;
-        targetPane.classList.add('slide-from-right');
-      } else if (swipeDir === 'prev') {
-        void targetPane.offsetWidth;
-        targetPane.classList.add('slide-from-left');
-      }
+      if (animDir) playPaneAnim(targetPane, animDir);
     }
     if (sub === 'zodiac') fetchHoroscopeIfNeeded(getZodiacSlug(), activeHoroPeriod, false);
     if (sub === 'shengxiao') renderShengxiaoPane();
@@ -6240,6 +6281,13 @@
   function switchRecPane(pane, swipeDir) {
     if (pane === 'ledger' && !recPrefs.ledgerEnabled) pane = 'countdown';
     if (pane === 'period' && !recPrefs.periodEnabled) pane = 'countdown';
+    const visBtns = Array.from(document.querySelectorAll('#recSubTabs .rec-subtab')).filter(b => b.style.display !== 'none');
+    const order = visBtns.map(b => b.dataset.recPane);
+    const prevIdx = order.indexOf(activeRecPane);
+    const nextIdx = order.indexOf(pane);
+    const animDir = swipeDir !== undefined
+      ? swipeDir
+      : (prevIdx >= 0 && nextIdx >= 0 && nextIdx !== prevIdx ? (nextIdx > prevIdx ? 'next' : 'prev') : null);
     activeRecPane = pane;
     let activeBtn = null;
     document.querySelectorAll('#recSubTabs .rec-subtab').forEach(btn => {
@@ -6259,16 +6307,10 @@
     Object.entries(map).forEach(([k, id]) => {
       const el = $(id);
       if (!el) return;
-      el.classList.remove('active', 'slide-from-right', 'slide-from-left');
+      el.classList.remove('active', 'slide-from-right', 'slide-from-left', 'anim-slide-next', 'anim-slide-prev', 'anim-flip-next', 'anim-flip-prev', 'anim-fade-rise');
       if (k === pane) {
         el.classList.add('active');
-        if (swipeDir === 'next') {
-          void el.offsetWidth;
-          el.classList.add('slide-from-right');
-        } else if (swipeDir === 'prev') {
-          void el.offsetWidth;
-          el.classList.add('slide-from-left');
-        }
+        if (animDir) playPaneAnim(el, animDir);
       }
     });
     if ($('recToggleFormBtn')) {
@@ -6476,12 +6518,25 @@
       }
     }
 
+    const kw = ($('ledgerSearchInput') ? $('ledgerSearchInput').value : '').trim().toLowerCase();
+    const displayRows = kw
+      ? rows.filter(r =>
+          String(r.category || '').toLowerCase().includes(kw) ||
+          String(r.note || '').toLowerCase().includes(kw) ||
+          String(r.date || '').toLowerCase().includes(kw) ||
+          String(r.amount || '').toLowerCase().includes(kw)
+        )
+      : rows;
+    if ($('ledgerCountLabel')) {
+      $('ledgerCountLabel').textContent = kw ? `${displayRows.length} / ${rows.length} 笔` : `${rows.length} 笔`;
+    }
+
     const listEl = $('ledgerList');
     if (listEl) {
-      if (!rows.length) {
-        listEl.innerHTML = '<div style="font-size:13px;color:var(--sub);text-align:center;padding:12px 0;">本月暂无记账记录</div>';
+      if (!displayRows.length) {
+        listEl.innerHTML = `<div style="font-size:13px;color:var(--sub);text-align:center;padding:12px 0;">${kw ? '没有找到匹配的记账记录' : '本月暂无记账记录'}</div>`;
       } else {
-        listEl.innerHTML = rows.map(r => {
+        listEl.innerHTML = displayRows.map(r => {
           const isInc = r.type === 'income';
           return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--surface-2,rgba(128,128,128,0.08));gap:8px;">
             <div style="min-width:0;flex:1;">
@@ -6517,6 +6572,9 @@
       renderLedgerCatChips();
     });
   });
+  if ($('ledgerSearchInput')) {
+    $('ledgerSearchInput').addEventListener('input', () => renderLedgerPane());
+  }
   if ($('ledgerPrevMonthBtn')) {
     $('ledgerPrevMonthBtn').addEventListener('click', () => {
       ledgerMonth = shiftMonthStr(ledgerMonth, -1);
@@ -9507,7 +9565,7 @@
       if (checkBtn) checkBtn.disabled = false;
       if (installBtn) {
         installBtn.style.display = 'block';
-        installBtn.textContent = `前往 GitHub 下载 ${evt.tag || '新版底座'}`;
+        installBtn.textContent = `直接下载 ${evt.tag || '新版'} 安装包`;
       }
       showToast(evt.message || '发现新版本');
     } else if (evt.type === 'upToDate' || evt.type === 'error') {

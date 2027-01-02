@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private final HotUpdateManager hotUpdateManager = new HotUpdateManager();
     private volatile String pendingTagName;
+    private volatile String pendingApkUrl;
     private volatile String pendingBackupJson;
     public static final String EXTRA_TARGET_TAB = "extra_target_tab";
     public static final String EXTRA_TARGET_DATE = "extra_target_date";
@@ -194,27 +195,35 @@ public class MainActivity extends Activity {
         hotUpdateManager.checkAndApplySilent(this, BuildConfig.APP_VERSION_NAME, BuildConfig.VERSION_CODE, false, new HotUpdateManager.Callback() {
             @Override
             public void onHotUpdated(String newVersion, String releaseNotes) {
+                pendingApkUrl = null;
                 // 静默下载校验完成，下次打开自动生效
-                emitUpdateEvent("upToDate", "已静默准备好 v" + newVersion + "，下次打开自动生效", "v" + newVersion, null);
+                emitUpdateEvent("upToDate", "已自动更新到 v" + newVersion + "（网页热更新，免重装 APK），下次打开生效", "v" + newVersion, null);
             }
 
             @Override
             public void onNoHotUpdate(String effectiveVersion) {
+                pendingApkUrl = null;
             }
 
             @Override
             public void onNeedFullApkUpdate(String latestTag, String releaseNotes) {
+                onNeedFullApkUpdate(latestTag, releaseNotes, null);
+            }
+
+            @Override
+            public void onNeedFullApkUpdate(String latestTag, String releaseNotes, String apkDownloadUrl) {
                 String ignoredTag = sp.getString(KEY_IGNORED_TAG, "");
                 if (latestTag != null && latestTag.equals(ignoredTag)) {
                     return;
                 }
                 pendingTagName = latestTag;
-                String msg = "发现新的底座版本 " + latestTag + "，需前往 GitHub 手动下载更新。";
+                pendingApkUrl = (apkDownloadUrl != null && !apkDownloadUrl.trim().isEmpty()) ? apkDownloadUrl.trim() : null;
+                String msg = "发现新版 " + latestTag + "（需要下载安装新版 APK 覆盖更新，记录会保留）。";
                 String notesPart = (releaseNotes != null && !releaseNotes.trim().isEmpty())
                         ? "\n\n更新内容：\n" + releaseNotes.trim()
                         : "";
                 emitUpdateEvent("available", msg, latestTag, null);
-                showUpdateDialog("发现新底座版本", msg + notesPart, true, true);
+                showUpdateDialog("发现新版本 " + latestTag, msg + notesPart, true, true);
             }
 
             @Override
@@ -311,8 +320,10 @@ public class MainActivity extends Activity {
 
     private void openReleasePageInBrowser() {
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://github.com/awchiawei-creator/wannianli-almanac/releases/latest"));
+            String target = (pendingApkUrl != null && pendingApkUrl.startsWith("https://github.com/"))
+                    ? pendingApkUrl
+                    : "https://github.com/awchiawei-creator/wannianli-almanac/releases/latest";
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(target));
             startActivity(intent);
         } catch (Exception e) {
             toastUi("无法打开浏览器，请手动访问 GitHub Releases 页面");
@@ -326,7 +337,7 @@ public class MainActivity extends Activity {
                     .setTitle(title)
                     .setMessage(message);
             if (canOpenPage) {
-                b.setPositiveButton("前往下载页", (d, w) -> openReleasePageInBrowser());
+                b.setPositiveButton("直接下载安装", (d, w) -> openReleasePageInBrowser());
                 b.setNegativeButton("稍后", null);
                 if (allowIgnore && pendingTagName != null && !pendingTagName.isEmpty()) {
                     final String tagToIgnore = pendingTagName;
@@ -669,7 +680,8 @@ public class MainActivity extends Activity {
             hotUpdateManager.checkAndApplySilent(MainActivity.this, BuildConfig.APP_VERSION_NAME, BuildConfig.VERSION_CODE, true, new HotUpdateManager.Callback() {
                 @Override
                 public void onHotUpdated(String newVersion, String releaseNotes) {
-                    String msg = "已静默更新到 v" + newVersion + "（无需安装 APK）";
+                    pendingApkUrl = null;
+                    String msg = "已自动更新到 v" + newVersion + "（网页热更新，免重装 APK）";
                     String notesPart = (releaseNotes != null && !releaseNotes.trim().isEmpty())
                             ? "\n\n更新内容：\n" + releaseNotes.trim()
                             : "";
@@ -679,6 +691,7 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onNoHotUpdate(String effectiveVersion) {
+                    pendingApkUrl = null;
                     String msg = "当前已是最新版本（v" + effectiveVersion + "）";
                     emitUpdateEvent("upToDate", msg, null, null);
                     showUpdateDialog("检查更新", msg, false);
@@ -686,13 +699,19 @@ public class MainActivity extends Activity {
 
                 @Override
                 public void onNeedFullApkUpdate(String latestTag, String releaseNotes) {
+                    onNeedFullApkUpdate(latestTag, releaseNotes, null);
+                }
+
+                @Override
+                public void onNeedFullApkUpdate(String latestTag, String releaseNotes, String apkDownloadUrl) {
                     pendingTagName = latestTag;
-                    String msg = "发现新的底座版本 " + latestTag + "，需前往 GitHub 手动下载更新。";
+                    pendingApkUrl = (apkDownloadUrl != null && !apkDownloadUrl.trim().isEmpty()) ? apkDownloadUrl.trim() : null;
+                    String msg = "发现新版 " + latestTag + "（需要下载安装新版 APK 覆盖更新，记录会保留）。";
                     String notesPart = (releaseNotes != null && !releaseNotes.trim().isEmpty())
                             ? "\n\n更新内容：\n" + releaseNotes.trim()
                             : "";
                     emitUpdateEvent("available", msg, latestTag, null);
-                    showUpdateDialog("发现新底座版本", msg + notesPart, true);
+                    showUpdateDialog("发现新版本 " + latestTag, msg + notesPart, true);
                 }
 
                 @Override

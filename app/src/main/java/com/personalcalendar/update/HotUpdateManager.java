@@ -54,6 +54,9 @@ public class HotUpdateManager {
         void onHotUpdated(String newVersion, String releaseNotes);
         void onNoHotUpdate(String effectiveVersion);
         void onNeedFullApkUpdate(String latestTag, String releaseNotes);
+        default void onNeedFullApkUpdate(String latestTag, String releaseNotes, String apkDownloadUrl) {
+            onNeedFullApkUpdate(latestTag, releaseNotes);
+        }
         void onError(String error);
     }
 
@@ -170,10 +173,11 @@ public class HotUpdateManager {
 
                 JSONArray assets = releaseObj.optJSONArray("assets");
                 if (assets == null || assets.length() == 0) {
-                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes);
+                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes, null);
                     return;
                 }
 
+                String apkDownloadUrl = findApkAssetUrl(assets);
                 String manifestUrl = null;
                 for (int i = 0; i < assets.length(); i++) {
                     JSONObject a = assets.optJSONObject(i);
@@ -186,7 +190,7 @@ public class HotUpdateManager {
                 }
                 if (manifestUrl == null || manifestUrl.isEmpty()) {
                     // 旧版本 Release 没有热更新包，回退到常规 APK 检查
-                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes);
+                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes, apkDownloadUrl);
                     return;
                 }
 
@@ -212,7 +216,7 @@ public class HotUpdateManager {
 
                 if (builtInVersionCode < minAppVersionCode) {
                     // 原生代码/权限/小组件有变动，需要整包升级 APK
-                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes);
+                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes, apkDownloadUrl);
                     return;
                 }
 
@@ -227,7 +231,7 @@ public class HotUpdateManager {
                     }
                 }
                 if (bundleUrl == null || bundleUrl.isEmpty()) {
-                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes);
+                    if (cb != null) cb.onNeedFullApkUpdate(tagName, releaseNotes, apkDownloadUrl);
                     return;
                 }
 
@@ -296,6 +300,21 @@ public class HotUpdateManager {
                 if (conn != null) conn.disconnect();
             }
         });
+    }
+
+    private static String findApkAssetUrl(JSONArray assets) {
+        if (assets == null) return null;
+        String fallback = null;
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject a = assets.optJSONObject(i);
+            if (a == null) continue;
+            String name = a.optString("name", "").trim().toLowerCase(Locale.US);
+            String url = a.optString("browser_download_url", "").trim();
+            if (!name.endsWith(".apk") || url.isEmpty()) continue;
+            if (!name.contains("debugsigned")) return url;
+            if (fallback == null) fallback = url;
+        }
+        return fallback;
     }
 
     private static HttpURLConnection openGet(String urlStr, String ua, int connectMs, int readMs) throws Exception {

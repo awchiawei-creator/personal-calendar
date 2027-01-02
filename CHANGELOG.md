@@ -2,6 +2,17 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.56（VERSION_CODE=72，MIN_APP_VERSION_CODE=72）
+### 直链下载更新、全局翻页动画与多项体验优化
+- **APK 直链自动下载（`HotUpdateManager.java`、`MainActivity.java`）**：检查到大版本更新时直接解析 Release 中的 `.apk` 下载直链（`browser_download_url`），点击「直接下载安装」即可由浏览器自动开始下载（不再需要在 GitHub 网页中找文件），失败时自动回退至 Releases 页面。（原生改动，需覆盖安装 APK。）
+- **更新提示文案更直白（`MainActivity.java`、`mi_calendar_lite.html`）**：明确区分「网页热更新（免重装 APK）」与「需要下载安装新版 APK 覆盖更新，记录会保留」。
+- **全局翻页动画（`mi_calendar_lite.html`）**：设置中的「翻页动画」（轻滑 / 3D翻页 / 淡入 / 关闭）统一生效至日历网格、记录页子页、运势页子页及底部 4 个主 Tab 切换；长页面 3D 翻页旋转角收敛为 `±10deg`，更稳更不晕。
+- **运势页记住上次子标签**：通过 `localStorage` 记忆上次停留的运势玩法，下次进入自动恢复。
+- **记账明细新增搜索（`mi_calendar_lite.html`）**：记账页本月明细新增关键词搜索框（支持按分类、备注、日期、金额筛选；记事页已有 `#recNotesSearch` 搜索框保持不变）。
+- **滑动提示**：在「运势」与「记录」页面底部增加轻量的左右滑动切换提示。
+
+---
+
 ## v13.55（VERSION_CODE=71，MIN_APP_VERSION_CODE=71）
 ### 桌面跑马历今日配色优化 & 记录页支持左右滑动切换
 - **桌面跑马历小组件「今日」高亮（`widget_horse_cell_today_highlight.xml`、`HorseCalendarWidgetProvider.java`）**：新增高对比度亮红实心底（`#DC2626`）+ 金黄边框（`#FBBF24`）drawable，并将「今日」格子的日期数字与副标题统一设为白色，与应用内保持一致；右上角「今」按钮保持原样不受影响。（原生小组件改动，需覆盖安装 APK。）
