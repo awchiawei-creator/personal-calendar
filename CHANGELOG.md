@@ -2,6 +2,13 @@
 
 > 本文件统一汇总各版本更新记录；旧版零散 `README_v*.md` 与 `CHANGELOG_v*.md` 已合并清理。
 
+## v13.55（VERSION_CODE=71，MIN_APP_VERSION_CODE=71）
+### 桌面跑马历今日配色优化 & 记录页支持左右滑动切换
+- **桌面跑马历小组件「今日」高亮（`widget_horse_cell_today_highlight.xml`、`HorseCalendarWidgetProvider.java`）**：新增高对比度亮红实心底（`#DC2626`）+ 金黄边框（`#FBBF24`）drawable，并将「今日」格子的日期数字与副标题统一设为白色，与应用内保持一致；右上角「今」按钮保持原样不受影响。（原生小组件改动，需覆盖安装 APK。）
+- **「记录」页面支持左右滑动切换（`mi_calendar_lite.html`）**：为倒计时 / 记事 / 记账 / 经期加入与运势页一致的左右滑动切换、防斜滑误触阈值（`|dx| > 60px` 且 `|dx| > |dy| * 1.5`）、下方空白区域响应及轻滑动淡入动画，并自动跳过未启用的标签页。
+
+---
+
 ## v13.54（VERSION_CODE=70，MIN_APP_VERSION_CODE=66）
 ### 修复塔罗牌页与下方空白区域左右滑动切换
 - **塔罗牌页支持左右滑动（`mi_calendar_lite.html`）**：移除 `#paneFortuneTarot` 整体排除限制（塔罗牌为点击翻转、无横向拖拽冲突），保留输入框、顶部标签栏及横向滚动容器排除。

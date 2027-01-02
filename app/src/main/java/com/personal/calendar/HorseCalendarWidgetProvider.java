@@ -466,8 +466,9 @@ public class HorseCalendarWidgetProvider extends AppWidgetProvider {
 
                 int numColor = isHoliday ? colorHolidayNum : (dow == 0 ? colorSun : (dow == 6 ? colorSat : colorNormal));
                 if (isToday) {
-                    views.setInt(CELL_IDS[r][w], "setBackgroundResource", isDark ? R.drawable.widget_horse_cell_today_dark : R.drawable.widget_horse_cell_today);
-                    numColor = colorSun;
+                    views.setInt(CELL_IDS[r][w], "setBackgroundResource", R.drawable.widget_horse_cell_today_highlight);
+                    numColor = Color.WHITE;
+                    subColor = Color.WHITE;
                 } else if (isHoliday) {
                     views.setInt(CELL_IDS[r][w], "setBackgroundResource", isDark ? R.drawable.widget_horse_cell_holiday_dark : R.drawable.widget_horse_cell_holiday);
                 } else {

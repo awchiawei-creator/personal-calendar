@@ -1700,6 +1700,8 @@
   }
   .rec-pane { display: none; }
   .rec-pane.active { display: block; }
+  .rec-pane.slide-from-right { animation: fortuneSlideFromRight 0.2s ease-out; }
+  .rec-pane.slide-from-left { animation: fortuneSlideFromLeft 0.2s ease-out; }
   .ledger-summary-grid {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 6px;
   }
@@ -2729,7 +2731,7 @@
 <section class="tab-page" id="pageSettings">
   <div class="header">
     <h1 class="page-title">设置</h1>
-    <span class="page-sub-pill" id="settingsVersionBadge">v13.54</span>
+    <span class="page-sub-pill" id="settingsVersionBadge">v13.55</span>
   </div>
 
   <div class="settings-group">
@@ -6235,13 +6237,19 @@
   let ledgerCategory = LEDGER_EXP_CATS[0];
   let periodFlow = 'medium';
 
-  function switchRecPane(pane) {
+  function switchRecPane(pane, swipeDir) {
     if (pane === 'ledger' && !recPrefs.ledgerEnabled) pane = 'countdown';
     if (pane === 'period' && !recPrefs.periodEnabled) pane = 'countdown';
     activeRecPane = pane;
+    let activeBtn = null;
     document.querySelectorAll('#recSubTabs .rec-subtab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.recPane === pane);
+      const isAct = btn.dataset.recPane === pane;
+      btn.classList.toggle('active', isAct);
+      if (isAct) activeBtn = btn;
     });
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+    }
     const map = {
       countdown: 'recPaneCountdown',
       notes: 'recPaneNotes',
@@ -6250,7 +6258,18 @@
     };
     Object.entries(map).forEach(([k, id]) => {
       const el = $(id);
-      if (el) el.classList.toggle('active', k === pane);
+      if (!el) return;
+      el.classList.remove('active', 'slide-from-right', 'slide-from-left');
+      if (k === pane) {
+        el.classList.add('active');
+        if (swipeDir === 'next') {
+          void el.offsetWidth;
+          el.classList.add('slide-from-right');
+        } else if (swipeDir === 'prev') {
+          void el.offsetWidth;
+          el.classList.add('slide-from-left');
+        }
+      }
     });
     if ($('recToggleFormBtn')) {
       $('recToggleFormBtn').style.visibility = pane === 'countdown' ? 'visible' : 'hidden';
@@ -6258,6 +6277,63 @@
     if (pane === 'ledger') renderLedgerPane();
     if (pane === 'period') renderPeriodPane();
   }
+
+  // v13.55: 记录页左右滑动切换功能（与运势页一致，支持下方空白区域并自动跳过未启用的标签）
+  (function initRecordsSwipe() {
+    const pageEl = $('pageRecords');
+    if (!pageEl) return;
+    let startX = 0, startY = 0, tracking = false;
+
+    function shouldIgnoreTarget(target) {
+      if (!pageEl.classList.contains('active')) return true;
+      if (!target || typeof target.closest !== 'function') return true;
+      if (target.closest('#recSubTabs, .rec-subtabs, .bottom-nav, .modal-backdrop, .app-confirm-mask, input, select, textarea')) return true;
+      let node = target;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (node.scrollWidth > node.clientWidth + 4) {
+          const ox = getComputedStyle(node).overflowX;
+          if (ox === 'auto' || ox === 'scroll') return true;
+        }
+        node = node.parentElement;
+      }
+      return false;
+    }
+
+    document.addEventListener('touchstart', e => {
+      if (!e.touches || e.touches.length !== 1 || shouldIgnoreTarget(e.target)) {
+        tracking = false;
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      if (!tracking || !pageEl.classList.contains('active') || !e.changedTouches || !e.changedTouches.length) {
+        tracking = false;
+        return;
+      }
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) <= 60 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+
+      const btns = Array.from(document.querySelectorAll('#recSubTabs .rec-subtab')).filter(b => b.style.display !== 'none');
+      if (btns.length < 2) return;
+      const order = btns.map(b => b.dataset.recPane);
+      const curIdx = order.indexOf(activeRecPane);
+      if (curIdx < 0) return;
+
+      if (dx < 0 && curIdx < order.length - 1) {
+        switchRecPane(order[curIdx + 1], 'next');
+      } else if (dx > 0 && curIdx > 0) {
+        switchRecPane(order[curIdx - 1], 'prev');
+      }
+    }, { passive: true });
+  })();
 
   function syncRecModuleUI() {
     if ($('prefLedgerEnabled')) $('prefLedgerEnabled').checked = Boolean(recPrefs.ledgerEnabled);
